@@ -1,5 +1,7 @@
 # 🌱 Kökikiz
 
+[![Testler](https://github.com/Elifavci7/kokiz-digital-twin/actions/workflows/testler.yml/badge.svg)](https://github.com/Elifavci7/kokiz-digital-twin/actions/workflows/testler.yml)
+
 **Adını sen koy, toprağı o tutsun.**
 
 Türkiye'de her yıl hektar başına onlarca ton verimli toprak yamaçlardan akıp
