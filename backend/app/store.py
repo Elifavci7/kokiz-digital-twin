@@ -11,16 +11,31 @@ import threading
 from contextlib import contextmanager
 from pathlib import Path
 
-from . import seed
+from . import seed, turkiye
 from .services import defter
 
 
+# Veri biçimi değişince artar; eski sürümlü dosya başlangıç verisiyle yeniden kurulur.
+SURUM = 2
+
+
+def veri_imzasi() -> str:
+    """Biçim sürümü + Türkiye taramasının üretimi: tarama yenilenince veri yeniden kurulur."""
+    k = turkiye.veri()
+    return f"{SURUM}:{k['kaynak'].get('uretim', '-')}:{len(k['iller'])}"
+
+
 def seed_durumu() -> dict:
+    turler = copy.deepcopy(seed.TURLER)
+    pilot = copy.deepcopy(seed.PARSELLER)
+    for p in pilot:
+        p["havza"] = "pilot"
     db = {
-        "surum": 1,
-        "kurumlar": copy.deepcopy(seed.KURUMLAR),
-        "turler": copy.deepcopy(seed.TURLER),
-        "parseller": copy.deepcopy(seed.PARSELLER),
+        "surum": SURUM,
+        "imza": veri_imzasi(),
+        "kurumlar": copy.deepcopy(seed.KURUMLAR) + turkiye.bolge_kurumlari(),
+        "turler": turler,
+        "parseller": pilot + turkiye.aday_parseller(len(pilot) + 1, turler),
         "agaclar": copy.deepcopy(seed.AGACLAR),
         "firmalar": copy.deepcopy(seed.FIRMALAR),
         "siparisler": copy.deepcopy(seed.SIPARISLER),
@@ -41,7 +56,7 @@ class Depo:
         try:
             with open(self.dosya, encoding="utf-8") as f:
                 db = json.load(f)
-            if isinstance(db, dict) and db.get("surum") == 1 and "parseller" in db:
+            if isinstance(db, dict) and db.get("imza") == veri_imzasi() and "parseller" in db:
                 return db
         except FileNotFoundError:
             pass

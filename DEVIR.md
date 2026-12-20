@@ -45,6 +45,14 @@ Tek dosyalık MVP'yi (`legacy/index.html`) şartnameye uygun olarak üç parçay
 - Statik dosyalara `Cache-Control: no-cache` (güncelleme sonrası eski JS kalmaz); URL parametreleri `?parsel=&yil=&gorunum=konum`, kartta `?yil=`.
 - 38 test geçiyor.
 
+## Türkiye geneli turu (2026-12-20)
+- Platform 81 ile açıldı: açılış Türkiye haritası (il risk daireleri), sağda risk sırasına göre il listesi, şehir arama, bölge süzgeci.
+- `backend/tools/turkiye_taramasi.py`: Open-Meteo üzerinden Copernicus DEM (eğim) + ERA5 2023–2024 (yağış) ile her il için aday yamaç → `backend/app/data/turkiye.json`. Ücretsiz sınır (dakika 600 / saat 5.000 / gün 10.000 çağrı) yüzünden önbellekli (`backend/tools/.tarama_onbellek.json`, depoya girmez) ve bekleyerek çalışır.
+- `backend/app/turkiye.py`: R (Renard–Freimund, Isparta'ya kalibre), NDVI tahmini, model eğimi %55 tavan, bölge türleri, 7 bölge kurumu (K5–K11), il havzaları (`havza: il-NN`).
+- 5 yeni yerli tür: sarıçam, doğu kayını, ahlat, alıç, palamut meşesi.
+- 3B ikiz seçili parselin havzasını çizer (pilot ya da il); veto alternatifleri en yakın 3 parsel.
+- Veri dosyası imzası (`imza`) tarama değişince veriyi yeniden kurar.
+
 ## Şartnameden bilinçli sapmalar
 - **Ağaç boyu ve gölgesi:** 5. yılda 1,6 m boy ve 0,9 m² gölge alındı. Şartnamedeki 4,3 m ve 5,0 m², 5 yaşındaki bir karaçam için gerçekçi değil.
 - **Önlenen kayıp:** 2024 t/yıl çıkıyor, şartnamede 2018 t/yıl. Fark yuvarlamadan geliyor; testte %1 tolerans var.

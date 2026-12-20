@@ -3,7 +3,7 @@
    durumunu kullanır. Parsel ayak izi, alanı kadar kare olarak yaklaşıktır
    (gerçek kurulumda PostGIS'teki sınır geometrisi gelir). */
 import { esc, sayi, sinifRengi } from "/shared/format.js";
-import { cizimEkle, parselRiski, parselSec, store, ui } from "../state.js";
+import { cizimEkle, ilSec, parselRiski, parselSec, sahneParselleri, store, ui } from "../state.js";
 
 const MAPLIBRE = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl";
 let harita = null;
@@ -52,6 +52,17 @@ function parselGeoJSON() {
   };
 }
 
+function ilGeoJSON() {
+  return {
+    type: "FeatureCollection",
+    features: store.iller.filter(i => i.lat != null).map(i => ({
+      type: "Feature",
+      properties: { ad: i.ad, oncelik: i.oncelik, A: i.A, renk: sinifRengi(i.sinif), sinif_ad: i.sinif_ad, bolge: i.bolge },
+      geometry: { type: "Point", coordinates: [i.lng, i.lat] }
+    }))
+  };
+}
+
 function agacGeoJSON() {
   return {
     type: "FeatureCollection",
@@ -65,7 +76,7 @@ function agacGeoJSON() {
 
 function etiketleriCiz() {
   etiketler.forEach(m => m.remove());
-  etiketler = store.parseller.map(p => {
+  etiketler = sahneParselleri().map(p => {
     const r = parselRiski(p);
     const el = document.createElement("button");
     el.className = `konum-etiket${p.id === ui.seciliParselId ? " secili" : ""}`;
@@ -83,11 +94,12 @@ function guncelle() {
   if (!harita || !harita.isStyleLoaded() || !harita.getSource("parseller")) return;
   harita.getSource("parseller").setData(parselGeoJSON());
   harita.getSource("agaclar").setData(agacGeoJSON());
+  harita.getSource("iller").setData(ilGeoJSON());
   etiketleriCiz();
   if (sonSecili !== ui.seciliParselId) {
     sonSecili = ui.seciliParselId;
     const p = store.parseller.find(x => x.id === sonSecili);
-    if (p) harita.flyTo({ center: [p.lng, p.lat], zoom: 14.2, duration: 1200 });
+    if (p) harita.flyTo({ center: [p.lng, p.lat], zoom: 13.4, duration: 1600 });
   }
 }
 
@@ -120,16 +132,32 @@ async function kur() {
         { id: "topo", type: "raster", source: "topo", layout: { visibility: "none" } }
       ]
     },
-    center: [30.6, 37.75],
-    zoom: 9,
+    center: [35.2, 39.0],
+    zoom: 5,
     attributionControl: { compact: true }
   });
   harita.addControl(new window.maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
   harita.addControl(new window.maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
 
+  // Türkiye ölçeğinde parsel etiketleri gizlenir; il daireleri öne çıkar
+  const yakinlikSinifi = () => kap.classList.toggle("uzak", harita.getZoom() < 9);
+  harita.on("zoom", yakinlikSinifi);
+
   harita.on("load", () => {
+    yakinlikSinifi();
     harita.addSource("parseller", { type: "geojson", data: parselGeoJSON() });
     harita.addSource("agaclar", { type: "geojson", data: agacGeoJSON() });
+    harita.addSource("iller", { type: "geojson", data: ilGeoJSON() });
+    // Türkiye görünümü: il başına öncelik dairesi (risk rengi, öncelik büyüklüğü); yakınlaşınca söner
+    harita.addLayer({ id: "il-daire", type: "circle", source: "iller", maxzoom: 11,
+      paint: {
+        "circle-color": ["get", "renk"],
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, ["interpolate", ["linear"], ["get", "oncelik"], 1, 13, 81, 5],
+                          8, ["interpolate", ["linear"], ["get", "oncelik"], 1, 22, 81, 9]],
+        "circle-opacity": ["interpolate", ["linear"], ["zoom"], 8, 0.85, 10.5, 0],
+        "circle-stroke-color": "#04110b", "circle-stroke-width": 1.5,
+        "circle-stroke-opacity": ["interpolate", ["linear"], ["zoom"], 8, 1, 10.5, 0]
+      } });
     harita.addLayer({ id: "parsel-dolgu", type: "fill", source: "parseller",
       paint: { "fill-color": ["get", "renk"], "fill-opacity": ["case", ["==", ["get", "secili"], 1], 0.6, 0.38] } });
     harita.addLayer({ id: "parsel-cizgi", type: "line", source: "parseller",
@@ -139,21 +167,29 @@ async function kur() {
       paint: { "circle-radius": 6, "circle-color": "#34d399", "circle-stroke-color": "#052e1c", "circle-stroke-width": 2 } });
 
     harita.on("click", "parsel-dolgu", e => parselSec(e.features[0].properties.id));
+    harita.on("click", "il-daire", e => ilSec(e.features[0].properties.ad));
+    const ipucu = new window.maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12 });
+    harita.on("mousemove", "il-daire", e => {
+      const f = e.features[0].properties;
+      ipucu.setLngLat(e.lngLat).setHTML(`<strong>${f.oncelik}. ${esc(f.ad)}</strong><br>${esc(f.bolge)} · ${esc(f.sinif_ad)} · ${sayi(f.A, 1)} t/ha/yıl<br><span style="color:#4b6358">Tıkla: bu ilde ağaç sahiplen</span>`).addTo(harita);
+    });
+    harita.on("mouseleave", "il-daire", () => ipucu.remove());
     harita.on("click", "agac-nokta", e => {
       const f = e.features[0];
       new window.maplibregl.Popup({ offset: 10 }).setLngLat(f.geometry.coordinates)
         .setHTML(`<strong>${esc(f.properties.isim)}</strong><br><a href="/a/${encodeURIComponent(f.properties.kod)}" target="_blank" rel="noopener">${esc(f.properties.kod)} kartı ↗</a>`)
         .addTo(harita);
     });
-    ["parsel-dolgu", "agac-nokta"].forEach(k => {
+    ["parsel-dolgu", "agac-nokta", "il-daire"].forEach(k => {
       harita.on("mouseenter", k, () => { harita.getCanvas().style.cursor = "pointer"; });
       harita.on("mouseleave", k, () => { harita.getCanvas().style.cursor = ""; });
     });
 
-    const sinir = new window.maplibregl.LngLatBounds();
-    store.parseller.forEach(p => parselKaresi(p)[0].forEach(k => sinir.extend(k)));
-    harita.fitBounds(sinir, { padding: { top: 120, bottom: 150, left: 40, right: 40 }, duration: 0 });
-    sonSecili = ui.seciliParselId;
+    // Açılış: Türkiye'nin tamamı
+    harita.fitBounds([[25.7, 35.8], [44.8, 42.1]], { padding: { top: 150, bottom: 30, left: 20, right: 20 }, duration: 0 });
+    // Bağlantıyla belirli bir parsel istendiyse oraya uç; yoksa Türkiye görünümünde kal
+    sonSecili = ui.acilisParseli ? null : ui.seciliParselId;
+    guncelle();
     etiketleriCiz();
   });
 }

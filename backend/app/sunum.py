@@ -119,3 +119,35 @@ def geojson_ozellik(p: dict, db: dict) -> dict:
             "kota": p["kota"], "kalan": p["kalan"], "step": p["step"],
         },
     }
+
+
+def il_ozetleri(db: dict) -> list[dict]:
+    """81 ilin öncelik listesi: ildeki en riskli ağaçlandırma parselinin bugünkü kaybına göre sıralı."""
+    from . import turkiye  # döngüsel içe aktarmayı önlemek için
+    gruplar: dict[str, list[dict]] = {}
+    for p in db["parseller"]:
+        gruplar.setdefault(p["il"], []).append(p)
+    satirlar = []
+    bilinen = {i["ad"]: i for i in turkiye.iller()}
+    for ad in sorted(set(bilinen) | set(gruplar)):
+        parseller = gruplar.get(ad, [])
+        agac_parselleri = [p for p in parseller if not p["step"]]
+        riskler = [(rusle.toprak_kaybi(p, 0), p) for p in agac_parselleri]
+        en = max(riskler, key=lambda x: x[0]["A"], default=None)
+        il = bilinen.get(ad, {})
+        satirlar.append({
+            "ad": ad, "plaka": il.get("plaka"), "bolge": il.get("bolge", "—"),
+            "lat": il.get("lat", parseller[0]["lat"] if parseller else None),
+            "lng": il.get("lng", parseller[0]["lng"] if parseller else None),
+            "parsel_sayisi": len(parseller),
+            "oncelikli_parsel": en[1]["id"] if en else None,
+            "A": en[0]["A"] if en else 0.0, "skor": en[0]["skor"] if en else 0,
+            "sinif": en[0]["sinif"] if en else "stabil", "sinif_ad": en[0]["sinif_ad"] if en else "Stabilize",
+            "kalan": sum(p["kalan"] for p in agac_parselleri),
+            "kota": sum(p["kota"] for p in agac_parselleri),
+            "pilot": ad in turkiye.PILOT_ILLER,
+        })
+    satirlar.sort(key=lambda x: x["A"], reverse=True)
+    for i, x in enumerate(satirlar, 1):
+        x["oncelik"] = i
+    return satirlar

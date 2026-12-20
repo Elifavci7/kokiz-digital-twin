@@ -8,6 +8,7 @@
 """
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -48,6 +49,9 @@ async def dogrulama_hatasi(_: Request, exc: RequestValidationError):
     alanlar = list(dict.fromkeys(a for a in alanlar if a))
     mesaj = "Lütfen şu alanları kontrol edin: " + ", ".join(alanlar) if alanlar else "Geçersiz istek."
     return JSONResponse({"hata": mesaj, "alanlar": alanlar}, status_code=422)
+
+
+app.add_middleware(GZipMiddleware, minimum_size=2048)
 
 
 @app.middleware("http")

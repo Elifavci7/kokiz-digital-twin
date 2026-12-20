@@ -11,6 +11,7 @@ export const store = {
   parseller: [],
   agaclar: [],
   dogrulamalar: [],
+  iller: [],        // 81 ilin öncelik listesi (risk sırasına göre)
   hava: {}          // parsel_id → hava özeti
 };
 
@@ -21,6 +22,7 @@ export const ui = {
   katman: "erozyon",   // erozyon | egim | akis | ndvi | kontur
   seciliParselId: "P1",
   seciliTurId: "karacam",
+  ilFiltre: { arama: "", bolge: "Tümü" },
   uzerindekiParselId: null,
   veto: null,          // son /api/veto/kontrol sonucu (önizleme dahil)
   // 3B kamera
@@ -32,6 +34,16 @@ export const ui = {
 export const parselBul = id => store.parseller.find(p => p.id === id) || store.parseller[0];
 export const turBul = id => store.turler.find(t => t.id === id) || store.turler[0];
 export const kurumAdi = id => (store.kurumlar.find(k => k.id === id) || {}).ad || "—";
+export const ilBul = ad => store.iller.find(i => i.ad === ad);
+
+/** 3B ikizde çizilen parseller: seçili parselle aynı havzadakiler
+    (Isparta–Burdur pilot havzası ya da seçili ilin havzası). */
+export function sahneParselleri() {
+  const secili = parselBul(ui.seciliParselId);
+  if (!secili) return [];
+  const havza = secili.havza || "pilot";
+  return store.parseller.filter(p => (p.havza || "pilot") === havza);
+}
 
 // Parselin seçili yıl ve senaryodaki risk durumu
 export function parselRiski(p, yil = ui.yil, senaryo = ui.senaryo) {
@@ -70,7 +82,8 @@ export async function durumuYukle() {
     turler: veri.turler,
     parseller: veri.parseller,
     agaclar: veri.agaclar,
-    dogrulamalar: veri.dogrulamalar
+    dogrulamalar: veri.dogrulamalar,
+    iller: veri.iller || []
   });
   if (!store.parseller.some(p => p.id === ui.seciliParselId)) ui.seciliParselId = store.parseller[0]?.id;
 }
@@ -106,6 +119,12 @@ export function parselSec(id) {
   ui.veto = null;
   hepsiniCiz();
   vetoyuGuncelle();
+}
+
+/** Bir il seçildiğinde o ilin en riskli (öncelikli) parseline geçer. */
+export function ilSec(ad) {
+  const il = ilBul(ad);
+  if (il?.oncelikli_parsel) parselSec(il.oncelikli_parsel);
 }
 
 export function turSec(id) {

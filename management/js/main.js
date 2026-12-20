@@ -36,7 +36,9 @@ async function panelGoster() {
   $("girisEkrani").hidden = true;
   $("panel").hidden = false;
   $("btnCikis").hidden = false;
-  $("aktifKurumAdi").textContent = `${veri.kurum.ad} (${veri.kurum.yetki_alani.join(", ")})`;
+  const alan = veri.kurum.yetki_alani;
+  $("aktifKurumAdi").textContent = `${veri.kurum.ad} (${alan.length > 4 ? `${veri.kurum.bolge || "bölge"}: ${alan.length} il` : alan.join(", ")})`;
+  $("aktifKurumAdi").title = alan.join(", ");
   $("kurumAltBaslik").textContent = `${veri.kurum.ad} · ${veri.kurum.tur}`;
   $("npKurum").value = veri.kurum.ad;
   if (!veri.mod) veri.mod = await api.get("/api/kurum/mod");
@@ -269,7 +271,7 @@ function olaylariBagla() {
 
   $("btnSifirla").addEventListener("click", () => {
     if (!confirm("Tüm demo verisi (eklenen parseller, ağaçlar, doğrulamalar) başlangıç durumuna dönecek. Devam edilsin mi?")) return;
-    islem(() => api.post("/api/kurum/demo-sifirla"), "Demo verisi Isparta–Burdur pilot havzasına sıfırlandı.");
+    islem(() => api.post("/api/kurum/demo-sifirla"), "Demo verisi başlangıç durumuna (pilot havza + 81 il ön taraması) sıfırlandı.");
   });
 }
 

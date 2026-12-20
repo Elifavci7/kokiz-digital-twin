@@ -7,8 +7,9 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from ..config import FIDAN_BAKIM_TL, PLATFORM_TL
 from ..deps import depo, taban_adres
 from ..schemas import AgacIstegi, VetoIstegi
+from .. import turkiye
 from ..services import buyume, defter, hava, kod, rusle, veto
-from ..sunum import (kurum_ad, agac_gorunumu, bul, geojson_ozellik, kpi, kurum_genel,
+from ..sunum import (kurum_ad, agac_gorunumu, bul, geojson_ozellik, il_ozetleri, kpi, kurum_genel,
                      parsel_gorunumu, simdi)
 
 router = APIRouter(prefix="/api", tags=["genel"])
@@ -25,8 +26,10 @@ def durum(request: Request):
             "siniflar": [{"esik": e, "sinif": s, "ad": a} for e, s, a in rusle.SINIFLAR],
             "skor_tavan": rusle.SKOR_TAVAN,
             "sunucu_zamani": simdi().isoformat(timespec="seconds"),
+            "turkiye_kaynak": turkiye.veri()["kaynak"],
         },
         "kpi": kpi(db),
+        "iller": il_ozetleri(db),
         "kurumlar": [kurum_genel(k) for k in db["kurumlar"]],
         "turler": db["turler"],
         "parseller": [parsel_gorunumu(p, db) for p in db["parseller"]],

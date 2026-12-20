@@ -1,4 +1,6 @@
-"""Isparta–Burdur pilot havzası başlangıç verisi.
+"""Başlangıç verisi: Isparta–Burdur pilot havzası (ayrıntılı) + Türkiye geneli tür listesi.
+
+Türkiye'nin diğer 79 ilinin aday parselleri `app/turkiye.py` ile açık veriden üretilir.
 
 Parseller, kurum adları ve ölçümler MVP için ÖRNEK veridir. RUSLE
 parametreleri (R, K, LS, P) bölge için gerçekçi aralıklardan seçilmiş ve
@@ -48,7 +50,7 @@ TURLER = [
     },
     {
         "id": "sacli_mese", "ad": "Saçlı meşe", "bilimsel_ad": "Quercus cerris",
-        "yerli": True, "istilaci": False, "rakim_min": 300, "rakim_max": 1700,
+        "yerli": True, "istilaci": False, "rakim_min": 100, "rakim_max": 1700,
         "kurak_dayanim": 3, "boy_max": 25, "buyume_k": 0.030, "kok_max": 3.0, "tac_max": 4.5,
         "yasama5": {"normal": 0.76, "kurak": 0.62}, "sekil": "broadleaf", "renk": "#5aa84f",
         "not": "Geniş taçlı yapraklı tür; ölü örtü bırakarak toprağın organik maddesini artırır.",
@@ -73,6 +75,41 @@ TURLER = [
         "kurak_dayanim": 5, "boy_max": 6, "buyume_k": 0.045, "kok_max": 2.5, "tac_max": 2.5,
         "yasama5": {"normal": 0.80, "kurak": 0.72}, "sekil": "broadleaf", "renk": "#9fb85a",
         "not": "Kurak yamaçların yabani bademi; derin kök, düşük su ihtiyacı.",
+    },
+    {
+        "id": "saricam", "ad": "Sarıçam", "bilimsel_ad": "Pinus sylvestris",
+        "yerli": True, "istilaci": False, "rakim_min": 1000, "rakim_max": 2500,
+        "kurak_dayanim": 3, "boy_max": 25, "buyume_k": 0.028, "kok_max": 3.0, "tac_max": 3.0,
+        "yasama5": {"normal": 0.76, "kurak": 0.60}, "sekil": "conifer", "renk": "#2c7a55",
+        "not": "Karadeniz ardı ve Doğu Anadolu'nun yüksek yamaçlarında soğuğa dayanıklı öncü çam.",
+    },
+    {
+        "id": "dogu_kayini", "ad": "Doğu kayını", "bilimsel_ad": "Fagus orientalis",
+        "yerli": True, "istilaci": False, "rakim_min": 50, "rakim_max": 1900,
+        "kurak_dayanim": 1, "boy_max": 35, "buyume_k": 0.025, "kok_max": 2.5, "tac_max": 5.0,
+        "yasama5": {"normal": 0.72, "kurak": 0.45}, "sekil": "broadleaf", "renk": "#4c9a45",
+        "not": "Nemli Karadeniz yamaçlarının gölge ağacı; kalın ölü örtüsüyle toprağı korur, kuraklığa duyarlıdır.",
+    },
+    {
+        "id": "ahlat", "ad": "Ahlat", "bilimsel_ad": "Pyrus elaeagnifolia",
+        "yerli": True, "istilaci": False, "rakim_min": 300, "rakim_max": 2000,
+        "kurak_dayanim": 5, "boy_max": 10, "buyume_k": 0.035, "kok_max": 3.0, "tac_max": 2.5,
+        "yasama5": {"normal": 0.82, "kurak": 0.74}, "sekil": "broadleaf", "renk": "#8aa85a",
+        "not": "Anadolu'nun yabani armudu; kurak, taşlı yamaçlarda yaşar, yaban hayatına besin sağlar.",
+    },
+    {
+        "id": "alic", "ad": "Alıç", "bilimsel_ad": "Crataegus orientalis",
+        "yerli": True, "istilaci": False, "rakim_min": 0, "rakim_max": 2200,
+        "kurak_dayanim": 5, "boy_max": 7, "buyume_k": 0.040, "kok_max": 2.5, "tac_max": 2.5,
+        "yasama5": {"normal": 0.84, "kurak": 0.76}, "sekil": "broadleaf", "renk": "#a3a84f",
+        "not": "Türkiye'nin hemen her bölgesinde doğal; çalı-ağaç formuyla yüzey akışını erken keser.",
+    },
+    {
+        "id": "palamut_mesesi", "ad": "Palamut meşesi", "bilimsel_ad": "Quercus brantii",
+        "yerli": True, "istilaci": False, "rakim_min": 500, "rakim_max": 2000,
+        "kurak_dayanim": 4, "boy_max": 15, "buyume_k": 0.030, "kok_max": 3.5, "tac_max": 4.0,
+        "yasama5": {"normal": 0.78, "kurak": 0.66}, "sekil": "broadleaf", "renk": "#6f9a3a",
+        "not": "Güneydoğu ve Doğu Anadolu meşeliklerinin ana türü; kurak yazlara dayanıklıdır.",
     },
     {
         "id": "okaliptus", "ad": "Okaliptüs", "bilimsel_ad": "Eucalyptus camaldulensis",

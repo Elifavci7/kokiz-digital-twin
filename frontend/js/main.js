@@ -10,6 +10,7 @@ import { agaclarOlaylariniBagla, renderAgaclar } from "./views/agaclar.js";
 import { agacModaliniAc, agacModaliniYenile, modalOlaylariniBagla } from "./views/agacModal.js";
 import { juriOlaylariniBagla, renderJuri, zinciriDenetle } from "./views/juri.js";
 import { konumHaritasiniBagla } from "./views/konumHaritasi.js";
+import { ilSeciciOlaylariniBagla, renderIlSecici } from "./views/ilSecici.js";
 
 const ESITLEME_SN = 30;
 
@@ -84,6 +85,7 @@ async function esitle() {
 
 async function baslat() {
   cizimEkle(renderMapHUD);
+  cizimEkle(renderIlSecici);
   cizimEkle(renderInspector);
   cizimEkle(renderAgaclar);
   cizimEkle(renderJuri);
@@ -100,16 +102,18 @@ async function baslat() {
     return;
   }
 
-  // ?parsel=P3 · ?yil=20 · ?gorunum=konum ile doğrudan açılış (sunum ve kurum bağlantıları)
+  // ?parsel=P3 · ?yil=20 · ?gorunum=ikiz ile doğrudan açılış (sunum ve kurum bağlantıları)
   const q = new URLSearchParams(location.search);
-  if (q.get("parsel")) ui.seciliParselId = q.get("parsel");
+  if (q.get("parsel")) { ui.seciliParselId = q.get("parsel"); ui.acilisParseli = true; }
+  ilSeciciOlaylariniBagla();
 
   buildTerrain();
   const istenenYil = Number(q.get("yil"));
   if (q.get("yil") !== null && istenenYil >= 0 && istenenYil <= 20) yilAyarla(Math.round(istenenYil));
   else hepsiniCiz();
   requestAnimationFrame(renderTerrainFrame);
-  if (q.get("gorunum") === "konum") document.querySelector('[data-gorunum="konum"]')?.click();
+  // Varsayılan açılış Türkiye haritası; ?gorunum=ikiz ile 3B dijital ikiz
+  if (q.get("gorunum") !== "ikiz") document.querySelector('[data-gorunum="konum"]')?.click();
   vetoyuGuncelle();
   havayiYukle().then(hepsiniCiz);
   zinciriDenetle();

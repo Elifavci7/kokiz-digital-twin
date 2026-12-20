@@ -1,7 +1,7 @@
 /* 3B izometrik dijital ikiz arazi motoru (HTML5 Canvas).
    Şematik Isparta–Burdur havzası; parsel renkleri sunucudaki RUSLE
    projeksiyonundan (seçili yıl + senaryo) gelir. */
-import { store, ui, turBul, parselMetrigi, parselSec } from "../state.js";
+import { store, ui, turBul, parselMetrigi, parselSec, sahneParselleri } from "../state.js";
 import { lerp, skorRGB, sinifRengi, sayi, esc } from "/shared/format.js";
 const GRID = 36;
 let heightField = [];
@@ -53,9 +53,10 @@ export function buildTerrain() {
 }
 
 function findParcelAtUV(u, v) {
-  for (let i = store.parseller.length - 1; i >= 0; i--) {
-    const b = store.parseller[i].bounds;
-    if (u >= b.u0 && u <= b.u1 && v >= b.v0 && v <= b.v1) return store.parseller[i];
+  const sahne = sahneParselleri();
+  for (let i = sahne.length - 1; i >= 0; i--) {
+    const b = sahne[i].bounds;
+    if (u >= b.u0 && u <= b.u1 && v >= b.v0 && v <= b.v1) return sahne[i];
   }
   return null;
 }
@@ -129,7 +130,7 @@ export function renderTerrainFrame(ts = 0) {
   // Build quad list for painter's sort
   const quads = [];
   const parcelMetricCache = new Map();
-  store.parseller.forEach(p => parcelMetricCache.set(p.id, parselMetrigi(p)));
+  sahneParselleri().forEach(p => parcelMetricCache.set(p.id, parselMetrigi(p)));
 
   for (let i = 0; i < GRID; i++) {
     for (let j = 0; j < GRID; j++) {
@@ -241,7 +242,7 @@ export function renderTerrainFrame(ts = 0) {
 
   // Draw crisp parcel boundary perimeters & hit-test polygons
   parcelScreenPolys = [];
-  store.parseller.forEach(p => {
+  sahneParselleri().forEach(p => {
     const { u0, v0, u1, v1 } = p.bounds;
     const steps = 6;
     const pts = [];
@@ -319,7 +320,7 @@ export function renderTerrainFrame(ts = 0) {
 
   // Render subtle ambient parcel canopy trees scaling with year slider
   const treeScaleBase = 0.45 + (1 - Math.exp(-ui.yil / 6.5)) * (ui.senaryo === "kurak" ? 1.1 : 1.55);
-  store.parseller.forEach(p => {
+  sahneParselleri().forEach(p => {
     if (p.step) return;
     const { u0, v0, u1, v1 } = p.bounds;
     const fillRatio = p.kota > 0 ? Math.min(1, (p.kota - p.kalan) / p.kota) : 0;
@@ -355,7 +356,8 @@ export function renderTerrainFrame(ts = 0) {
 
   // Render Named / Adopted Trees with Glowing Living Pins
   const pulse = 0.5 + 0.5 * Math.sin(ts * 0.005);
-  store.agaclar.forEach(tr => {
+  const sahneIdleri = new Set(sahneParselleri().map(p => p.id));
+  store.agaclar.filter(tr => sahneIdleri.has(tr.parsel_id)).forEach(tr => {
     const sp = turBul(tr.tur_id);
     const th = terrainHeight(tr.u, tr.v);
     const pt = project3D(tr.u, tr.v, th, cw, ch);

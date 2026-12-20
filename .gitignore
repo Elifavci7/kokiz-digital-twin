@@ -15,3 +15,6 @@ Thumbs.db
 
 # Yerel araç ayarları
 .claude/
+
+# Türkiye taraması önbelleği
+backend/tools/.tarama_onbellek.json

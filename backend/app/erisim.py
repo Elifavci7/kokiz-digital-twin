@@ -32,6 +32,13 @@ DEMO_KODLARI = {
     "K2": "vakif-gonullu-26",
     "K3": "belediye-park-26",
     "K4": "universite-orman-26",
+    "K5": "marmara-agac-26",
+    "K6": "ege-agac-26",
+    "K7": "akdeniz-agac-26",
+    "K8": "icanadolu-agac-26",
+    "K9": "karadeniz-agac-26",
+    "K10": "doguanadolu-agac-26",
+    "K11": "guneydogu-agac-26",
 }
 
 _kodlar_onbellek: dict[str, str] | None = None

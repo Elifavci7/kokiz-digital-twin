@@ -3,7 +3,7 @@ import hashlib
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from .. import erisim, seed
+from .. import erisim, seed, turkiye
 from ..config import ayarlar
 from ..auth import aktif_kurum, belirtec_uret
 from ..deps import depo
@@ -66,14 +66,24 @@ def parsel_ekle(istek: ParselIstegi, kurum_id: str = Depends(aktif_kurum)):
 
         no = max(int(p["id"][1:]) for p in db["parseller"] if p["id"][1:].isdigit()) + 1
         varsayilan = seed.TIP_VARSAYILAN[istek.tip]
-        ek_sira = max(0, len(db["parseller"]) - len(seed.PARSELLER))
+        havza = turkiye.havza_kimligi(istek.il.strip())
+        ayni_havza = sum(1 for x in db["parseller"] if x.get("havza") == havza)
+        if havza == "pilot":
+            bos = seed.YENI_PARSEL_ALANLARI
+            ek_sira = max(0, ayni_havza - len(seed.PARSELLER))
+        else:
+            bos = turkiye.IL_HAVZA_BOS_ALANLAR
+            ek_sira = max(0, ayni_havza - 1)
+        il_verisi = turkiye.il_bilgisi(istek.il.strip())
+        r_degeri = seed.IL_R_DEGERI.get(istek.il) or (
+            turkiye.r_faktoru(il_verisi["yamac"]["yagis_yillik_mm"]) if il_verisi else 600)
         zaman = simdi()
         p = {
             "id": f"P{no}", "ad": istek.ad.strip(), "il": istek.il.strip(), "ilce": istek.ilce.strip(),
             "kurum_id": kurum_id, "tip": istek.tip,
             "egim": istek.egim, "egim_uzunlugu_m": 80.0 if step else 60.0, "K": istek.K,
             "toprak": istek.toprak.strip() or "Belirtilmedi",
-            "R": seed.IL_R_DEGERI.get(istek.il, 600), "P": varsayilan["P"],
+            "R": r_degeri, "P": varsayilan["P"],
             "koruma": varsayilan["koruma"], "c_sabit": 0.06 if step else None,
             "rakim": istek.rakim, "lat": round(istek.lat, 5), "lng": round(istek.lng, 5),
             "alan_ha": istek.alan_ha, "kota": 0 if step else istek.kota, "kalan": 0 if step else istek.kota,
@@ -81,7 +91,7 @@ def parsel_ekle(istek: ParselIstegi, kurum_id: str = Depends(aktif_kurum)):
             "step": step, "izinli_turler": izinli,
             "aciklama": f"{kurum['ad']} tarafından {zaman:%d.%m.%Y} tarihinde öncelikli parsel olarak eklendi."
                         + (" Ağaçlandırma yasak; koruma alanı." if step else ""),
-            "bounds": seed.YENI_PARSEL_ALANLARI[ek_sira % len(seed.YENI_PARSEL_ALANLARI)],
+            "havza": havza, "bounds": bos[ek_sira % len(bos)],
             "ndvi_seri": [{"ay": f"{zaman:%Y-%m}", "ndvi": varsayilan["ndvi"]}],
             "hava_ornek": {"yagis_30g_mm": 30.0, "tmax_7g": 12.0},
         }
@@ -174,4 +184,4 @@ def demo_sifirla(kurum_id: str = Depends(aktif_kurum)):
     if not ayarlar.demo_modu:
         raise HTTPException(403, "Demo verisini sıfırlama yalnızca demo modunda açıktır.")
     depo.sifirla()
-    return {"tamam": True, "mesaj": "Demo verisi Isparta–Burdur pilot havzasına sıfırlandı."}
+    return {"tamam": True, "mesaj": "Demo verisi başlangıç durumuna (pilot havza + 81 il ön taraması) sıfırlandı."}

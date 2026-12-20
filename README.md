@@ -10,27 +10,38 @@ Türkiye'de her yıl hektar başına onlarca ton verimli toprak yamaçlardan ak�
 gidiyor. Fidan bağışı ise çoğu zaman bir makbuzla bitiyor: ağaç nereye dikildi,
 yaşıyor mu, gerçekten bir işe yaradı mı, bilinmiyor.
 
-Kökikiz bu ikisini birleştiriyor. Kurumların erozyon riski yüksek diye
-onayladığı yamaçlarda vatandaş bir fidan sahipleniyor ve ona bir isim veriyor.
+Kökikiz bu ikisini birleştiriyor. Platforma giren herkes Türkiye'nin 81 ilinden
+istediğini seçebiliyor; iller erozyon riskine göre sıralı, toprağı en çok
+kaybeden yamaçlar listenin başında. Kurumların onayladığı yamaçta vatandaş bir
+fidan sahipleniyor ve ona bir isim veriyor.
 Ağacın kökünün ne kadar toprak tuttuğu, yaşayıp yaşamadığı ve yamacın 20 yılda
 nasıl değişeceği RUSLE tabanlı bir **dijital ikizde** izleniyor. Ağacın QR'lı
 yaşam kartı herkese açık. Kurumların girdiği her saha ve uydu ölçümü,
 değiştirilemeyen bir doğrulama zincirine yazılıyor.
 
-> Pilot havza Isparta–Burdur'dur. Kurum adları, parseller ve ölçümler **örnek
-> veridir**; parsel konumları gerçek haritada, hava durumu canlıdır. Uygulama
-> ödeme almaz.
+> **Türkiye geneli:** 79 ilin aday yamacı açık veriden üretilmiş bir ön taramadır
+> (Copernicus DEM eğimi, ERA5 yağışı). **Pilot havza Isparta–Burdur** elle
+> kalibre edilmiş ayrıntılı parsellerle gelir. Kurum adları ve sahiplenme
+> sayıları **örnek veridir**; konumlar gerçek haritada, hava durumu canlıdır.
+> Uygulama ödeme almaz.
 
-![3B dijital ikiz: Isparta–Burdur pilot havzası, 5. yıl projeksiyonu](docs/gorseller/ikiz.png)
+![Açılış: 81 il erozyon riskine göre haritada ve öncelik listesinde](docs/gorseller/turkiye.png)
 
-| Gerçek konum (OpenStreetMap) | QR'ın açtığı yaşam kartı |
+| 3B dijital ikiz: Isparta–Burdur pilot havzası | Seçilen ilin havzası (Adıyaman) |
 |---|---|
-| ![Parseller OpenStreetMap üzerinde](docs/gorseller/konum.png) | ![Umut adlı karaçamın 5. yıl yaşam kartı](docs/gorseller/kart.png) |
-| **Jüri dosyası** | **Kurum paneli** |
-| ![Jüri dosyası](docs/gorseller/juri.png) | ![Kurum paneli girişi, kuruma özel demo kodu](docs/gorseller/kurum.png) |
+| ![Pilot havza, 5. yıl projeksiyonu](docs/gorseller/ikiz.png) | ![Adıyaman aday yamacı, 3B havza](docs/gorseller/il.png) |
+| **QR'ın açtığı yaşam kartı** | **Kurum paneli** |
+| ![Umut adlı karaçamın 5. yıl yaşam kartı](docs/gorseller/kart.png) | ![Kurum paneli girişi, kuruma özel demo kodu](docs/gorseller/kurum.png) |
+| **Jüri dosyası** | |
+| ![Jüri dosyası](docs/gorseller/juri.png) | |
 
 ## Öne çıkanlar
 
+- **Türkiye geneli, risk öncelikli:** açılışta Türkiye haritası; 81 il
+  bugünkü toprak kaybına göre renkli dairelerle ve sıralı listede. Şehir
+  arama, bölge süzgeci; bir ile tıklayınca o ilin en riskli yamacı ve 3B
+  havzası açılır. Bölgenin doğal türleri (ör. Karadeniz'de doğu kayını ve
+  sarıçam, Güneydoğu'da palamut meşesi) rakıma göre süzülür.
 - **Bilimsel çekirdek:** RUSLE toprak kaybı modeli (A = R·K·LS·C·P). Bitki
   örtüsü katsayısı C, uydudan ölçülen NDVI'dan hesaplanıyor. Her parsel için
   normal yıl ve kurak +2 °C senaryosunda 20 yıllık projeksiyon var.
@@ -82,6 +93,7 @@ flowchart LR
 | `management/` | Kurum paneli: giriş, KPI'lar, parsel ekleme, saha ve uydu (NDVI) doğrulaması, ağaç yaşam döngüsü, doğrulama zinciri |
 | `shared/` | Ortak JS (API istemcisi, tr-TR biçimlendirme) ve temel CSS |
 | `docs/` | README görselleri ve örnek Copernicus NDVI CSV'si |
+| `backend/tools/` | `turkiye_taramasi.py`: 81 il ön taramasını açık veriden üretir (`backend/app/data/turkiye.json`) |
 | `legacy/` | Eski tek dosyalık MVP (yalnız başvuru için) |
 
 Frontend ve management derleme adımı olmayan ES modülleridir. İkisini de
@@ -101,7 +113,7 @@ python -m venv .venv
 | Adres | Ne açılır |
 |---|---|
 | http://localhost:8000/ | Vatandaş arayüzü |
-| http://localhost:8000/?parsel=P1&yil=20&gorunum=konum | Doğrudan bir parsel, yıl ve görünümle açılış (sunum bağlantısı) |
+| http://localhost:8000/?parsel=P1&yil=20&gorunum=ikiz | Doğrudan bir parsel, yıl ve 3B ikizle açılış (sunum bağlantısı; varsayılan açılış Türkiye haritası) |
 | http://localhost:8000/kurum/ | Kurum paneli |
 | http://localhost:8000/a/ISP-P1-05881 | Örnek QR yaşam kartı ("Umut") |
 | http://localhost:8000/api/belgeler | API belgeleri |
@@ -114,9 +126,12 @@ python -m venv .venv
 | Demo verisini sıfırlama | Açık | Kapalı (403) |
 | Hatalı giriş | 5 hatalı denemede 10 dakika kilit | Aynı |
 
-Demo kodları: Bölge orman idaresi `orman-isparta-26`, Gönüllü vakıf
-`vakif-gonullu-26`, Belediye park ve bahçeler `belediye-park-26`, Üniversite
-orman fakültesi `universite-orman-26`.
+Demo kodları: pilot havzada Bölge orman idaresi `orman-isparta-26`, Gönüllü
+vakıf `vakif-gonullu-26`, Belediye park ve bahçeler `belediye-park-26`,
+Üniversite orman fakültesi `universite-orman-26`; Türkiye genelinde yedi bölge
+ağaçlandırma birimi `marmara-agac-26`, `ege-agac-26`, `akdeniz-agac-26`,
+`icanadolu-agac-26`, `karadeniz-agac-26`, `doguanadolu-agac-26`,
+`guneydogu-agac-26`. Her kurum yalnız kendi bölgesindeki illere parsel ekler.
 
 ```powershell
 $env:KOKIZ_DEMO = "0"
@@ -179,6 +194,12 @@ Kurum belirteçlerini imzalayan anahtar ilk çalıştırmada
   - Tür, parselin rakım kuşağına uymalıdır.
   - Veto durumunda alternatif tür ya da parsel önerilir.
 - **Doğrulama günlüğü:** yalnız eklenebilir. Her kayıt bir önceki kaydın SHA-256 özetini taşır; `/api/dogrulama/zincir` zinciri baştan denetler.
+- **Türkiye ön taraması:** her il merkezinin 5 ve 9 km çevresinde 16 nokta
+  Copernicus DEM ile taranır, ağaç sınırı altındaki en dik nokta aday yamaç
+  olur. R, ERA5 2023–2024 yağışından Renard & Freimund ilişkisiyle hesaplanıp
+  Isparta pilotuna kalibre edilir; K ve NDVI varsayılan/tahminidir. Model
+  eğimi %55 ile sınırlıdır. Yeniden üretmek için
+  `backend\.venv\Scripts\python backend\tools\turkiye_taramasi.py`.
 - **Varsayımlar ve kaynaklar:** her parametrenin dayanağı ve sınırı uygulamadaki *Jüri dosyası → Varsayımlar* bölümündedir.
 - **QR yaşam kartı:** adres `/a/{kod}#k=<kayıt>` biçimindedir. Ağaç kaydı adresin `#` kısmında durur ve sunucuya gönderilmez. Veritabanına erişilemezse kart bu kayıttan gösterilir.
 
@@ -186,7 +207,7 @@ Kurum belirteçlerini imzalayan anahtar ilk çalıştırmada
 
 | Uç | Açıklama |
 |---|---|
-| `GET /api/durum` | Arayüzün ihtiyaç duyduğu tüm görünüm: KPI'lar, parseller, türler, ağaçlar, son doğrulamalar |
+| `GET /api/durum` | Arayüzün ihtiyaç duyduğu tüm görünüm: KPI'lar, 81 ilin öncelik listesi, parseller, türler, ağaçlar, son doğrulamalar |
 | `GET /api/parseller?bbox=` | GeoJSON |
 | `GET /api/parseller/{id}/risk?yil=&senaryo=` | Tek parselin risk projeksiyonu |
 | `POST /api/veto/kontrol` | Parsel ve tür uygunluğu |
@@ -209,7 +230,8 @@ Testler geçici bir veri dosyasıyla ve çevrimdışı hava verisiyle çalışı
 Kapsam: şartnamedeki kalibrasyon değerleri (ör. P1'de bugün 64,6, 5. yılda
 19,7 t/ha/yıl), veto kuralları, zincirin bozulduğunda yakalanması,
 sahiplenme, makbuz ve QR akışı, kurum yetkileri (401, 403, 429), üretim modu,
-NDVI CSV ayrıştırma ve önbellek başlıkları.
+NDVI CSV ayrıştırma, önbellek başlıkları ve Türkiye taraması (81 il, aday
+parsellerin tür/rakım uyumu, öncelik sırası, R kalibrasyonu, bölge kurumu yetkisi).
 
 ## Sonraki adımlar (pilot sonrası)
 

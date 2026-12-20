@@ -56,8 +56,8 @@
 <!-- ==================== HARİTA VE SAHİPLEN ==================== -->
 <section class="view active" id="view-harita">
   <div class="hero-strip">
-    <h1>Kurumların onayladığı erozyonlu yamaçta, adını verdiğin ağacın 20 yılını izle.</h1>
-    <p>Eğimi ve erozyon riski yüksek gerçek parseller dijital ikizde modellenir. Yalnızca kurumun izin verdiği yerel türler dikilir. Her ağacın tuttuğu toprak, yaşama oranı ve NDVI sağlığı QR kodlu canlı kartla herkesçe izlenir.</p>
+    <h1>Türkiye'nin 81 ilinde, toprağı en çok kaybeden yamaçtan başla. Adını verdiğin ağacın 20 yılını izle.</h1>
+    <p>Şehrini ya da istediğin bir yeri seç; iller erozyon riskine göre sıralı, en riskli yamaçlar önce gelir. Yalnızca kurumun izin verdiği yerel türler dikilir. Her ağacın tuttuğu toprak, yaşama oranı ve NDVI sağlığı QR kodlu canlı kartla herkesçe izlenir.</p>
   </div>
 
   <div class="twin-layout">
@@ -102,7 +102,7 @@
         </div>
         <div class="legend-bar" id="lejantCubuk"></div>
         <div class="legend-ticks" id="lejantEtiket"></div>
-        <div class="legend-note">
+        <div class="legend-note" id="lejantNot">
           <strong>Pilot havza: Isparta–Burdur.</strong> Şematik havza görünümü, ölçeksiz. Parseller, kurum adları ve ölçümler MVP için örnek veridir. Toprak kaybı RUSLE (A = R·K·LS·C·P) yaklaşımıyla tahmin edilir. Bir parsele tıkla; Davraz bozkırını ya da okaliptüsü dene.
         </div>
         <div class="legend-hint"><span>Sürükle: döndür</span><span>Tıkla: parsel seç</span></div>
@@ -111,6 +111,21 @@
 
     <!-- Sağ panel -->
     <aside class="inspector">
+      <div class="card il-secici">
+        <div class="card-head" style="margin-bottom:8px;">
+          <div>
+            <div class="card-title">Nereye dikmek istersin?</div>
+            <div class="card-sub">81 il, bugünkü toprak kaybına göre öncelik sırasında</div>
+          </div>
+          <span class="badge-skh" id="ilSayaci">81 il</span>
+        </div>
+        <input class="input" id="ilArama" type="search" list="ilListesiAdlar" placeholder="Şehir ara… (ör. Erzurum, İzmir)" autocomplete="off" aria-label="İl ara" />
+        <datalist id="ilListesiAdlar"></datalist>
+        <div class="bolge-filtre" id="bolgeFiltre" role="group" aria-label="Bölge"></div>
+        <ol class="il-listesi" id="ilListesi"></ol>
+        <div class="il-not muted" id="ilNot"></div>
+      </div>
+
       <div class="card" id="parselKarti"></div>
 
       <div class="card">
@@ -215,7 +230,7 @@
 
     <article class="card juri-bolum" id="j-ozet">
       <h2>Proje özeti</h2>
-      <p class="juri-vurgu">Kökikiz, kurumların onayladığı erozyonlu yamaçları dijital ikizde modelleyip, adını verdiğin ağacın 20 yılda tuttuğu toprağı canlı ve doğrulanabilir izletir.</p>
+      <p class="juri-vurgu">Kökikiz, Türkiye'nin 81 ilinde kurumların onayladığı erozyonlu yamaçları dijital ikizde modelleyip, adını verdiğin ağacın 20 yılda tuttuğu toprağı canlı ve doğrulanabilir izletir.</p>
       <p>Klasik fidan bağışı bir PDF sertifikayla biter; bağışçı fidanın nereye, hangi türle dikildiğini, yaşayıp yaşamadığını ve toprağa ne kattığını bilmez. Kökikiz bağışı bir ölçüme bağlar: parselin eğim ve erozyon ikizi, kurumun tür ve kota kuralları, uydu NDVI’ı ve saha sayımları tek bir QR’lı yaşam kartında birleşir. Ana hedef SKH 15.3 (bozulmuş toprağın restorasyonu); SKH 15.2 doğru yerel tür ve yaşama oranı takibiyle, SKH 15.b ise dört kollu finansman modeliyle desteklenir.</p>
       <div class="kpi-row" id="juriKpi"></div>
     </article>
@@ -328,6 +343,20 @@ GET  /api/rapor/esg/{firma_id}?donem=2026           → yaşama oranı + önlene
           <tr><td><strong>Ağaca düşen toprak</strong></td><td>Önlenen kaybın %70'i ağaçlara, %30'u teras / malç / ot örtüsüne yazılır; fidan yoğunluğuna bölünür, yaşama oranıyla çarpılır</td><td>Sahiplenen kişiye abartısız pay vermek için muhafazakâr seçim</td><td>Tek ağacın katkısı doğrudan ölçülemez; parsel sonucunun payıdır</td></tr>
         </tbody>
       </table></div>
+      <h3>Türkiye geneli ön tarama (81 il)</h3>
+      <p class="muted">Pilot havza dışındaki 79 il için aday yamaçlar elle değil, açık veriden üretilir (<code>backend/tools/turkiye_taramasi.py</code>); uygulama çalışırken ağa gitmez.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Adım</th><th>Yöntem</th><th>Kaynak</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Aday yamaç</strong></td><td>İl merkezinin 5 ve 9 km çevresinde 16 nokta; ağaç sınırı altındaki (50–2.300 m) en dik nokta</td><td>Copernicus DEM GLO-90, Open-Meteo Elevation API</td></tr>
+          <tr><td><strong>R</strong></td><td>2023–2024 yıllık yağıştan Renard &amp; Freimund (1994) ilişkisi; Isparta pilot R değerine (621) kalibre, 250–4.500 aralığında sınırlı</td><td>ERA5 yeniden analizi, Open-Meteo Archive API</td></tr>
+          <tr><td><strong>NDVI ve C</strong></td><td>Yağıştan kaba NDVI tahmini (0,12–0,50) → van der Knijff C</td><td>Varsayım; Sentinel-2 serisi gelince değişir</td></tr>
+          <tr><td><strong>K, P, LS</strong></td><td>K 0,030 · P 0,30 (planlanan teras) · LS taranan eğim ve 60 m uzunluk; Wischmeier–Smith denklemi çok dik yamaçta kaybı abarttığı için model eğimi %55 ile sınırlı</td><td>Varsayım; kurum toprak analizi ve saha ölçümüyle değişir</td></tr>
+          <tr><td><strong>Öncelik sırası</strong></td><td>İldeki en riskli ağaçlandırma yamacının bugünkü kaybı (t/ha/yıl)</td><td>Bu tablodaki modelin çıktısı</td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted">Bu bir <strong>ön tarama</strong>dır: il içinde ağaçlandırmaya en çok ihtiyaç duyabilecek yamacı işaret eder, kesin sınır ve tür kararını bölge kurumu sahada verir. Tek nokta ve iki yıllık yağış, ilin tamamının erozyonunu temsil etmez.</p>
+
       <h3>Şartnameden bilinçli sapmalar</h3>
       <ul class="varsayim-liste">
         <li><strong>5. yıl boyu ve gölgesi:</strong> şartname örneğinde 4,3 m ve 5,0 m² yazıyor. Karaçam fidanları ilk yıllarda yavaş büyür; MVP bu yüzden ≈1,6 m ve ≈0,9 m² gösterir. Jüriye abartılı değil savunulabilir sayı göstermeyi seçtik.</li>

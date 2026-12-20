@@ -68,7 +68,9 @@ def parsel_havasi(parseller: list[dict]) -> list[dict]:
     if _ONBELLEK["anahtar"] == anahtar and time.time() - _ONBELLEK["zaman"] < _SURE_SN:
         return _ONBELLEK["veri"]
     try:
-        veri = _canli(parseller)
+        veri = []
+        for i in range(0, len(parseller), 40):  # çok konumlu istekleri 40'lık parçalara böl
+            veri += _canli(parseller[i:i + 40])
     except Exception:  # ağ hatası, zaman aşımı, beklenmeyen yanıt → örnek veri
         return [_ornek(p) for p in parseller]
     _ONBELLEK.update(zaman=time.time(), anahtar=anahtar, veri=veri)

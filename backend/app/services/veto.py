@@ -8,6 +8,8 @@
 Ek olarak parselde kalan fidan kotası kontrol edilir. Engellendiğinde
 gerekçeler yazılır ve uygun tür ya da parsel önerilir.
 """
+from math import asin, cos, radians, sin, sqrt
+
 from . import rusle
 
 
@@ -70,6 +72,7 @@ def uygun_turler(parsel: dict, db: dict) -> list[dict]:
 
 
 def _alternatif_parseller(db: dict, haric: str, tur: dict | None = None) -> list[dict]:
+    merkez = next((p for p in db["parseller"] if p["id"] == haric), None)
     adaylar = []
     for p in db["parseller"]:
         if p["id"] == haric or p["step"] or p["kalan"] <= 0:
@@ -80,9 +83,21 @@ def _alternatif_parseller(db: dict, haric: str, tur: dict | None = None) -> list
         ):
             continue
         risk = rusle.toprak_kaybi(p, 0, "normal")
-        adaylar.append({"id": p["id"], "ad": p["ad"], "A": risk["A"], "sinif_ad": risk["sinif_ad"], "kalan": p["kalan"]})
-    adaylar.sort(key=lambda x: x["A"], reverse=True)
-    return adaylar[:3]
+        adaylar.append({"id": p["id"], "ad": p["ad"], "il": p["il"], "A": risk["A"], "sinif_ad": risk["sinif_ad"],
+                        "kalan": p["kalan"], "_uzaklik": _uzaklik_km(merkez, p) if merkez else 0})
+    # Türkiye genelinde en yakın 3 uygun parsel, kendi içinde riske göre sıralı
+    adaylar.sort(key=lambda x: x["_uzaklik"])
+    yakin = sorted(adaylar[:3], key=lambda x: x["A"], reverse=True)
+    for x in yakin:
+        x["uzaklik_km"] = round(x.pop("_uzaklik"))
+    return yakin
+
+
+def _uzaklik_km(a: dict, b: dict) -> float:
+    dlat = radians(b["lat"] - a["lat"])
+    dlng = radians(b["lng"] - a["lng"])
+    h = sin(dlat / 2) ** 2 + cos(radians(a["lat"])) * cos(radians(b["lat"])) * sin(dlng / 2) ** 2
+    return 6371 * 2 * asin(sqrt(h))
 
 
 def _kurum_ad(db: dict, kurum_id: str) -> str:

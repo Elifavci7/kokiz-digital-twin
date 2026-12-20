@@ -4,8 +4,8 @@ import { odemeOnayiIste } from "./odeme.js";
 import { api, bildir } from "/shared/client.js";
 import { esc, sayi, sinifRengi, yilEtiketi } from "/shared/format.js";
 import {
-  durumuYukle, hepsiniCiz, parselBul, parselMetrigi, parselRiski, parselSec,
-  store, turBul, turSec, ui
+  durumuYukle, hepsiniCiz, ilBul, parselBul, parselMetrigi, parselRiski, parselSec,
+  sahneParselleri, store, turBul, turSec, ui
 } from "../state.js";
 import { renderCrossSection } from "./crossSection.js";
 import { agacModaliniAc } from "./agacModal.js";
@@ -57,12 +57,19 @@ export function renderMapHUD() {
   }
 
   // Parsel çipleri
-  document.getElementById("parselCubugu").innerHTML = store.parseller.map(x => {
+  const sahne = sahneParselleri();
+  document.getElementById("parselCubugu").innerHTML = sahne.map(x => {
     const m = parselMetrigi(x);
     return `<button class="parcel-chip ${x.id === ui.seciliParselId ? "active" : ""}" data-parsel="${x.id}">
       <span class="dot-risk" style="background:${sinifRengi(m.sinif)}"></span>${x.id} · ${esc(x.ad)}
     </button>`;
   }).join("");
+
+  // Lejant notu: pilot havza ya da seçili ilin ön tarama havzası
+  const il = ilBul(p.il);
+  document.getElementById("lejantNot").innerHTML = (p.havza || "pilot") === "pilot"
+    ? `<strong>Pilot havza: Isparta–Burdur.</strong> Şematik havza görünümü, ölçeksiz; parseller elle kalibre edilmiş örnek veridir. Toprak kaybı RUSLE (A = R·K·LS·C·P) ile tahmin edilir. Davraz bozkırını ya da okaliptüsü dene.`
+    : `<strong>${esc(p.il)} havzası${il ? ` · Türkiye öncelik sırası ${il.oncelik}/${store.iller.length}` : ""}.</strong> Şematik görünüm, ölçeksiz. Eğim Copernicus DEM'den, yağış ERA5'ten; K ve NDVI varsayılan/tahmini. Gerçek yeri “Gerçek konum” görünümünde.`;
 
   // Havza KPI'ları (seçili yıl)
   const agaclandirma = store.parseller.filter(x => !x.step);
@@ -124,6 +131,7 @@ export function renderInspector() {
       <div class="progress"><div class="progress-bar" style="width:${doluluk}%"></div></div>
     </div>`}
     <p class="parsel-aciklama">${esc(p.aciklama)}</p>
+    ${p.veri_kaynagi === "on_tarama" ? `<div class="parsel-veri">Ön tarama verisi · eğim: Copernicus DEM GLO-90 · yağış: ERA5 2023–2024 · K: varsayılan 0,030 · NDVI: yağıştan tahmin. Kurum saha ölçümü ve Sentinel-2 serisi geldikçe güncellenir.</div>` : ""}
   `;
 
   // Tür listesi
@@ -159,7 +167,7 @@ function renderVeto(p) {
     const altTur = v.alternatifler.turler.map(t =>
       `<button type="button" class="chip-mini" data-alt-tur="${t.id}">${esc(t.ad)} · kurakta %${t.yasama5_kurak}</button>`).join("");
     const altParsel = v.alternatifler.parseller.map(x =>
-      `<button type="button" class="chip-mini" data-alt-parsel="${x.id}">${x.id} · ${esc(x.ad)} (${esc(x.sinif_ad)}, ${sayi(x.A, 1)} t/ha)</button>`).join("");
+      `<button type="button" class="chip-mini" data-alt-parsel="${x.id}">${esc(x.il || "")} · ${esc(x.ad)} (${esc(x.sinif_ad)}, ${sayi(x.A, 1)} t/ha${x.uzaklik_km ? `, ${sayi(x.uzaklik_km)} km` : ""})</button>`).join("");
     kutu.innerHTML = `
       <div class="veto-box">
         <div class="veto-title">⛔ Ekolojik veto: ${esc(tur.ad)} bu parsele dikilemez</div>

@@ -587,3 +587,25 @@ body.kart-sayfasi { max-width: 760px; margin: 0 auto; padding: 0 14px 30px; }
 .varsayim-liste { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13px; }
 .hud-ayrac { width: 1px; align-self: stretch; margin: 4px 4px; background: var(--border-strong); }
 .gorunum-btn.active { background: rgba(52, 211, 153, 0.22); }
+
+/* ---- Türkiye il seçici ---- */
+.il-secici .input { width: 100%; }
+.bolge-filtre { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
+.il-listesi { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; display: grid; gap: 4px; }
+.il-satir {
+  width: 100%; display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center; text-align: left;
+  padding: 7px 9px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,0.02);
+  color: inherit; font: inherit; cursor: pointer;
+}
+.il-satir:hover { border-color: var(--border-strong); }
+.il-satir.secili { border-color: #34d399; background: rgba(52, 211, 153, 0.10); }
+.il-sira { font-size: 11px; color: var(--text-muted); text-align: right; }
+.il-ad { font-size: 13px; font-weight: 600; display: grid; }
+.il-ad small { font-weight: 400; font-size: 11px; color: var(--text-muted); }
+.il-pilot { font-size: 9.5px; font-weight: 700; color: #6ee7b7; border: 1px solid rgba(110,231,183,.4); border-radius: 999px; padding: 0 5px; margin-left: 3px; vertical-align: 1px; }
+.il-risk { display: grid; justify-items: end; padding-left: 8px; border-left: 3px solid var(--r); }
+.il-risk b { font-family: var(--mono); font-size: 13px; color: var(--r); }
+.il-risk small { font-size: 10px; color: var(--text-muted); }
+.il-not { font-size: 11px; margin-top: 8px; }
+.parsel-veri { font-size: 11px; margin-top: 6px; padding: 6px 9px; border-radius: 8px; border: 1px dashed var(--border); color: var(--text-muted); }
+#konumHaritasi.uzak .konum-etiket { display: none; }

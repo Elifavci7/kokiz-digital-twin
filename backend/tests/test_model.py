@@ -19,7 +19,7 @@ def test_p1_bugun_ve_besinci_yil(db):
 
 
 def test_p2_en_riskli_parsel(db):
-    a = {p["id"]: rusle.toprak_kaybi(p, 0)["A"] for p in db["parseller"]}
+    a = {p["id"]: rusle.toprak_kaybi(p, 0)["A"] for p in _pilot(db)["parseller"]}
     assert a["P2"] == pytest.approx(104.9, abs=0.3)
     assert max(a, key=a.get) == "P2"
 
@@ -47,8 +47,12 @@ def test_skor_ust_siniri():
     assert rusle.skor(500) == 100
 
 
+def _pilot(db):
+    return {**db, "parseller": [p for p in db["parseller"] if p.get("havza") == "pilot"]}
+
+
 def test_kpi_degerleri(db):
-    k = kpi(db)
+    k = kpi(_pilot(db))
     assert k["sahiplenilen"] == 18451
     assert k["kota"] == 33000
     assert k["kritik_parsel"] == 2
@@ -101,6 +105,8 @@ def test_veto_bozkir(db):
     assert "bozkir" in _kurallar(s)
     alternatif = [p["id"] for p in s["alternatifler"]["parseller"]]
     assert alternatif and "P5" not in alternatif
+    # Türkiye genelinde en yakın uygun parseller önerilir (Davraz'dan yüzlerce km öteye değil)
+    assert all(p["uzaklik_km"] < 150 for p in s["alternatifler"]["parseller"])
     assert s["yerel_tohum_onerisi"]
 
 

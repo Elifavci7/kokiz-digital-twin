@@ -6,8 +6,10 @@ import json
 def test_saglik_ve_durum(istemci):
     assert istemci.get("/api/saglik").status_code == 200
     d = istemci.get("/api/durum").json()
-    assert d["kpi"]["sahiplenilen"] == 18451
-    assert len(d["parseller"]) == 6
+    pilot = [p for p in d["parseller"] if p["havza"] == "pilot"]
+    assert sum(p["sahiplenilen"] for p in pilot) == 18451
+    assert len(pilot) == 6
+    assert len(d["iller"]) == 81 and len(d["parseller"]) == 6 + 79
     p1 = next(p for p in d["parseller"] if p["id"] == "P1")
     assert p1["bugun"]["A"] == 64.6
     assert {a["kod"] for a in d["agaclar"]} == {"ISP-P1-05881", "ISP-P6-00790"}
@@ -15,7 +17,9 @@ def test_saglik_ve_durum(istemci):
 
 def test_parsel_geojson_ve_risk(istemci):
     fc = istemci.get("/api/parseller").json()
-    assert fc["type"] == "FeatureCollection" and len(fc["features"]) == 6
+    assert fc["type"] == "FeatureCollection" and len(fc["features"]) == 85
+    kutu = istemci.get("/api/parseller", params={"bbox": "30.1,37.5,31.0,38.0"}).json()
+    assert {f["id"] for f in kutu["features"]} >= {"P1", "P2", "P3"}
     r = istemci.get("/api/parseller/P1/risk", params={"yil": 5, "senaryo": "kurak"}).json()
     assert r["senaryo"] == "kurak" and r["A"] > 19.7
     assert istemci.get("/api/parseller/P99").status_code == 404
@@ -78,7 +82,7 @@ def test_kurum_parsel_ekler(istemci, kurum_basligi):
     r = istemci.post("/api/kurum/parseller", json=govde, headers=h)
     assert r.status_code == 201, r.text
     p = r.json()
-    assert p["id"] == "P7"
+    assert p["id"] == "P86" and p["havza"] == "pilot"  # 85 hazır parselden sonra
     assert "okaliptus" not in p["izinli_turler"], "veto edilen tür kurum listesine giremez"
     zincir = istemci.get("/api/dogrulama/zincir").json()
     assert zincir["gecerli"] is True
@@ -175,3 +179,24 @@ def test_sahiplenme_makbuzu(istemci):
 def test_onbellek_basliklari(istemci):
     assert istemci.get("/js/main.js").headers["cache-control"] == "no-cache"
     assert istemci.get("/api/durum").headers["cache-control"] == "no-store"
+
+
+def test_turkiye_geneli_sahiplenme_ve_kurum(istemci, kurum_basligi):
+    d = istemci.get("/api/durum").json()
+    erzurum = next(i for i in d["iller"] if i["ad"] == "Erzurum")
+    p = next(x for x in d["parseller"] if x["id"] == erzurum["oncelikli_parsel"])
+    assert p["havza"] == "il-25" and p["kurum_id"] == "K10" and p["izinli_turler"]
+    r = istemci.post("/api/agaclar", json={"parsel_id": p["id"], "tur_id": p["izinli_turler"][0], "isim": "Palandöken"})
+    assert r.status_code == 201, r.text
+    assert r.json()["kod"].startswith(f"ERZ-{p['id']}-")
+
+    # Karadeniz bölge kurumu Trabzon'a parsel ekler (il havzasına), Isparta'ya ekleyemez
+    h = kurum_basligi("K9")
+    govde = {"ad": "Maçka heyelan yamacı", "il": "Trabzon", "ilce": "Maçka", "tip": "Kritik erozyon yamacı",
+             "egim": 48, "K": 0.028, "rakim": 900, "kota": 3000, "lat": 40.81, "lng": 39.61,
+             "izinli_turler": ["dogu_kayini", "saricam"]}
+    yeni = istemci.post("/api/kurum/parseller", json=govde, headers=h)
+    assert yeni.status_code == 201, yeni.text
+    assert yeni.json()["havza"] == "il-61" and yeni.json()["R"] > 600  # yağışlı Karadeniz
+    assert istemci.post("/api/kurum/parseller", json={**govde, "il": "Isparta", "lat": 37.8, "lng": 30.5},
+                        headers=h).status_code == 403
