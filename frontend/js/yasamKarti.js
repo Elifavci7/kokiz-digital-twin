@@ -9,7 +9,7 @@ export const DURUM_ETIKETI = {
   "yenilendi": { ad: "Yenilendi · ölen fidanın yerine dikildi", sinif: "status-warn" }
 };
 
-const DOGRULAMA_TIPI = { ndvi: "Uydu NDVI", sayim: "Yaşama sayımı", foto: "GPS'li fotoğraf", durum: "Durum kaydı", parsel_onay: "Parsel onayı" };
+const DOGRULAMA_TIPI = { ndvi: "Uydu NDVI", sayim: "Yaşama sayımı", foto: "GPS'li fotoğraf", durum: "Durum kaydı", parsel_onay: "Parsel onayı", ndvi_seri: "Uydu NDVI serisi (CSV)" };
 
 const kucuk = s => s.toLocaleLowerCase("tr-TR");
 

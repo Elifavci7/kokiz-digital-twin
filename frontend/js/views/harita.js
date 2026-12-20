@@ -1,5 +1,6 @@
 /* Harita ve sahiplen: üst şerit (hava, parsel çipleri, KPI, lejant),
    parsel kartı, tür seçimi + ekolojik veto ve sahiplenme formu. */
+import { odemeOnayiIste } from "./odeme.js";
 import { api, bildir } from "/shared/client.js";
 import { esc, sayi, sinifRengi, yilEtiketi } from "/shared/format.js";
 import {
@@ -216,6 +217,12 @@ export function haritaOlaylariniBagla() {
       bildir("Ağaca bir ad ver.", "hata");
       return document.getElementById("agacAdi").focus();
     }
+    const parsel = parselBul(govde.parsel_id);
+    const onay = await odemeOnayiIste({
+      agacAdi: govde.isim, tur: turBul(govde.tur_id), parsel,
+      kurumAd: parsel.kurum_ad, fiyat: store.meta.fiyat
+    });
+    if (!onay) return;
     buton.disabled = true;
     buton.textContent = "Kaydediliyor…";
     try {
@@ -224,7 +231,7 @@ export function haritaOlaylariniBagla() {
       e.target.reset();
       hepsiniCiz();
       bildir(`"${govde.isim}" sahiplenildi · kod ${sonuc.kod}. Kurum dikimi onaylayınca kart güncellenir.`, "basari");
-      agacModaliniAc(sonuc.kod);
+      agacModaliniAc(sonuc.kod, sonuc.siparis);
     } catch (hata) {
       bildir(hata.message, "hata");
     } finally {

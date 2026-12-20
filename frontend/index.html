@@ -64,7 +64,10 @@
     <div class="map-stage">
       <div class="map-overlay-top">
         <div class="map-hud-group">
-          <div class="hud-pill-row" role="group" aria-label="Harita katmanı">
+          <div class="hud-pill-row" role="group" aria-label="Harita görünümü ve katmanı">
+            <button class="layer-btn gorunum-btn active" data-gorunum="ikiz">3B ikiz</button>
+            <button class="layer-btn gorunum-btn" data-gorunum="konum">🗺 Gerçek konum</button>
+            <span class="hud-ayrac" aria-hidden="true"></span>
             <button class="layer-btn active" data-katman="erozyon">Toprak kaybı (A)</button>
             <button class="layer-btn" data-katman="egim">Eğim</button>
             <button class="layer-btn" data-katman="akis">Yüzey akışı</button>
@@ -85,6 +88,8 @@
         <button class="icon-btn" id="btnDondur" title="Açıyı değiştir">↻</button>
         <button class="icon-btn" id="btnKameraSifirla" title="Kamerayı sıfırla">⌖</button>
       </div>
+
+      <div id="konumHaritasi" aria-label="Parsellerin OpenStreetMap üzerindeki konumları"></div>
 
       <canvas id="terrainCanvas" aria-label="Isparta–Burdur pilot havzasının şematik 3B eğim ve erozyon ikizi"></canvas>
 
@@ -205,7 +210,7 @@
 <section class="view" id="view-juri">
   <div class="page-wrap juri">
     <nav class="juri-nav" aria-label="Jüri dosyası bölümleri">
-      <a href="#j-ozet">Özet</a><a href="#j-vay">3 “vay be”</a><a href="#j-mimari">Mimari</a><a href="#j-model">Veri modeli</a><a href="#j-akis">5 dk sunum</a><a href="#j-savunma">Jüri savunmaları</a><a href="#j-gelir">Gelir</a>
+      <a href="#j-ozet">Özet</a><a href="#j-vay">3 “vay be”</a><a href="#j-mimari">Mimari</a><a href="#j-model">Veri modeli</a><a href="#j-varsayim">Varsayımlar</a><a href="#j-akis">5 dk sunum</a><a href="#j-savunma">Jüri savunmaları</a><a href="#j-gelir">Gelir</a>
     </nav>
 
     <article class="card juri-bolum" id="j-ozet">
@@ -238,7 +243,7 @@
 
     <article class="card juri-bolum" id="j-mimari">
       <h2>Gerçek dünya mimarisi</h2>
-      <p class="muted">MVP gömülü JSON ile çalışır. Hackathon sonrası her katman aşağıdaki açık veri ve servislere bağlanır; hiçbiri ücretli lisans gerektirmez.</p>
+      <p class="muted">MVP; FastAPI, JSON dosya deposu, canlı hava verisi ve OpenStreetMap altlığıyla çalışır. Pilot sonrası her katman aşağıdaki açık veri ve servislere bağlanır; hiçbiri ücretli lisans gerektirmez.</p>
       <div class="mimari">
         <div class="mimari-katman"><h4>Veri kaynakları</h4><ul>
           <li><strong>Copernicus DEM GLO-30</strong> 30 m yükseklik → eğim, akış birikimi, LS</li>
@@ -250,7 +255,7 @@
         <div class="mimari-ok">↓</div>
         <div class="mimari-katman"><h4>İşleme</h4><ul>
           <li><strong>Python · GDAL · rasterio · WhiteboxTools</strong> eğim, LS, parsel başına zonal istatistik</li>
-          <li><strong>openEO / Sentinel Hub Statistical API</strong> parsel başına aylık NDVI serisi, bulut maskesi</li>
+          <li><strong>openEO / Sentinel Hub Statistical API</strong> parsel başına aylık NDVI serisi, bulut maskesi <span class="ornek-etiket">CSV içe aktarma MVP'de çalışıyor</span></li>
           <li><strong>Zamanlanmış işler</strong> günlük hava, 5 günlük NDVI, yıllık risk yeniden hesap</li>
           <li><strong>Veto ve büyüme motoru</strong> kural tablosu + tür parametreleri</li></ul></div>
         <div class="mimari-ok">↓</div>
@@ -263,7 +268,8 @@
         <div class="mimari-katman"><h4>Servis ve istemci</h4><ul>
           <li><strong>FastAPI</strong> REST + kurum yetkilendirmesi <span class="ornek-etiket">MVP'de çalışıyor</span></li>
           <li><strong>Martin vector tiles + terrain-RGB</strong> harita ve 3B yükseklik</li>
-          <li><strong>React + TypeScript + MapLibre GL</strong> 3B arazi, ısı katmanı</li>
+          <li><strong>MapLibre GL + OpenStreetMap</strong> parsellerin gerçek konumu, topoğrafik altlık <span class="ornek-etiket">MVP'de çalışıyor</span></li>
+          <li><strong>React + TypeScript</strong> terrain-RGB ile gerçek 3B arazi (sonraki aşama)</li>
           <li><strong>QR → /a/{kod}</strong> herkese açık canlı yaşam kartı <span class="ornek-etiket">MVP'de çalışıyor</span></li>
           <li><strong>Widget + webhook</strong> e-ticaret ödeme sayfası, ESG raporu</li></ul></div>
       </div>
@@ -301,8 +307,38 @@ POST /api/veto/kontrol {parsel_id, tur_id}          → {izin, gerekceler[], alt
 POST /api/agaclar {parsel_id, tur_id, isim, not}    → {kod, qr_url}
 GET  /a/{kod}                                       → yaşam kartı (herkese açık)
 POST /api/kurum/dogrulama {parsel_id, ndvi, ...}    → kurum imzalı, zincirli kayıt
+POST /api/kurum/ndvi-ice-aktar {parsel_id, csv}     → Copernicus CSV → aylık NDVI, dosya özeti zincire
 GET  /api/rapor/esg/{firma_id}?donem=2026           → yaşama oranı + önlenen kayıp</code></pre>
       <p><a class="btn btn-secondary btn-sm" href="/api/belgeler" target="_blank" rel="noopener">Etkileşimli API belgeleri ↗</a></p>
+    </article>
+
+    <article class="card juri-bolum" id="j-varsayim">
+      <h2>Model varsayımları, kaynaklar ve sınırlar</h2>
+      <p class="muted">Her sayı bir varsayıma dayanır; jüri hangisini sorarsa kaynağı ve sınırı burada. Parametreler bölge için yayımlanmış aralıklardan seçilmiş örnek değerlerdir; gerçek kurulumda parsel bazında ölçümle değiştirilir.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Bileşen</th><th>MVP'deki değer / yöntem</th><th>Dayanak</th><th>Sınır</th></tr></thead>
+        <tbody>
+          <tr><td><strong>R</strong> yağış erozivitesi</td><td>560–655 MJ·mm/(ha·sa·yıl)</td><td>ESDAC Avrupa R haritası (Panagos vd., 2015) bölge aralığı</td><td>MGM istasyon yağışıyla yerel kalibrasyon gerekir</td></tr>
+          <tr><td><strong>K</strong> toprak aşınabilirliği</td><td>0,025–0,040</td><td>ESDAC / LUCAS K haritası (Panagos vd., 2014)</td><td>Kurum toprak analizi gelince parsel değeri kullanılır</td></tr>
+          <tr><td><strong>LS</strong> eğim-uzunluk</td><td>Wischmeier–Smith denklemi, parsel ortalama eğimi ve eğim uzunluğu</td><td>USDA Tarım El Kitabı 537 (1978)</td><td>DEM pikseli yerine parsel ortalaması; akış birikimi yok</td></tr>
+          <tr><td><strong>C</strong> bitki örtüsü</td><td>C = exp(−α·NDVI / (β − NDVI)), α=2, β=1</td><td>van der Knijff, Jones, Montanarella (2000)</td><td>Kurak ve seyrek örtüde C'yi abartabilir</td></tr>
+          <tr><td><strong>P</strong> destek uygulaması</td><td>Teras ve malç 0,25–0,33; doğal bozkır 1</td><td>RUSLE destek pratiği tabloları</td><td>Teras bakımı bozulursa P yükselir</td></tr>
+          <tr><td><strong>NDVI gidişi</strong></td><td>Hedefe üstel yaklaşım: normal τ=5 yıl; kurak +2°C'de τ=8 yıl, hedef −0,10</td><td>Senaryo varsayımı; ölçülen seri geldikçe güncellenir</td><td>İklim projeksiyonu değil, duyarlılık senaryosu</td></tr>
+          <tr><td><strong>Ağaç büyümesi</strong></td><td>Chapman–Richards eğrisi; karaçam 5. yılda ≈1,6 m</td><td>Tür parametreleri (boy_max, büyüme_k) bilim kurulu onayına açık</td><td>Yerel fidanlık ve saha ölçümüyle kalibre edilmeli</td></tr>
+          <tr><td><strong>Ağaca düşen toprak</strong></td><td>Önlenen kaybın %70'i ağaçlara, %30'u teras / malç / ot örtüsüne yazılır; fidan yoğunluğuna bölünür, yaşama oranıyla çarpılır</td><td>Sahiplenen kişiye abartısız pay vermek için muhafazakâr seçim</td><td>Tek ağacın katkısı doğrudan ölçülemez; parsel sonucunun payıdır</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Şartnameden bilinçli sapmalar</h3>
+      <ul class="varsayim-liste">
+        <li><strong>5. yıl boyu ve gölgesi:</strong> şartname örneğinde 4,3 m ve 5,0 m² yazıyor. Karaçam fidanları ilk yıllarda yavaş büyür; MVP bu yüzden ≈1,6 m ve ≈0,9 m² gösterir. Jüriye abartılı değil savunulabilir sayı göstermeyi seçtik.</li>
+        <li><strong>Önlenen kayıp:</strong> şartnamede 2.018 t/yıl, MVP'de canlı hesapla ≈2.024 t/yıl. Fark parsel değerlerinin yuvarlanmasından gelir; sayı ekranda modelden anlık hesaplanır, elle yazılmaz.</li>
+      </ul>
+      <h3>Modelin söylemediği</h3>
+      <ul class="varsayim-liste">
+        <li>RUSLE uzun dönem yıllık ortalama verir; tek bir sağanağı, oyuntu (gully) erozyonunu ve yamaç altındaki birikimi modellemez.</li>
+        <li>Karbon iddiası yapılmaz; ölçüt önlenen toprak kaybı ve yaşama oranıdır.</li>
+        <li>Parsel ayak izi haritada alanı kadar kare olarak yaklaşıktır; gerçek kurulumda kurumun yüklediği sınır geometrisi (PostGIS) kullanılır.</li>
+      </ul>
     </article>
 
     <article class="card juri-bolum" id="j-akis">
@@ -310,9 +346,9 @@ GET  /api/rapor/esg/{firma_id}?donem=2026           → yaşama oranı + önlene
       <ol class="akis">
         <li><span class="mono">0:00–0:30</span> <strong>Sorun.</strong> Eğimli yamaçta her sağanak verimli üst toprağı götürür. Bugünkü fidan bağışı bir PDF ile biter: hangi tür, hangi yamaç, yaşıyor mu, toprağa ne kattı, kimse bilmez.</li>
         <li><span class="mono">0:30–1:00</span> <strong>Çözüm.</strong> Kökikiz: kurum onaylı erozyon parsellerinin dijital ikizi, adı konmuş ağaç ve okutulan canlı yaşam kartı. Tek cümlelik pitch’i söyle.</li>
-        <li><span class="mono">1:00–2:15</span> <strong>Canlı demo 1: seç ve sahiplen.</strong> Akpınar kritik yamacını aç, eğim ve risk skorunu göster. Okaliptüsü seç, vetoyu ve gerekçeyi göster; Davraz bozkırına tıkla. Karaçamı seç, ağaca jürinin önerdiği bir isim ver, QR kartı oluştur.</li>
+        <li><span class="mono">1:00–2:15</span> <strong>Canlı demo 1: seç ve sahiplen.</strong> Akpınar kritik yamacını aç, eğim ve risk skorunu göster. Okaliptüsü seç, vetoyu ve gerekçeyi göster; Davraz bozkırına tıkla. Karaçamı seç, ağaca jürinin önerdiği bir isim ver; sahiplenme özetinde bedelin %84'ünün kuruma gittiğini göster, QR kartı oluştur. “Gerçek konum” düğmesiyle yamacın Eğirdir'deki yerini aç.</li>
         <li><span class="mono">2:15–3:00</span> <strong>Canlı demo 2: QR ve zaman.</strong> Bir jüri üyesine QR’ı telefonuyla okut. Zamanı 20 yıla çek: kırmızı parselin sarı-yeşile dönüşü, tutulan toprak. Kurak +2°C’ye geç: hangi türün dayandığını göster.</li>
-        <li><span class="mono">3:00–3:30</span> <strong>Kurum paneli.</strong> Kurum olarak NDVI ve yaşama sayımı gir; jürinin telefonundaki kart güncellenir. Doğrulamanın kurumdan ve uydudan geldiğini vurgula.</li>
+        <li><span class="mono">3:00–3:30</span> <strong>Kurum paneli.</strong> Kurum olarak Copernicus NDVI CSV'sini yükle ya da sayım gir; jürinin telefonundaki kart güncellenir. Doğrulamanın kurumdan ve uydudan geldiğini vurgula.</li>
         <li><span class="mono">3:30–4:20</span> <strong>İş modeli ve ölçek.</strong> Dört gelir kolu, tek doğrulama altyapısı. B2C birim ekonomisi: bedelin büyüğü kuruma, hizmet bedeli platforma. Gerçek DEM, Sentinel-2 ve hava verisine geçiş planı.</li>
         <li><span class="mono">4:20–5:00</span> <strong>Kapanış.</strong> SKH 15.3 ölçütü: ağaç sayısı değil, önlenen toprak kaybı. Pilot isteği: bir kurum, üç parsel, bir mezuniyet korusu.</li>
       </ol>
@@ -324,7 +360,7 @@ GET  /api/rapor/esg/{firma_id}?donem=2026           → yaşama oranı + önlene
         <details open><summary>“Gerçekten dikildiğini nasıl bileceğim?”</summary><p>Üç bağımsız kanıt: kurumun GPS ve zaman damgalı dikim fotoğrafı, parsel üzerinden Sentinel-2 NDVI serisi ve 1., 3., 5. yıl yaşama sayımları. Her kayıt bir önceki kaydın özetini taşıyan, silinemeyen bir günlüğe yazılır; QR bu kayda açılır. Ağacı dikenin kendisi değil, onaylı kurum ve uydu doğrular. <span id="zincirDurumu" class="muted"></span></p></details>
         <details><summary>“Para nasıl kazanacaksınız?”</summary><p>Dört kol: B2C hediyede işlem başı hizmet bedeli, STK’lara altyapı bedeli artı gelir payı, şirketlere e-ticaret widget’ı ve ESG raporu (SaaS), belediye ve kampüslere yıllık lisans. Fidan ve bakım parası doğrudan kuruma gider; platform gelirini şeffaflık hizmetinden alır.</p></details>
         <details><summary>“Neden ağaçlar ölmüyor?”</summary><p>Ölüyorlar, ve bunu saklamıyoruz. Model türe ve iklime göre yaşama olasılığı gösterir; kurak senaryoda düşer. Sayımda ölen fidan kurumun yenileme taahhüdüyle yerine dikilir ve kartta “yenilendi” olarak görünür. Bağışçıya söz verdiğimiz şey ölümsüz ağaç değil, yaşayan bir koru ve dürüst kayıttır.</p></details>
-        <details><summary>“Bu veriler gerçek mi?”</summary><p>MVP örnek veriyle çalışır ve bunu ekranda yazar. Model katmanı gerçek veriye hazırdır: eğim Copernicus DEM’den, örtü Sentinel-2 NDVI’dan, toprak ve yağış faktörleri açık Avrupa haritaları ve kurum analizlerinden gelir. Sayılar tahmindir ve her birinin kaynağı kartta gösterilir.</p></details>
+        <details><summary>“Bu veriler gerçek mi?”</summary><p>MVP örnek veriyle çalışır ve bunu ekranda yazar. Model katmanı gerçek veriye hazırdır: eğim Copernicus DEM’den, örtü Sentinel-2 NDVI’dan, toprak ve yağış faktörleri açık Avrupa haritaları ve kurum analizlerinden gelir. Parsel konumları gerçek haritada (OpenStreetMap) gösterilir, hava durumu canlıdır ve kurumlar Copernicus'tan indirdikleri NDVI CSV'sini panelden yükleyebilir; yüklenen dosyanın özeti zincire yazılır. Sayılar tahmindir; varsayımlar ve kaynakları bu dosyanın “Varsayımlar” bölümündedir.</p></details>
         <details><summary>“Bozkıra neden ağaç dikmiyorsunuz?”</summary><p>Bozkır bozulmuş arazi değil, kendi ekosistemidir. Ağaç dikmek su bütçesini bozar ve endemik türleri yok eder. Veto motoru bunu engeller ve bağışçıyı yerel tohum projesine ya da gerçekten erozyonlu bir yamaca yönlendirir.</p></details>
         <details><summary>“Kurumlar neden katılsın?”</summary><p>Kurum zaten parsel, tür ve sayım verisi üretiyor; Kökikiz bunu bağışçıya görünür kılar, bağış toplar ve öncelikli yamaçları önceliklendirmek için karar desteği verir. Kurum kendi kurallarını koyar; platform onları değiştiremez.</p></details>
         <details><summary>“Karbon kredisi mi satıyorsunuz?”</summary><p>Hayır. Ana ölçütümüz önlenen toprak kaybı ve yaşama oranı; karbon iddiası yapmıyoruz. Bu, yeşil aklama riskini düşürür ve SKH 15.3’e doğrudan bağlanır.</p></details>
@@ -386,6 +422,23 @@ GET  /api/rapor/esg/{firma_id}?donem=2026           → yaşama oranı + önlene
       <button class="icon-btn" id="btnModalKapat" aria-label="Kapat">✕</button>
     </div>
     <div id="agacModalIcerik"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="odemeModali" role="dialog" aria-modal="true" aria-labelledby="odemeBaslik">
+  <div class="modal-box odeme-kutu">
+    <div class="no-print modal-ust">
+      <div id="odemeBaslik" class="modal-baslik">Sahiplenme özeti</div>
+      <button class="icon-btn" id="btnOdemeKapat" aria-label="Kapat">✕</button>
+    </div>
+    <div id="odemeIcerik"></div>
+    <label class="odeme-onay"><input type="checkbox" id="odemeOnayKutusu" />
+      <span>Fidan ve bakım bedelinin doğrudan dikimi yapan kuruma aktarılacağını, ağacın kurum onayıyla dikileceğini ve ölen fidanın kurumca yenileneceğini anladım.</span></label>
+    <div class="odeme-demo">Demo modu: kart bilgisi istenmez, ödeme alınmaz. Gerçek kurulumda bu adım lisanslı bir ödeme kuruluşunun (ör. 3D Secure) sayfasına yönlenir.</div>
+    <div class="modal-eylem">
+      <button class="btn btn-primary" id="btnOdemeOnayla" disabled>Onayla ve sahiplen</button>
+      <button class="btn btn-secondary" id="btnOdemeVazgec">Vazgeç</button>
+    </div>
   </div>
 </div>
 

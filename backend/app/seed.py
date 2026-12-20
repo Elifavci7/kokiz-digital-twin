@@ -6,15 +6,7 @@ bugünkü toprak kayıpları (Akpınar 64,6 · Yarıkkaya 104,9 · Ağlasun 24,6
 Gülcü 5,4 · Davraz 3,1 · Kampüs 10,5 t/ha/yıl) verecek şekilde kalibre
 edilmiştir.
 """
-import hashlib
 from math import pi, sin
-
-# Kurum paneli demo erişim kodu (yalnızca yerel demo içindir; README'de de yazar)
-DEMO_ERISIM_KODU = "kokiz-demo-2026"
-
-
-def erisim_ozeti(kod: str) -> str:
-    return hashlib.sha256(f"kokiz:{kod}".encode("utf-8")).hexdigest()
 
 
 KURUMLAR = [

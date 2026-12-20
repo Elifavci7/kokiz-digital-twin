@@ -67,3 +67,9 @@ class AgacDurumIstegi(BaseModel):
     not_: str = Field(default="", max_length=240, alias="not")
 
     model_config = {"populate_by_name": True}
+
+
+class NdviCsvIstegi(BaseModel):
+    parsel_id: str
+    csv: str = Field(min_length=5, max_length=300_000)
+    kaynak: str = Field(default="Copernicus Sentinel-2 L2A (CSV)", max_length=80)

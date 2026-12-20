@@ -1,0 +1,13 @@
+# Render "Blueprint": README'deki "Deploy to Render" düğmesi bu dosyayı kullanır.
+services:
+  - type: web
+    name: kokiz
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/saglik
+    autoDeploy: true
+    envVars:
+      - key: KOKIZ_DEMO
+        value: "1"          # jüri/demo: kuruma özel demo kodları açık. Gerçek kullanımda "0" yapın.
+      - key: KOKIZ_CANLI_HAVA
+        value: "1"

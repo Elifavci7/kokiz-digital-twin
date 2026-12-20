@@ -146,7 +146,7 @@
 
 .cam-actions {
   position: absolute;
-  right: 14px; top: 68px;
+  right: 14px; top: 176px; z-index: 4;
   display: flex; flex-direction: column; gap: 5px;
 }
 
@@ -544,3 +544,46 @@ body.kart-sayfasi { max-width: 760px; margin: 0 auto; padding: 0 14px 30px; }
   .kv dt { margin-top: 6px; }
   ol.akis li { grid-template-columns: 1fr; }
 }
+
+/* ---- Sahiplenme özeti (demo ödeme) ve makbuz ---- */
+.odeme-kutu { max-width: 480px; }
+.odeme-agac { padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; }
+.odeme-isim { font-size: 17px; font-weight: 700; margin-bottom: 2px; }
+.odeme-tablo { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 8px; }
+.odeme-tablo td { padding: 7px 0; border-bottom: 1px solid var(--border); }
+.odeme-tablo td:last-child { text-align: right; font-family: var(--mono); white-space: nowrap; }
+.odeme-toplam td { font-weight: 700; font-size: 14.5px; border-bottom: 0; }
+.odeme-onay { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; margin: 12px 0 8px; cursor: pointer; }
+.odeme-onay input { margin-top: 3px; accent-color: var(--accent, #3ddc97); }
+.odeme-demo { font-size: 11.5px; color: var(--text-muted); padding: 8px 10px; border: 1px dashed var(--border); border-radius: 8px; }
+.makbuz { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+.makbuz-ust { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; }
+.makbuz-satirlar { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; font-size: 12.5px; }
+.makbuz-satirlar span:nth-child(odd) { color: var(--text-muted); }
+
+/* ---- Gerçek konum haritası (MapLibre + OSM) ---- */
+#konumHaritasi { display: none; position: absolute; inset: 0; z-index: 1; }
+.konum-altlik { display: none; }
+.map-stage.konum-modu #konumHaritasi { display: block; }
+.map-stage.konum-modu #terrainCanvas,
+.map-stage.konum-modu .cam-actions,
+.map-stage.konum-modu .layer-btn[data-katman],
+.map-stage.konum-modu .hud-ayrac,
+.map-stage.konum-modu .legend-box,
+.map-stage.konum-modu .map-kpi-strip { display: none; }
+.map-stage.konum-modu .konum-altlik {
+  display: flex; gap: 6px; align-items: center; position: absolute; right: 12px; bottom: 112px; z-index: 3;
+  font-size: 11.5px; padding: 6px 10px; border-radius: 8px; background: rgba(5, 12, 9, 0.85); border: 1px solid var(--border); cursor: pointer;
+}
+.map-stage .map-overlay-top { z-index: 3; }
+.konum-etiket {
+  font: 600 11px var(--mono); color: #e8fff4; background: rgba(5, 14, 10, 0.88); border: 1px solid var(--border-strong);
+  border-radius: 999px; padding: 3px 8px; white-space: nowrap; cursor: pointer;
+}
+.konum-etiket.secili { background: #10b981; color: #03130c; border-color: #fff; }
+.konum-hata { position: absolute; inset: 0; display: grid; place-items: center; }
+.maplibregl-popup-content { color: #0b1a13; font-size: 12.5px; }
+
+.varsayim-liste { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13px; }
+.hud-ayrac { width: 1px; align-self: stretch; margin: 4px 4px; background: var(--border-strong); }
+.gorunum-btn.active { background: rgba(52, 211, 153, 0.22); }

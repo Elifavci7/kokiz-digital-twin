@@ -3,7 +3,7 @@ import { api, bildir, oturum } from "/shared/client.js";
 import { esc, sayi, sinifRengi, tarih, yilEtiketi } from "/shared/format.js";
 
 const DURUMLAR = ["planlandı", "dikildi", "yaşıyor", "yenilendi"];
-const DOGRULAMA_TIPI = { ndvi: "Uydu NDVI", sayim: "Yaşama sayımı", foto: "GPS'li fotoğraf", durum: "Durum kaydı", parsel_onay: "Parsel onayı" };
+const DOGRULAMA_TIPI = { ndvi: "Uydu NDVI", sayim: "Yaşama sayımı", foto: "GPS'li fotoğraf", durum: "Durum kaydı", parsel_onay: "Parsel onayı", ndvi_seri: "Uydu NDVI serisi (CSV)" };
 
 const veri = { kurum: null, durum: null, gunluk: [], zincir: null };
 const ui = { yil: 20, senaryo: "normal" };
@@ -20,8 +20,16 @@ async function girisEkraniGoster() {
   $("btnCikis").hidden = true;
   $("girisEkrani").hidden = false;
   if (!veri.durum) veri.durum = await api.get("/api/durum");
+  if (!veri.mod) veri.mod = await api.get("/api/kurum/mod");
   $("girisKurum").innerHTML = veri.durum.kurumlar
     .map(k => `<option value="${k.id}">${esc(k.ad)} · ${esc(k.tur)}</option>`).join("");
+  demoKodunuGoster();
+}
+
+function demoKodunuGoster() {
+  const kod = veri.mod?.demo ? veri.mod.demo_kodlari[$("girisKurum").value] : null;
+  $("demoNotu").hidden = !kod;
+  $("demoKod").textContent = kod || "";
 }
 
 async function panelGoster() {
@@ -31,6 +39,8 @@ async function panelGoster() {
   $("aktifKurumAdi").textContent = `${veri.kurum.ad} (${veri.kurum.yetki_alani.join(", ")})`;
   $("kurumAltBaslik").textContent = `${veri.kurum.ad} · ${veri.kurum.tur}`;
   $("npKurum").value = veri.kurum.ad;
+  if (!veri.mod) veri.mod = await api.get("/api/kurum/mod");
+  $("btnSifirla").hidden = !veri.mod.demo;
   $("npIl").innerHTML = veri.kurum.yetki_alani.map(il => `<option>${esc(il)}</option>`).join("");
   await yenile();
 }
@@ -94,6 +104,11 @@ function ciz() {
   $("dgParsel").innerHTML = kendi.length
     ? kendi.map(p => `<option value="${p.id}" ${p.id === dgSecili ? "selected" : ""}>${p.id} · ${esc(p.ad)} (son NDVI ${sayi(p.ndvi, 2)})</option>`).join("")
     : `<option value="">Kurumunuza ait ağaçlandırma parseli yok</option>`;
+  const csvSecili = $("csvParsel").value;
+  const kendiTum = d.parseller.filter(benimMi);
+  $("csvParsel").innerHTML = kendiTum.length
+    ? kendiTum.map(p => `<option value="${p.id}" ${p.id === csvSecili ? "selected" : ""}>${p.id} · ${esc(p.ad)}</option>`).join("")
+    : `<option value="">Kurumunuza ait parsel yok</option>`;
 
   // Tür grafiği
   $("turGrafigi").innerHTML = d.turler.map(t => `
@@ -141,7 +156,7 @@ function ciz() {
 }
 
 function formatDeger(g) {
-  if (g.tip === "ndvi") return `NDVI ${sayi(g.deger, 2)}`;
+  if (g.tip === "ndvi" || g.tip === "ndvi_seri") return `NDVI ${sayi(g.deger, 2)}`;
   if (g.tip === "sayim") return `yaşayan %${g.deger}`;
   if (g.tip === "parsel_onay") return `kota ${sayi(g.deger)}`;
   return String(g.deger);
@@ -166,6 +181,8 @@ async function islem(fn, basariMesaji) {
 }
 
 function olaylariBagla() {
+  $("girisKurum").addEventListener("change", demoKodunuGoster);
+  $("btnDemoDoldur").addEventListener("click", () => { $("girisKod").value = $("demoKod").textContent; $("girisKod").focus(); });
   $("girisFormu").addEventListener("submit", async e => {
     e.preventDefault();
     try {
@@ -220,6 +237,25 @@ function olaylariBagla() {
     islem(() => api.post("/api/kurum/dogrulama", govde), s => {
       $("dgNot").value = "";
       return `${s.parsel.id} doğrulaması zincire eklendi; yeni risk ${sayi(s.parsel.bugun.A, 1)} t/ha/yıl.`;
+    });
+  });
+
+  $("csvDosya").addEventListener("change", async e => {
+    const dosya = e.target.files[0];
+    if (!dosya) return;
+    if (dosya.size > 300_000) return bildir("CSV en fazla 300 KB olabilir.", "hata");
+    $("csvMetin").value = await dosya.text();
+  });
+  $("csvFormu").addEventListener("submit", e => {
+    e.preventDefault();
+    const csv = $("csvMetin").value.trim();
+    if (!$("csvParsel").value) return bildir("Kurumunuza ait parsel yok.", "hata");
+    if (!csv) return bildir("Bir CSV dosyası seçin ya da içeriği yapıştırın.", "hata");
+    islem(() => api.post("/api/kurum/ndvi-ice-aktar", { parsel_id: $("csvParsel").value, csv }), s => {
+      $("csvMetin").value = "";
+      $("csvDosya").value = "";
+      const a = s.aktarilan;
+      return `${s.parsel.id}: ${a.length} aylık NDVI aktarıldı (${a[0].ay} – ${a[a.length - 1].ay}); güncel NDVI ${sayi(s.parsel.ndvi, 2)}, risk ${sayi(s.parsel.bugun.A, 1)} t/ha/yıl.`;
     });
   });
 

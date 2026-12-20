@@ -3,10 +3,13 @@ import { api, bildir } from "/shared/client.js";
 import { esc } from "/shared/format.js";
 import { parselSec, store, ui } from "../state.js";
 import { hediyeKartiHTML, yasamKartiHTML } from "../yasamKarti.js";
+import { makbuzHTML } from "./odeme.js";
 
 let aktif = null; // /api/agaclar/{kod} yanıtı
+let makbuz = null; // yeni sahiplenmede sipariş makbuzu
 
-export async function agacModaliniAc(kod) {
+export async function agacModaliniAc(kod, siparis = null) {
+  makbuz = siparis;
   const modal = document.getElementById("agacModali");
   const icerik = document.getElementById("agacModalIcerik");
   icerik.innerHTML = `<div class="bos-durum">Yaşam kartı yükleniyor…</div>`;
@@ -24,6 +27,7 @@ function ciz() {
   const a = aktif;
   document.getElementById("agacModalBaslik").textContent = `${a.isim} · ${a.kod}`;
   document.getElementById("agacModalIcerik").innerHTML = `
+    ${makbuzHTML(makbuz)}
     ${yasamKartiHTML(a, {
       yil: ui.yil, senaryo: ui.senaryo, hava: store.hava[a.parsel_id],
       ndviSeri: a.ndvi_seri, dogrulamalar: a.dogrulamalar
@@ -41,6 +45,7 @@ function ciz() {
 export function agacModaliniKapat() {
   document.getElementById("agacModali").classList.remove("open");
   aktif = null;
+  makbuz = null;
 }
 
 export function agacModaliniYenile() {

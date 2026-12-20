@@ -35,13 +35,24 @@ Tek dosyalık MVP'yi (`legacy/index.html`) şartnameye uygun olarak üç parçay
 - Kökteki eski `index.html` silindi; kopyası `legacy/index.html` içinde duruyor.
 - Eklenen dosyalar: `README.md`, `.gitignore`, `.claude/launch.json` (yapılandırma adı "kokiz", port 8000).
 
+## Jüri hazırlığı turu (2026-12-20)
+- Kuruma özel erişim kodları, üretim modu (`KOKIZ_DEMO=0`), giriş deneme sınırı (5 hata / 10 dk), üretimde sıfırlama kapalı.
+- Sahiplenmede demo ödeme özeti (fiyat dökümü, onay kutusu) ve sipariş makbuzu; kart bilgisi istenmez.
+- "Gerçek konum" görünümü: MapLibre + OpenStreetMap / OpenTopoMap, parseller gerçek koordinatlarda.
+- Kurum paneline NDVI CSV içe aktarma (Copernicus, Earth Engine, `ay,ndvi`); dosya özeti zincire yazılır.
+- Jüri dosyasına "Varsayımlar" bölümü (parametre, dayanak, sınır, bilinçli sapmalar).
+- Dockerfile + `render.yaml` (README'de tek tık Render düğmesi), CI'da Docker derleme ve sağlık kontrolü, MIT lisansı, README görselleri (`docs/gorseller`).
+- Statik dosyalara `Cache-Control: no-cache` (güncelleme sonrası eski JS kalmaz); URL parametreleri `?parsel=&yil=&gorunum=konum`, kartta `?yil=`.
+- 38 test geçiyor.
+
 ## Şartnameden bilinçli sapmalar
 - **Ağaç boyu ve gölgesi:** 5. yılda 1,6 m boy ve 0,9 m² gölge alındı. Şartnamedeki 4,3 m ve 5,0 m², 5 yaşındaki bir karaçam için gerçekçi değil.
 - **Önlenen kayıp:** 2024 t/yıl çıkıyor, şartnamede 2018 t/yıl. Fark yuvarlamadan geliyor; testte %1 tolerans var.
-- **Harita altyapısı:** React, MapLibre ve PostGIS sonraki aşamaya bırakıldı. Harita canvas tabanlı 3B havza olarak kaldı.
+- **Harita altyapısı:** MapLibre ile gerçek konum haritası eklendi; React, PostGIS ve terrain-RGB 3B arazi sonraki aşamaya bırakıldı.
 
 ## Açık konular
-- Proje bir git deposu değil; `git init` önerilir.
+- GitHub: https://github.com/Elifavci7/kokiz-digital-twin (herkese açık, CI açık).
+- İnternette yayın: README'deki Render düğmesiyle kullanıcının kendi hesabından yapılmalı.
 - Compact öncesi uyarı için `PreCompact` hook'u yalnızca önerildi. Kullanıcı onay vermediği için eklenmedi.
 
 ## Çalıştırma
@@ -50,4 +61,4 @@ cd backend; .\.venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
 ```
 
 - Vatandaş arayüzü: http://localhost:8000/
-- Kurum paneli: http://localhost:8000/kurum/ — demo erişim kodu: `kokiz-demo-2026`
+- Kurum paneli: http://localhost:8000/kurum/ — kuruma özel demo kodları giriş ekranında görünür (ör. K1 `orman-isparta-26`)

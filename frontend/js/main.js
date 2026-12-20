@@ -9,6 +9,7 @@ import { haritaOlaylariniBagla, renderInspector, renderMapHUD } from "./views/ha
 import { agaclarOlaylariniBagla, renderAgaclar } from "./views/agaclar.js";
 import { agacModaliniAc, agacModaliniYenile, modalOlaylariniBagla } from "./views/agacModal.js";
 import { juriOlaylariniBagla, renderJuri, zinciriDenetle } from "./views/juri.js";
+import { konumHaritasiniBagla } from "./views/konumHaritasi.js";
 
 const ESITLEME_SN = 30;
 
@@ -45,9 +46,9 @@ function olaylariBagla() {
   document.querySelectorAll(".chip-mini[data-yil]").forEach(b => b.addEventListener("click", () => yilAyarla(b.dataset.yil)));
   document.querySelectorAll(".climate-btn").forEach(b => b.addEventListener("click", () => senaryoAyarla(b.dataset.senaryo)));
 
-  document.querySelectorAll(".layer-btn").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".layer-btn[data-katman]").forEach(b => b.addEventListener("click", () => {
     ui.katman = b.dataset.katman;
-    document.querySelectorAll(".layer-btn").forEach(x => x.classList.toggle("active", x === b));
+    document.querySelectorAll(".layer-btn[data-katman]").forEach(x => x.classList.toggle("active", x === b));
     renderMapHUD();
   }));
 
@@ -57,6 +58,7 @@ function olaylariBagla() {
   document.getElementById("btnKameraSifirla").onclick = () => { ui.yaw = -0.64; ui.pitch = 0.72; ui.zoom = 1.0; };
 
   haritaOlaylariniBagla();
+  konumHaritasiniBagla();
   agaclarOlaylariniBagla(parselSec);
   modalOlaylariniBagla();
   juriOlaylariniBagla({
@@ -98,13 +100,16 @@ async function baslat() {
     return;
   }
 
-  // ?parsel=P3 ile doğrudan parsel aç (kurum panelinden gelen bağlantılar)
+  // ?parsel=P3 · ?yil=20 · ?gorunum=konum ile doğrudan açılış (sunum ve kurum bağlantıları)
   const q = new URLSearchParams(location.search);
   if (q.get("parsel")) ui.seciliParselId = q.get("parsel");
 
   buildTerrain();
-  hepsiniCiz();
+  const istenenYil = Number(q.get("yil"));
+  if (q.get("yil") !== null && istenenYil >= 0 && istenenYil <= 20) yilAyarla(Math.round(istenenYil));
+  else hepsiniCiz();
   requestAnimationFrame(renderTerrainFrame);
+  if (q.get("gorunum") === "konum") document.querySelector('[data-gorunum="konum"]')?.click();
   vetoyuGuncelle();
   havayiYukle().then(hepsiniCiz);
   zinciriDenetle();

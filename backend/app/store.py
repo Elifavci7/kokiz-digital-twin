@@ -16,12 +16,9 @@ from .services import defter
 
 
 def seed_durumu() -> dict:
-    kurumlar = copy.deepcopy(seed.KURUMLAR)
-    for k in kurumlar:
-        k["erisim_ozet"] = seed.erisim_ozeti(seed.DEMO_ERISIM_KODU)
     db = {
         "surum": 1,
-        "kurumlar": kurumlar,
+        "kurumlar": copy.deepcopy(seed.KURUMLAR),
         "turler": copy.deepcopy(seed.TURLER),
         "parseller": copy.deepcopy(seed.PARSELLER),
         "agaclar": copy.deepcopy(seed.AGACLAR),

@@ -8,7 +8,7 @@ from ..config import FIDAN_BAKIM_TL, PLATFORM_TL
 from ..deps import depo, taban_adres
 from ..schemas import AgacIstegi, VetoIstegi
 from ..services import buyume, defter, hava, kod, rusle, veto
-from ..sunum import (agac_gorunumu, bul, geojson_ozellik, kpi, kurum_genel,
+from ..sunum import (kurum_ad, agac_gorunumu, bul, geojson_ozellik, kpi, kurum_genel,
                      parsel_gorunumu, simdi)
 
 router = APIRouter(prefix="/api", tags=["genel"])
@@ -135,15 +135,17 @@ def agac_olustur(istek: AgacIstegi, request: Request):
         }
         db["agaclar"].append(agac)
         p["kalan"] -= 1
-        db["siparisler"].append({
+        siparis = {
             "id": f"S-{len(db['siparisler']) + 1:05d}", "kanal": "B2C",
             "zaman": agac["olusturma"], "tutar": FIDAN_BAKIM_TL + PLATFORM_TL,
             "kurum_payi": FIDAN_BAKIM_TL, "platform_payi": PLATFORM_TL,
             "agac_kodlari": [agac["kod"]], "adet": 1, "parsel_id": p["id"],
             "odeme": "Demo — ödeme alınmadı",
-        })
+        }
+        db["siparisler"].append(siparis)
         gorunum = agac_gorunumu(agac, db, taban_adres(request))
-    return {"kod": gorunum["kod"], "qr_url": gorunum["qr_url"], "agac": gorunum}
+        makbuz = {**siparis, "kurum_ad": kurum_ad(db, p["kurum_id"]), "parsel_ad": p["ad"]}
+    return {"kod": gorunum["kod"], "qr_url": gorunum["qr_url"], "agac": gorunum, "siparis": makbuz}
 
 
 @router.get("/agaclar/{agac_kodu}")

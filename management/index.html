@@ -57,7 +57,11 @@
       </div>
       <button class="btn btn-primary btn-block" type="submit">Giriş yap</button>
     </form>
-    <p class="muted demo-notu">Demo erişim kodu: <code>kokiz-demo-2026</code> (yalnızca yerel MVP içindir; gerçek kurulumda her kuruma ayrı kod ya da e-Devlet/SSO kullanılır).</p>
+    <div class="demo-notu" id="demoNotu" hidden>
+      <div class="muted">Demo modu · her kurumun kendi erişim kodu vardır:</div>
+      <div class="demo-kod-satiri"><code id="demoKod"></code><button type="button" class="btn btn-secondary btn-sm" id="btnDemoDoldur">Kodu doldur</button></div>
+      <div class="muted" style="font-size:11px;">Üretim modunda (KOKIZ_DEMO=0) bu kodlar kapanır; kodlar sunucuda gizli tutulur, 5 hatalı denemede giriş 10 dakika kilitlenir.</div>
+    </div>
   </div>
 </main>
 
@@ -158,6 +162,24 @@
           </div>
           <div class="field"><label for="dgNot">Saha notu</label><input class="input" id="dgNot" required minlength="3" maxlength="240" placeholder="Örn. Kuzey teraslarda malçlama sonrası sürgünler sağlıklı." /></div>
           <button class="btn btn-primary btn-block" type="submit">Doğrulamayı kaydet</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div>
+          <div class="card-title">Uydu NDVI serisini içe aktar</div>
+          <div class="card-sub">Copernicus Browser / Sentinel Hub istatistik CSV'si, Earth Engine dışa aktarımı ya da basit <code>ay,ndvi</code> tablosu</div>
+        </div></div>
+        <form id="csvFormu" autocomplete="off">
+          <div class="field"><label for="csvParsel">Parsel</label><select class="select" id="csvParsel" required></select></div>
+          <div class="field"><label for="csvDosya">CSV dosyası</label><input class="input" id="csvDosya" type="file" accept=".csv,text/csv,text/plain" /></div>
+          <div class="field"><label for="csvMetin">ya da CSV içeriğini yapıştırın</label>
+            <textarea class="input" id="csvMetin" rows="4" placeholder="ay,ndvi&#10;2026-10,0.27&#10;2026-11,0.28"></textarea></div>
+          <div class="csv-eylem">
+            <button class="btn btn-primary" type="submit">İçe aktar ve zincire yaz</button>
+            <a class="btn btn-secondary btn-sm" href="/kurum/ornek-ndvi-copernicus.csv" download>Örnek Copernicus CSV</a>
+          </div>
+          <p class="muted" style="font-size:11px;margin:8px 0 0;">Sahne değerleri aylık medyana indirgenir, bulutlu (NaN) sahneler atlanır. Dosyanın SHA-256 özeti doğrulama zincirine yazılır.</p>
         </form>
       </div>
 

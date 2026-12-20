@@ -28,7 +28,9 @@ tr.benim td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .view-link:hover { color: #6ee7b7; }
 
 .giris-karti { max-width: 440px; margin: 40px auto; padding: 22px; }
-.demo-notu { font-size: 11px; margin: 12px 0 0; }
+.demo-notu { font-size: 11.5px; margin: 14px 0 0; padding: 10px 12px; border: 1px dashed var(--border, #2a3a33); border-radius: 10px; display: grid; gap: 6px; }
+.demo-kod-satiri { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.demo-kod-satiri code { font-size: 13px; }
 .panel-kimlik { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font-size: 12px; }
 .kendi-filtre { display: inline-flex; gap: 6px; align-items: center; color: var(--text-soft); cursor: pointer; }
 .panel-alt { display: flex; gap: 12px; align-items: center; margin: 16px 0 30px; font-size: 11.5px; }
@@ -45,3 +47,6 @@ tr.benim td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
   .admin-grid { grid-template-columns: 1fr; }
   .panel-kimlik { align-items: flex-start; }
 }
+
+.csv-eylem { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+textarea.input { font-family: var(--mono); font-size: 12px; resize: vertical; }

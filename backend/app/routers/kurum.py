@@ -1,24 +1,38 @@
 """Kurum (management) API'si: giriş, parsel ekleme, saha/uydu doğrulaması."""
-import hmac
+import hashlib
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 
-from .. import seed
+from .. import erisim, seed
+from ..config import ayarlar
 from ..auth import aktif_kurum, belirtec_uret
 from ..deps import depo
-from ..schemas import AgacDurumIstegi, DogrulamaIstegi, GirisIstegi, ParselIstegi
-from ..services import defter
+from ..schemas import AgacDurumIstegi, DogrulamaIstegi, GirisIstegi, NdviCsvIstegi, ParselIstegi
+from ..services import defter, ndvi_csv
 from ..sunum import bul, kurum_genel, parsel_gorunumu, simdi
 
 router = APIRouter(prefix="/api/kurum", tags=["kurum"])
 
 
+@router.get("/mod")
+def calisma_modu():
+    """Giriş ekranı için: demo modunda kurumların demo kodlarını da döndürür."""
+    if not ayarlar.demo_modu:
+        return {"demo": False}
+    return {"demo": True, "demo_kodlari": erisim.DEMO_KODLARI}
+
+
 @router.post("/giris")
-def giris(istek: GirisIstegi):
+def giris(istek: GirisIstegi, request: Request):
+    anahtar = request.client.host if request.client else "bilinmiyor"
+    erisim.deneme_kontrol(anahtar)
     db = depo.oku()
+    idler = [k["id"] for k in db["kurumlar"]]
     kurum = next((k for k in db["kurumlar"] if k["id"] == istek.kurum_id), None)
-    if not kurum or not hmac.compare_digest(seed.erisim_ozeti(istek.erisim_kodu), kurum["erisim_ozet"]):
+    if not erisim.kod_dogru_mu(istek.kurum_id, istek.erisim_kodu, idler) or not kurum:
+        erisim.hatali_deneme(anahtar)
         raise HTTPException(401, "Kurum ya da erişim kodu hatalı.")
+    erisim.basarili_giris(anahtar)
     belirtec, bitis = belirtec_uret(kurum["id"])
     return {"belirtec": belirtec, "bitis": bitis, "kurum": kurum_genel(kurum)}
 
@@ -106,6 +120,34 @@ def dogrulama_ekle(istek: DogrulamaIstegi, kurum_id: str = Depends(aktif_kurum))
         return {"kayitlar": kayitlar, "parsel": parsel_gorunumu(p, db)}
 
 
+@router.post("/ndvi-ice-aktar", status_code=201)
+def ndvi_ice_aktar(istek: NdviCsvIstegi, kurum_id: str = Depends(aktif_kurum)):
+    """Uydu NDVI serisini CSV'den içe aktarır (Copernicus, Earth Engine ya da basit ay,ndvi).
+
+    Aynı aya ait eski değerin üzerine yazılır; son 12 ay tutulur ve son ayın
+    değeri parselin güncel NDVI'ı olur. Dosyanın SHA-256 özeti zincire yazılır.
+    """
+    try:
+        seri = ndvi_csv.ayristir(istek.csv)
+    except ndvi_csv.CsvHatasi as e:
+        raise HTTPException(422, str(e)) from e
+    with depo.yaz() as db:
+        p = _kendi_parseli(db, istek.parsel_id, kurum_id)
+        birlesik = {x["ay"]: x["ndvi"] for x in p["ndvi_seri"]}
+        birlesik.update({x["ay"]: x["ndvi"] for x in seri})
+        p["ndvi_seri"] = [{"ay": ay, "ndvi": v} for ay, v in sorted(birlesik.items())][-12:]
+        p["ndvi"] = p["ndvi_seri"][-1]["ndvi"]
+        dosya_ozeti = hashlib.sha256(istek.csv.encode("utf-8")).hexdigest()
+        kayit = defter.ekle(db["dogrulamalar"], {
+            "zaman": simdi().isoformat(timespec="seconds"), "kurum_id": kurum_id,
+            "hedef_tip": "parsel", "hedef_id": p["id"], "tip": "ndvi_seri", "deger": p["ndvi"],
+            "kaynak": istek.kaynak.strip(),
+            "not": f"{len(seri)} aylık NDVI serisi içe aktarıldı ({seri[0]['ay']} – {seri[-1]['ay']}); "
+                   f"dosya özeti sha256:{dosya_ozeti[:16]}…",
+        })
+        return {"aktarilan": seri, "kayit": kayit, "parsel": parsel_gorunumu(p, db)}
+
+
 @router.post("/agaclar/{agac_kodu}/durum")
 def agac_durumu(agac_kodu: str, istek: AgacDurumIstegi, kurum_id: str = Depends(aktif_kurum)):
     """Ağacın yaşam döngüsü: planlandı → dikildi → yaşıyor / yenilendi."""
@@ -129,5 +171,7 @@ def agac_durumu(agac_kodu: str, istek: AgacDurumIstegi, kurum_id: str = Depends(
 
 @router.post("/demo-sifirla")
 def demo_sifirla(kurum_id: str = Depends(aktif_kurum)):
+    if not ayarlar.demo_modu:
+        raise HTTPException(403, "Demo verisini sıfırlama yalnızca demo modunda açıktır.")
     depo.sifirla()
     return {"tamam": True, "mesaj": "Demo verisi Isparta–Burdur pilot havzasına sıfırlandı."}

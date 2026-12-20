@@ -35,14 +35,14 @@ function gomuluCiz(k) {
   document.querySelector(".kart-kontrol").hidden = true;
   document.getElementById("kartIcerik").innerHTML = `
     <div class="yk-uyari">Canlı veriye ulaşılamadı; kart, QR bağlantısında taşınan kayıttan gösteriliyor.</div>
-    <h2 class="yk-baslik">${esc(k.i)} · ${esc(k.ta)}</h2>
+    <h2 class="yk-baslik">${esc(k.i || k.k)}${k.ta ? ` · ${esc(k.ta)}` : ""}</h2>
     <dl class="kv">
       <dt>Kod</dt><dd class="mono">${esc(k.k)}</dd>
-      <dt>Tür</dt><dd>${esc(k.ta)} <em class="muted">(${esc(k.tb)})</em></dd>
-      <dt>Parsel</dt><dd>${esc(k.pa)}, ${esc(k.y)}</dd>
-      <dt>Koordinat</dt><dd class="mono">${koordinat(k.g[0], k.g[1])} · ${sayi(k.g[2])} m</dd>
+      ${k.ta ? `<dt>Tür</dt><dd>${esc(k.ta)}${k.tb ? ` <em class="muted">(${esc(k.tb)})</em>` : ""}</dd>` : ""}
+      ${k.pa ? `<dt>Parsel</dt><dd>${esc(k.pa)}${k.y ? `, ${esc(k.y)}` : ""}</dd>` : ""}
+      ${Array.isArray(k.g) && k.g.length >= 2 ? `<dt>Koordinat</dt><dd class="mono">${koordinat(k.g[0], k.g[1])}${k.g[2] != null ? ` · ${sayi(k.g[2])} m` : ""}</dd>` : ""}
       <dt>Dikim</dt><dd>${k.d ? tarih(k.d) : "Planlandı"}</dd>
-      <dt>Vesile</dt><dd>${esc(k.v)}${k.f ? ` · ${esc(k.f)}` : ""}${k.m ? ` → ${esc(k.m)}` : ""}</dd>
+      ${k.v ? `<dt>Vesile</dt><dd>${esc(k.v)}${k.f ? ` · ${esc(k.f)}` : ""}${k.m ? ` → ${esc(k.m)}` : ""}</dd>` : ""}
       ${k.n ? `<dt>Not</dt><dd class="yk-not">${esc(k.n)}</dd>` : ""}
     </dl>`;
 }
@@ -55,6 +55,12 @@ async function baslat() {
     if (durum.agac.dikim_tarihi) {
       const gecen = (Date.now() - Date.parse(durum.agac.dikim_tarihi)) / (365.25 * 864e5);
       durum.yil = Math.max(0, Math.min(20, Math.round(gecen)));
+      document.getElementById("kartYil").value = durum.yil;
+    }
+    // ?yil=5 ile kart belirli bir yılda açılır (sunum ve paylaşım bağlantıları için)
+    const istenenYil = new URLSearchParams(location.search).get("yil");
+    if (istenenYil !== null && !Number.isNaN(Number(istenenYil))) {
+      durum.yil = Math.max(0, Math.min(20, Math.round(Number(istenenYil))));
       document.getElementById("kartYil").value = durum.yil;
     }
     ciz();

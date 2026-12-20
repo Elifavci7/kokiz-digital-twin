@@ -35,7 +35,7 @@ _ALAN_ADLARI = {
     "not": "not", "ad": "parsel adı", "il": "il", "ilce": "ilçe", "egim": "eğim", "K": "K faktörü",
     "rakim": "rakım", "kota": "fidan kotası", "lat": "enlem", "lng": "boylam", "ndvi": "NDVI",
     "yasayan_oran": "yaşayan fidan oranı", "erisim_kodu": "erişim kodu", "vesile": "vesile",
-    "tip": "parsel tipi", "durum": "durum", "alan_ha": "alan",
+    "tip": "parsel tipi", "durum": "durum", "alan_ha": "alan", "csv": "CSV içeriği",
 }
 
 
@@ -50,6 +50,16 @@ async def dogrulama_hatasi(_: Request, exc: RequestValidationError):
     return JSONResponse({"hata": mesaj, "alanlar": alanlar}, status_code=422)
 
 
+@app.middleware("http")
+async def onbellek_basligi(request: Request, call_next):
+    """Statik dosyalar her açılışta ETag ile yeniden doğrulanır: güncellemeden sonra
+    tarayıcı eski JS/CSS'i kullanmaz. API yanıtları hiç önbelleğe alınmaz."""
+    yanit = await call_next(request)
+    if "cache-control" not in yanit.headers:
+        yanit.headers["Cache-Control"] = "no-store" if request.url.path.startswith("/api/") else "no-cache"
+    return yanit
+
+
 app.include_router(genel.router)
 app.include_router(kurum.router)
 app.include_router(sayfalar.router)
@@ -57,7 +67,7 @@ app.include_router(sayfalar.router)
 
 @app.get("/api/saglik", tags=["genel"])
 def saglik():
-    return {"durum": "çalışıyor"}
+    return {"durum": "çalışıyor", "demo_modu": ayarlar.demo_modu}
 
 
 @app.get("/kurum", include_in_schema=False)

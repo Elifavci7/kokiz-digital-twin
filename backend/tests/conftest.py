@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app import seed  # noqa: E402
+from app import erisim  # noqa: E402
 from app.deps import depo  # noqa: E402
 from app.main import app  # noqa: E402
 from app.store import seed_durumu  # noqa: E402
@@ -27,6 +27,7 @@ def db():
 @pytest.fixture
 def istemci():
     depo.sifirla()
+    erisim.sinirlari_sifirla()
     with TestClient(app) as c:
         yield c
     depo.sifirla()
@@ -35,7 +36,7 @@ def istemci():
 @pytest.fixture
 def kurum_basligi(istemci):
     def _al(kurum_id: str = "K1") -> dict:
-        r = istemci.post("/api/kurum/giris", json={"kurum_id": kurum_id, "erisim_kodu": seed.DEMO_ERISIM_KODU})
+        r = istemci.post("/api/kurum/giris", json={"kurum_id": kurum_id, "erisim_kodu": erisim.DEMO_KODLARI[kurum_id]})
         assert r.status_code == 200, r.text
         return {"Authorization": f"Bearer {r.json()['belirtec']}"}
     return _al

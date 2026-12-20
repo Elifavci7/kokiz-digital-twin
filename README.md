@@ -1,6 +1,8 @@
 # 🌱 Kökikiz
 
 [![Testler](https://github.com/Elifavci7/kokiz-digital-twin/actions/workflows/testler.yml/badge.svg)](https://github.com/Elifavci7/kokiz-digital-twin/actions/workflows/testler.yml)
+[![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-green.svg)](LICENSE)
+[![Render'a dağıt](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Elifavci7/kokiz-digital-twin)
 
 **Adını sen koy, toprağı o tutsun.**
 
@@ -16,7 +18,16 @@ yaşam kartı herkese açık. Kurumların girdiği her saha ve uydu ölçümü,
 değiştirilemeyen bir doğrulama zincirine yazılıyor.
 
 > Pilot havza Isparta–Burdur'dur. Kurum adları, parseller ve ölçümler **örnek
-> veridir**. Uygulama ödeme almaz.
+> veridir**; parsel konumları gerçek haritada, hava durumu canlıdır. Uygulama
+> ödeme almaz.
+
+![3B dijital ikiz: Isparta–Burdur pilot havzası, 5. yıl projeksiyonu](docs/gorseller/ikiz.png)
+
+| Gerçek konum (OpenStreetMap) | QR'ın açtığı yaşam kartı |
+|---|---|
+| ![Parseller OpenStreetMap üzerinde](docs/gorseller/konum.png) | ![Umut adlı karaçamın 5. yıl yaşam kartı](docs/gorseller/kart.png) |
+| **Jüri dosyası** | **Kurum paneli** |
+| ![Jüri dosyası](docs/gorseller/juri.png) | ![Kurum paneli girişi, kuruma özel demo kodu](docs/gorseller/kurum.png) |
 
 ## Öne çıkanlar
 
@@ -37,7 +48,16 @@ değiştirilemeyen bir doğrulama zincirine yazılıyor.
   taşınır. Sunucuya ulaşılamasa bile kart açılır.
 - **Kurum yetkisi:** her kurum yalnızca kendi parsellerini ve yetki alanındaki
   illeri yönetir. Oturumlar imzalı ve süreli belirteçlerle açılır.
-- **Hafif yapı:** derleme adımı yok. Python ve tarayıcı yeterli.
+- **Gerçek konum:** parseller MapLibre ile OpenStreetMap ve topoğrafik
+  altlıkta gerçek koordinatlarında; seçilen yamaca harita yakınlaşır.
+- **Gerçek uydu verisine açık kapı:** kurum, Copernicus Browser / Sentinel Hub
+  ya da Earth Engine'den indirdiği NDVI CSV'sini panelden yükler. Sahneler
+  aylık medyana indirgenir, bulutlu sahneler atlanır, dosyanın SHA-256 özeti
+  zincire yazılır. Örnek: [docs/ornek-ndvi-copernicus.csv](docs/ornek-ndvi-copernicus.csv)
+- **Şeffaf bedel:** sahiplenmeden önce fiyat dökümü (bedelin %84'ü dikimi
+  yapan kuruma) ve sonrasında sipariş makbuzu. Demo kart bilgisi istemez.
+- **Hafif yapı:** derleme adımı yok. Python ve tarayıcı yeterli; tek Docker
+  imajıyla yayına alınır.
 
 ## Nasıl çalışır
 
@@ -61,6 +81,7 @@ flowchart LR
 | `frontend/` | Vatandaş arayüzü: 3B havza haritası, parsel kartı, kök ve eğim kesiti, sahiplenme, Ağaçlarım, Jüri dosyası, herkese açık QR yaşam kartı (`kart.html`) |
 | `management/` | Kurum paneli: giriş, KPI'lar, parsel ekleme, saha ve uydu (NDVI) doğrulaması, ağaç yaşam döngüsü, doğrulama zinciri |
 | `shared/` | Ortak JS (API istemcisi, tr-TR biçimlendirme) ve temel CSS |
+| `docs/` | README görselleri ve örnek Copernicus NDVI CSV'si |
 | `legacy/` | Eski tek dosyalık MVP (yalnız başvuru için) |
 
 Frontend ve management derleme adımı olmayan ES modülleridir. İkisini de
@@ -80,13 +101,44 @@ python -m venv .venv
 | Adres | Ne açılır |
 |---|---|
 | http://localhost:8000/ | Vatandaş arayüzü |
+| http://localhost:8000/?parsel=P1&yil=20&gorunum=konum | Doğrudan bir parsel, yıl ve görünümle açılış (sunum bağlantısı) |
 | http://localhost:8000/kurum/ | Kurum paneli |
 | http://localhost:8000/a/ISP-P1-05881 | Örnek QR yaşam kartı ("Umut") |
 | http://localhost:8000/api/belgeler | API belgeleri |
 
-**Demo kurum erişim kodu:** `kokiz-demo-2026`. Dört kurumun hepsi bu kodla
-girer. Gerçek kullanımda her kuruma ayrı kod verilmeli ve
-`backend/app/seed.py` içindeki kod değiştirilmelidir.
+### Kurum girişi: demo ve üretim modu
+
+| | Demo modu (`KOKIZ_DEMO=1`, varsayılan) | Üretim modu (`KOKIZ_DEMO=0`) |
+|---|---|---|
+| Erişim kodu | Her kurumun kendi demo kodu; giriş ekranı seçilen kurumun kodunu gösterir | `KOKIZ_ERISIM_KODLARI` ortam değişkeninden; tanımsız kurumlar için sunucuda rastgele kod üretilip `data/erisim_kodlari.json` dosyasına yazılır |
+| Demo verisini sıfırlama | Açık | Kapalı (403) |
+| Hatalı giriş | 5 hatalı denemede 10 dakika kilit | Aynı |
+
+Demo kodları: Bölge orman idaresi `orman-isparta-26`, Gönüllü vakıf
+`vakif-gonullu-26`, Belediye park ve bahçeler `belediye-park-26`, Üniversite
+orman fakültesi `universite-orman-26`.
+
+```powershell
+$env:KOKIZ_DEMO = "0"
+$env:KOKIZ_ERISIM_KODLARI = '{"K1": "uzun-ve-gizli-bir-kod"}'
+```
+
+## Yayına alma
+
+**Tek tık:** yukarıdaki *Deploy to Render* düğmesi depodaki `render.yaml`
+dosyasıyla ücretsiz bir web servisi kurar. Kurulumdan sonra adres
+`https://<servis-adı>.onrender.com` olur; QR kodları bu adresi kendiliğinden
+kullanır. Ücretsiz planda disk kalıcı değildir: servis yeniden başlayınca
+demo verisi başlangıç haline döner.
+
+**Docker ile herhangi bir sunucuda:**
+
+```powershell
+docker build -t kokiz .
+docker run -p 8000:8000 -v kokiz-veri:/data kokiz
+```
+
+İmaj GitHub Actions'ta her gönderimde derlenip sağlık kontrolünden geçirilir.
 
 ### QR'ı telefonla denemek
 
@@ -106,6 +158,8 @@ $env:KOKIZ_GENEL_ADRES = "http://192.168.1.20:8000"
 | `KOKIZ_GENEL_ADRES` | (isteğin adresi) | QR bağlantılarının kök adresi |
 | `KOKIZ_CANLI_HAVA` | `1` | `0` ise Open-Meteo'ya gidilmez; örnek hava verisi kullanılır |
 | `KOKIZ_TOKEN_SURESI_SN` | `28800` | Kurum oturumunun süresi (saniye) |
+| `KOKIZ_DEMO` | `1` | `0` ise üretim modu: demo kodları ve sıfırlama kapanır |
+| `KOKIZ_ERISIM_KODLARI` | — | Üretim modunda kurum kodları, JSON: `{"K1": "...", "K2": "..."}` |
 
 Kurum belirteçlerini imzalayan anahtar ilk çalıştırmada
 `backend/data/.gizli_anahtar` dosyasına yazılır.
@@ -125,6 +179,7 @@ Kurum belirteçlerini imzalayan anahtar ilk çalıştırmada
   - Tür, parselin rakım kuşağına uymalıdır.
   - Veto durumunda alternatif tür ya da parsel önerilir.
 - **Doğrulama günlüğü:** yalnız eklenebilir. Her kayıt bir önceki kaydın SHA-256 özetini taşır; `/api/dogrulama/zincir` zinciri baştan denetler.
+- **Varsayımlar ve kaynaklar:** her parametrenin dayanağı ve sınırı uygulamadaki *Jüri dosyası → Varsayımlar* bölümündedir.
 - **QR yaşam kartı:** adres `/a/{kod}#k=<kayıt>` biçimindedir. Ağaç kaydı adresin `#` kısmında durur ve sunucuya gönderilmez. Veritabanına erişilemezse kart bu kayıttan gösterilir.
 
 ## API özeti
@@ -140,6 +195,8 @@ Kurum belirteçlerini imzalayan anahtar ilk çalıştırmada
 | `GET /api/dogrulama/zincir` | Zincir denetimi |
 | `POST /api/kurum/giris` | Kurum girişi; Bearer belirteci döner |
 | `POST /api/kurum/parseller`, `POST /api/kurum/dogrulama`, `POST /api/kurum/agaclar/{kod}/durum` | Kurum işlemleri. Kurum yalnızca kendi parsellerini ve yetki alanındaki illeri yönetir. |
+| `POST /api/kurum/ndvi-ice-aktar` | NDVI CSV'si (Copernicus, Earth Engine ya da `ay,ndvi`) → aylık seri, zincir kaydı |
+| `GET /api/kurum/mod` | Demo/üretim modu ve demo kodları (yalnız demo modunda) |
 
 ## Testler
 
@@ -151,12 +208,17 @@ cd backend
 Testler geçici bir veri dosyasıyla ve çevrimdışı hava verisiyle çalışır.
 Kapsam: şartnamedeki kalibrasyon değerleri (ör. P1'de bugün 64,6, 5. yılda
 19,7 t/ha/yıl), veto kuralları, zincirin bozulduğunda yakalanması,
-sahiplenme ve QR akışı, kurum yetkileri (401 ve 403).
+sahiplenme, makbuz ve QR akışı, kurum yetkileri (401, 403, 429), üretim modu,
+NDVI CSV ayrıştırma ve önbellek başlıkları.
 
-## Sonraki adımlar (MVP dışı)
+## Sonraki adımlar (pilot sonrası)
 
-- React ve MapLibre ile gerçek altlık harita
-- PostGIS ile parsel geometrileri
-- Sentinel-2 NDVI'nın otomatik çekilmesi
-- Gerçek ödeme altyapısı
-- Kuruma özel erişim kodu yönetimi
+- PostGIS ile kurumun yüklediği gerçek parsel sınırları (şu an alan kadar kare)
+- Sentinel-2 NDVI'nın openEO ile zamanlanmış otomatik çekimi (şu an CSV içe aktarma)
+- Copernicus DEM ile terrain-RGB gerçek 3B arazi
+- Lisanslı ödeme kuruluşu entegrasyonu (şu an demo özet ve makbuz)
+- e-Devlet / kurumsal SSO ile kurum girişi (şu an kuruma özel erişim kodu)
+
+## Lisans
+
+[MIT](LICENSE)

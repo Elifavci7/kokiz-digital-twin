@@ -474,3 +474,6 @@ button, input, select, textarea {
 .kv dd { margin: 0; }
 
 .bos-durum { text-align: center; padding: 28px; color: var(--text-muted); }
+
+/* hidden özniteliği bileşen display kurallarına baskın gelsin */
+[hidden] { display: none !important; }

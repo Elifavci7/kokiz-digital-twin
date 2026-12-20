@@ -1,0 +1,11 @@
+.git
+.github
+.claude
+backend/.venv
+backend/data
+backend/tests
+**/__pycache__
+**/.pytest_cache
+legacy
+docs
+*.md

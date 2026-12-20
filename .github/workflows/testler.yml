@@ -25,3 +25,20 @@ jobs:
       - run: python -m pytest
         env:
           KOKIZ_CANLI_HAVA: "0"
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: İmajı derle
+        run: docker build -t kokiz .
+      - name: Kapsayıcıyı çalıştır ve sağlık kontrolü yap
+        run: |
+          docker run -d --name kokiz -p 8000:8000 -e KOKIZ_CANLI_HAVA=0 kokiz
+          for i in $(seq 1 30); do curl -fs http://localhost:8000/api/saglik && break; sleep 1; done
+          curl -fs http://localhost:8000/api/saglik
+          curl -fs http://localhost:8000/ | grep -q "Kökikiz"
+          curl -fs http://localhost:8000/kurum/ | grep -q "Kurum"
+          curl -fs http://localhost:8000/a/ISP-P1-05881/qr.svg | grep -q "<svg"
+      - if: failure()
+        run: docker logs kokiz

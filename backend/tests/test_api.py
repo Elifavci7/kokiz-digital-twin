@@ -113,3 +113,65 @@ def test_agac_durumu_ve_sifirlama(istemci, kurum_basligi):
 def test_esg_raporu(istemci):
     r = istemci.get("/api/rapor/esg/F1")
     assert r.status_code == 200
+
+
+def test_her_kurumun_kendi_kodu_var(istemci):
+    from app import erisim
+    assert len(set(erisim.DEMO_KODLARI.values())) == len(erisim.DEMO_KODLARI)
+    r = istemci.post("/api/kurum/giris", json={"kurum_id": "K1", "erisim_kodu": erisim.DEMO_KODLARI["K2"]})
+    assert r.status_code == 401
+    mod = istemci.get("/api/kurum/mod").json()
+    assert mod["demo"] is True and mod["demo_kodlari"]["K1"] == erisim.DEMO_KODLARI["K1"]
+
+
+def test_giris_deneme_siniri(istemci):
+    for _ in range(5):
+        assert istemci.post("/api/kurum/giris", json={"kurum_id": "K1", "erisim_kodu": "yanlis"}).status_code == 401
+    r = istemci.post("/api/kurum/giris", json={"kurum_id": "K1", "erisim_kodu": "yanlis"})
+    assert r.status_code == 429 and "dakika" in r.json()["hata"]
+
+
+def test_uretim_modu(istemci, monkeypatch):
+    from app import erisim
+    from app.config import ayarlar
+    object.__setattr__(ayarlar, "demo_modu", False)
+    monkeypatch.setenv("KOKIZ_ERISIM_KODLARI", '{"K1": "gercek-gizli-kod"}')
+    monkeypatch.setattr(erisim, "_kodlar_onbellek", None)
+    try:
+        assert istemci.get("/api/kurum/mod").json() == {"demo": False}
+        demo = istemci.post("/api/kurum/giris", json={"kurum_id": "K1", "erisim_kodu": erisim.DEMO_KODLARI["K1"]})
+        assert demo.status_code == 401
+        r = istemci.post("/api/kurum/giris", json={"kurum_id": "K1", "erisim_kodu": "gercek-gizli-kod"})
+        assert r.status_code == 200
+        h = {"Authorization": f"Bearer {r.json()['belirtec']}"}
+        assert istemci.post("/api/kurum/demo-sifirla", headers=h).status_code == 403
+        # Ortamda kodu olmayan kurum için sunucu tarafında rastgele kod üretilir
+        assert (ayarlar.veri_dosyasi.parent / "erisim_kodlari.json").exists()
+    finally:
+        object.__setattr__(ayarlar, "demo_modu", True)
+
+
+def test_ndvi_csv_ice_aktarma(istemci, kurum_basligi):
+    h = kurum_basligi("K1")
+    csv = "ay,ndvi\n2026-10,0.27\n2026-11,0.28\n2026-12,0.30\n"
+    r = istemci.post("/api/kurum/ndvi-ice-aktar", json={"parsel_id": "P1", "csv": csv}, headers=h)
+    assert r.status_code == 201, r.text
+    p1 = istemci.get("/api/parseller/P1").json()
+    assert p1["ndvi"] == 0.30 and len(p1["ndvi_seri"]) == 12 and p1["ndvi_seri"][-1]["ay"] == "2026-12"
+    assert r.json()["kayit"]["tip"] == "ndvi_seri"
+    assert istemci.get("/api/dogrulama/zincir").json()["gecerli"] is True
+    assert istemci.post("/api/kurum/ndvi-ice-aktar", json={"parsel_id": "P2", "csv": csv}, headers=h).status_code == 403
+    bozuk = istemci.post("/api/kurum/ndvi-ice-aktar", json={"parsel_id": "P1", "csv": "a,b\n1,2\n"}, headers=h)
+    assert bozuk.status_code == 422 and "sütun" in bozuk.json()["hata"]
+
+
+def test_sahiplenme_makbuzu(istemci):
+    r = istemci.post("/api/agaclar", json={"parsel_id": "P1", "tur_id": "karacam", "isim": "Makbuz"}).json()
+    s = r["siparis"]
+    assert s["tutar"] == s["kurum_payi"] + s["platform_payi"]
+    assert s["kurum_ad"] and s["agac_kodlari"] == [r["kod"]] and "ödeme alınmadı" in s["odeme"]
+
+
+def test_onbellek_basliklari(istemci):
+    assert istemci.get("/js/main.js").headers["cache-control"] == "no-cache"
+    assert istemci.get("/api/durum").headers["cache-control"] == "no-store"

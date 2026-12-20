@@ -118,3 +118,24 @@ def test_zincir_gecerli_ve_bozulma_yakalanir(db):
 def test_agac_kodu(db):
     p1 = bul(db["parseller"], "P1")
     assert agac_kodu(p1, 5881) == "ISP-P1-05881"
+
+
+def test_ndvi_csv_copernicus_bicimi():
+    from pathlib import Path
+    from app.services import ndvi_csv
+    metin = (Path(__file__).resolve().parents[2] / "docs" / "ornek-ndvi-copernicus.csv").read_text(encoding="utf-8")
+    seri = ndvi_csv.ayristir(metin)
+    aylar = [x["ay"] for x in seri]
+    # Kasım sahnesi bulutlu (median NaN) olduğu için atlanır
+    assert aylar == ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-12"]
+    assert seri[0]["ndvi"] == 0.265          # aynı ayın iki sahnesinin medyanı
+
+
+def test_ndvi_csv_basit_ve_hatali():
+    from app.services import ndvi_csv
+    assert ndvi_csv.ayristir("ay;ndvi\n2026-01;0,21\n2026-02;0,23\n") == [
+        {"ay": "2026-01", "ndvi": 0.21}, {"ay": "2026-02", "ndvi": 0.23}]
+    with pytest.raises(ndvi_csv.CsvHatasi):
+        ndvi_csv.ayristir("isim,boy\nUmut,1.6\n")
+    with pytest.raises(ndvi_csv.CsvHatasi):
+        ndvi_csv.ayristir("ay,ndvi\n2026-01,5\n")
