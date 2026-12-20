@@ -34,6 +34,7 @@ class AgacIstegi(BaseModel):
     kime: str = Field(default="", max_length=60)
     not_: str = Field(default="", max_length=160, alias="not")
     konum: Konum | None = None  # verilmezse kurum alan içinde bir nokta belirler
+    adres: str = Field(default="", max_length=200)  # seçilen noktanın adresi (arayüz ters kodlamadan)
 
     model_config = {"populate_by_name": True}
 

@@ -7,7 +7,7 @@ from ..config import FIDAN_BAKIM_TL, PLATFORM_TL
 from ..deps import depo, taban_adres
 from ..schemas import AgacIstegi, VetoIstegi
 from .. import turkiye
-from ..services import buyume, defter, hava, kod, rusle, veto
+from ..services import adres as adres_servisi, buyume, defter, hava, kod, rusle, veto
 from ..sunum import (parsel_kutusu, kurum_ad, agac_gorunumu, bul, geojson_ozellik, il_ozetleri, kpi, kurum_genel,
                      parsel_gorunumu, simdi)
 
@@ -127,6 +127,19 @@ def agac_yeri(p: dict, konum) -> tuple[dict, float, float]:
     return {"lat": round(lat, 6), "lng": round(lng, 6)}, round(u, 3), round(v, 3)
 
 
+@router.get("/konum/adres")
+def konum_adresi(lat: float = Query(ge=35.5, le=42.5), lng: float = Query(ge=25.5, le=45.0),
+                 parsel_id: str = ""):
+    """Seçilen noktanın mahalle/köy, ilçe, il bilgisi ve (verildiyse) parselin içinde olup olmadığı."""
+    sonuc = {"lat": lat, "lng": lng, "adres": adres_servisi.adres(lat, lng)}
+    if parsel_id:
+        p = bul(depo.oku()["parseller"], parsel_id, ad="Parsel")
+        la0, la1, lo0, lo1 = parsel_kutusu(p)
+        sonuc["parsel"] = {"id": p["id"], "ad": p["ad"], "il": p["il"], "ilce": p["ilce"],
+                           "icinde": la0 <= lat <= la1 and lo0 <= lng <= lo1}
+    return sonuc
+
+
 @router.post("/agaclar", status_code=201)
 def agac_olustur(istek: AgacIstegi, request: Request):
     """İsimli ağaç sahiplen: veto + kota kontrolü, kod üretimi, QR bağlantısı."""
@@ -154,6 +167,7 @@ def agac_olustur(istek: AgacIstegi, request: Request):
             "dikim_tarihi": None, "olusturma": zaman.isoformat(timespec="seconds"),
             "durum": "planlandı",
             "gps": gps, "konum_kaynagi": "harita" if istek.konum else "kurum",
+            "konum_adresi": " ".join(istek.adres.split()) if istek.konum and istek.adres.strip() else None,
             "u": u, "v": v,
             "ornek": False,
         }

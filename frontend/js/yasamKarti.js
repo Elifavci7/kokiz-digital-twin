@@ -72,7 +72,8 @@ export function yasamKartiHTML(a, { yil, senaryo, hava, ndviSeri = [], dogrulama
       <dl class="kv">
         <dt>Tür</dt><dd>${esc(a.tur.ad)} <em class="muted">(${esc(a.tur.bilimsel_ad)})</em></dd>
         <dt>Parsel</dt><dd>${esc(p.ad)}, ${esc(p.il)} · ${esc(p.ilce)} <span class="muted">· ${esc(p.kurum_ad)}</span></dd>
-        <dt>Koordinat</dt><dd class="mono">${koordinat(a.gps.lat, a.gps.lng)} · ${sayi(p.rakim)} m</dd>
+        ${a.konum_adresi ? `<dt>Konum</dt><dd>${esc(a.konum_adresi)}</dd>` : ""}
+        <dt>Koordinat</dt><dd class="mono">${koordinat(a.gps.lat, a.gps.lng)} · ${sayi(p.rakim)} m${a.konum_kaynagi === "harita" ? ` <span class="muted" style="font-family:inherit">· sahibinin haritada seçtiği nokta</span>` : ""}</dd>
         <dt>Dikim</dt><dd>${a.dikim_tarihi ? tarih(a.dikim_tarihi) : "Planlandı (kurum dikim kaydı bekleniyor)"}${a.yenileme_tarihi ? ` · yenilendi ${tarih(a.yenileme_tarihi)}` : ""}</dd>
         <dt>Toprak katkısı</dt><dd>5 yılda ${sayi(t5)} kg, 20 yılda ${sayi(t20)} kg (tahmini, ${senaryoAd})</dd>
         <dt>Durum</dt><dd>${havaSatiri(hava, senaryo)}</dd>

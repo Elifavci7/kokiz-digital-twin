@@ -145,14 +145,32 @@ export function noktadakiParsel(lat, lng) {
 }
 
 /** Haritada tıklanan noktayı fidan yeri olarak seçer (gerekirse parseli de seçer). */
+let adresSirasi = 0;
 export function agacKonumuSec(parselId, lat, lng) {
   if (parselId !== ui.seciliParselId) parselSec(parselId);
-  ui.agacKonumu = { parsel_id: parselId, lat: +lat.toFixed(6), lng: +lng.toFixed(6) };
+  // adres: undefined = aranıyor, null = bulunamadı, {kisa, tam, ...} = bulundu
+  const k = { parsel_id: parselId, lat: +lat.toFixed(6), lng: +lng.toFixed(6), adres: undefined };
+  ui.agacKonumu = k;
+  hepsiniCiz();
+  adresiGetir(k);
+}
+
+/** Seçilen noktanın mahalle/köy, ilçe, il bilgisini sunucudan (OSM ters kodlama) alır. */
+async function adresiGetir(k) {
+  const sira = ++adresSirasi;
+  let adres = null;
+  try {
+    const r = await api.get(`/api/konum/adres?lat=${k.lat}&lng=${k.lng}&parsel_id=${encodeURIComponent(k.parsel_id)}`);
+    adres = r.adres;
+  } catch { /* çevrimdışı: parselin il/ilçesi gösterilir */ }
+  if (sira !== adresSirasi || ui.agacKonumu !== k) return;   // bu arada başka nokta seçildi
+  k.adres = adres;
   hepsiniCiz();
 }
 
 export function agacKonumunuTemizle() {
   ui.agacKonumu = null;
+  adresSirasi++;
   hepsiniCiz();
 }
 

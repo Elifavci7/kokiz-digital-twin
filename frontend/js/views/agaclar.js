@@ -57,6 +57,7 @@ export function renderAgaclar() {
         </div>
         <div class="muted" style="font-size:11.5px;">
           <strong class="soft">${esc(p.ad)}</strong> · ${esc(p.il)} · ${esc(p.ilce)}<br/>
+          ${a.konum_adresi ? `📍 ${esc(a.konum_adresi)}<br/>` : ""}
           ${esc(a.vesile)}${a.kimden ? ` · ${esc(a.kimden)}` : ""}${a.kime ? ` → ${esc(a.kime)}` : ""}
         </div>
         ${a.not ? `<div class="life-note">“${esc(a.not)}”</div>` : ""}

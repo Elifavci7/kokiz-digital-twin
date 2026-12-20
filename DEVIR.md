@@ -59,6 +59,7 @@ Tek dosyalık MVP'yi (`legacy/index.html`) şartnameye uygun olarak üç parçay
 - `POST /api/agaclar` isteğe bağlı `konum {lat,lng}` alır; `routers/genel.agac_yeri` noktanın parsel karesinde (`sunum.parsel_kutusu`) olduğunu denetler, değilse 422; GPS'i ve 3B (u,v) yerini kaydeder, `konum_kaynagi` = harita | kurum.
 - Frontend: `state.agacKonumuSec`, `konumdanUV/uvdenKonum` (backend ile aynı eşleme); konum haritasında sürüklenebilir iğne, 3B ikizde tıklanan noktaya en yakın (u,v); yeni ağaç `ui.sonEklenenAgac` ile sarı vurgulanır.
 - Testler: `backend/tests/test_agac_konumu.py`.
+- Ters kodlama: `services/adres.py` (Nominatim, ~10 m ızgara önbelleği, saniyede ≤1 istek, yalnız koordinat gider; `KOKIZ_CANLI_ADRES=0` kapatır, testlerde kapalı) ve `GET /api/konum/adres`. Seçimden sonra harita noktaya uçar (`konumaUc`), haritanın altında `#secilenKonum` kartı (mahalle/köy, ilçe, il, Buraya git / Bu noktaya ağaç dik / OSM'de aç). Adres `konum_adresi` olarak ağaçla saklanır, yaşam kartında ve Ağaçlarım'da görünür.
 
 ## Şartnameden bilinçli sapmalar
 - **Ağaç boyu ve gölgesi:** 5. yılda 1,6 m boy ve 0,9 m² gölge alındı. Şartnamedeki 4,3 m ve 5,0 m², 5 yaşındaki bir karaçam için gerçekçi değil.

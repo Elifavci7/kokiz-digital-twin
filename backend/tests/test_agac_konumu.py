@@ -66,3 +66,58 @@ def test_il_geneli_aday_alanda_konumlu_sahiplenme(istemci):
                                            "isim": "Akdeniz", "konum": konum})
     assert r.status_code == 201, r.text
     assert r.json()["agac"]["gps"] == {"lat": round(konum["lat"], 6), "lng": round(konum["lng"], 6)}
+
+
+# --- Seçilen noktanın adresi (ters kodlama) ---
+from app.services import adres as adres_servisi
+
+_NOMINATIM_ORNEK = {"address": {"village": "Göktaş", "county": "Eğirdir", "province": "Isparta",
+                                "country": "Türkiye", "country_code": "tr"}}
+
+
+def test_adres_cozumleme_mahalle_koy_ilce_il():
+    a = adres_servisi.cozumle(_NOMINATIM_ORNEK)
+    assert a["yerlesim"] == "Göktaş köyü" and a["yerlesim_tipi"] == "köy"
+    assert a["kisa"] == "Göktaş köyü, Eğirdir, Isparta"
+    b = adres_servisi.cozumle({"address": {"road": "Alemdar Caddesi", "suburb": "Cankurtaran Mahallesi",
+                                           "city": "İstanbul", "town": "Fatih", "province": "İstanbul",
+                                           "country_code": "tr"}})
+    assert b["kisa"] == "Cankurtaran Mahallesi, Fatih, İstanbul" and b["yer"] == "Alemdar Caddesi"
+    # İlçe yalnız "city" olarak gelirse (il merkezleri) yine ilçe sayılır
+    c = adres_servisi.cozumle({"address": {"suburb": "Menderes Mahallesi", "city": "Burdur Merkez",
+                                           "province": "Burdur", "country_code": "tr"}})
+    assert c["ilce"] == "Burdur Merkez" and c["il"] == "Burdur"
+    assert adres_servisi.cozumle({"address": {"country_code": "gr", "village": "X"}}) is None
+
+
+def test_adres_ucu_parsel_icinde_bilgisi(istemci, monkeypatch):
+    monkeypatch.setenv("KOKIZ_CANLI_ADRES", "1")
+    cagri = []
+    monkeypatch.setattr(adres_servisi, "_ham_getir", lambda lat, lng: cagri.append((lat, lng)) or _NOMINATIM_ORNEK)
+    adres_servisi._ONBELLEK.clear()
+    _, (la0, la1, lo0, lo1) = _kutu("P1")
+    q = {"lat": (la0 + la1) / 2, "lng": (lo0 + lo1) / 2, "parsel_id": "P1"}
+    r = istemci.get("/api/konum/adres", params=q).json()
+    assert r["adres"]["kisa"] == "Göktaş köyü, Eğirdir, Isparta" and r["parsel"]["icinde"] is True
+    istemci.get("/api/konum/adres", params=q)
+    assert len(cagri) == 1  # aynı nokta önbellekten
+    disarida = istemci.get("/api/konum/adres", params={**q, "lat": la1 + 0.01}).json()
+    assert disarida["parsel"]["icinde"] is False
+    assert istemci.get("/api/konum/adres", params={"lat": 51.5, "lng": -0.1}).status_code == 422
+
+
+def test_adres_servisi_kapaliyken_bos_doner(istemci):
+    r = istemci.get("/api/konum/adres", params={"lat": 37.86, "lng": 30.87}).json()
+    assert r["adres"] is None  # testlerde canlı ters kodlama kapalı; arayüz parselin il/ilçesini gösterir
+
+
+def test_secilen_adres_agacla_kaydedilir(istemci):
+    _, (la0, la1, lo0, lo1) = _kutu("P1")
+    govde = {"parsel_id": "P1", "tur_id": "karacam", "isim": "Adresli",
+             "konum": {"lat": (la0 + la1) / 2, "lng": (lo0 + lo1) / 2}, "adres": "Göktaş köyü,  Eğirdir, Isparta"}
+    agac = istemci.post("/api/agaclar", json=govde).json()["agac"]
+    assert agac["konum_adresi"] == "Göktaş köyü, Eğirdir, Isparta"
+    assert istemci.get(f"/api/agaclar/{agac['kod']}").json()["konum_adresi"] == "Göktaş köyü, Eğirdir, Isparta"
+    # Konum seçilmeden gelen adres yok sayılır (kurumun belirlediği noktaya ait değildir)
+    konumsuz = istemci.post("/api/agaclar", json={**govde, "konum": None, "isim": "Adressiz"}).json()["agac"]
+    assert konumsuz["konum_adresi"] is None

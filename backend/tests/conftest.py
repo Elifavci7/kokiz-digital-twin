@@ -7,6 +7,7 @@ from pathlib import Path
 _GECICI = Path(tempfile.mkdtemp(prefix="kokiz-test-"))
 os.environ["KOKIZ_VERI_DOSYASI"] = str(_GECICI / "kokiz.json")
 os.environ["KOKIZ_CANLI_HAVA"] = "0"
+os.environ["KOKIZ_CANLI_ADRES"] = "0"
 os.environ.pop("KOKIZ_GENEL_ADRES", None)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 

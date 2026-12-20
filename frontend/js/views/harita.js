@@ -9,7 +9,7 @@ import {
 } from "../state.js";
 import { renderCrossSection } from "./crossSection.js";
 import { agacModaliniAc } from "./agacModal.js";
-import { haritadaKonumSec } from "./konumHaritasi.js";
+import { haritadaKonumSec, konumaUc } from "./konumHaritasi.js";
 
 const LEJANTLAR = {
   erozyon: {
@@ -144,7 +144,40 @@ export function renderInspector() {
 
   renderVeto(p);
   renderKonumSecimi(p);
+  renderSecilenKonum();
   renderCrossSection();
+}
+
+/** Haritanın altındaki "Seçilen fidan yeri" kartı: mahalle/köy, ilçe, il ve eylemler. */
+function renderSecilenKonum() {
+  const el = document.getElementById("secilenKonum");
+  const sahne = document.querySelector(".map-stage");
+  const k = ui.agacKonumu;
+  el.hidden = !k;
+  sahne.classList.toggle("konum-secili", !!k);
+  if (!k) return (el.innerHTML = "");
+  const p = parselBul(k.parsel_id);
+  const a = k.adres;
+  const baslik = a === undefined
+    ? `<span class="sk-yukleniyor">Adres aranıyor…</span>`
+    : a ? `${esc(a.yerlesim || a.ilce || p.ilce)} <small>${esc([a.yerlesim ? a.ilce : null, a.il].filter(Boolean).join(", "))}</small>`
+        : `${esc(p.ilce)} <small>${esc(p.il)} · ayrıntılı adres bulunamadı</small>`;
+  const osm = `https://www.openstreetmap.org/?mlat=${k.lat}&mlon=${k.lng}#map=17/${k.lat}/${k.lng}`;
+  el.innerHTML = `
+    <div class="sk-ikon" aria-hidden="true">📍</div>
+    <div><div class="sk-baslik">Seçilen fidan yeri</div><div class="sk-adres">${baslik}</div></div>
+    <div class="sk-eylem">
+      <button type="button" class="btn btn-secondary btn-sm" data-sk="uc">Buraya git</button>
+      <button type="button" class="btn btn-primary btn-sm" data-sk="dik">Bu noktaya ağaç dik →</button>
+      <a class="btn btn-secondary btn-sm" href="${osm}" target="_blank" rel="noopener">OSM'de aç ↗</a>
+      <button type="button" class="icon-btn" data-sk="kaldir" aria-label="Seçimi kaldır" title="Seçimi kaldır">✕</button>
+    </div>
+    <div class="sk-detay">
+      ${a?.yer ? `<span>${esc(a.yer)}</span>` : ""}
+      <span>${esc(p.id)} · ${esc(p.ad)} <span class="sk-ok">✓ onaylı alan içinde</span></span>
+      <span class="mono">${k.lat.toFixed(5)}, ${k.lng.toFixed(5)}</span>
+      ${a ? `<span>Adres: ${esc(a.kaynak)}</span>` : ""}
+    </div>`;
 }
 
 function renderKonumSecimi(p) {
@@ -152,7 +185,7 @@ function renderKonumSecimi(p) {
   const k = ui.agacKonumu && ui.agacKonumu.parsel_id === p.id ? ui.agacKonumu : null;
   el.classList.toggle("secildi", !!k);
   el.innerHTML = k
-    ? `<span>📍 Fidan yeri haritada seçildi: <span class="mono">${k.lat.toFixed(5)}, ${k.lng.toFixed(5)}</span></span>
+    ? `<span>📍 Fidan yeri: <strong>${k.adres ? esc(k.adres.kisa) : k.adres === undefined ? "adres aranıyor…" : `${esc(p.ilce)}, ${esc(p.il)}`}</strong> · <span class="mono">${k.lat.toFixed(5)}, ${k.lng.toFixed(5)}</span></span>
        <button type="button" class="chip-mini" data-konum="temizle">Kaldır</button>`
     : `<span>📍 Fidan yeri seçilmedi. Gerçek konum haritasında alanın karesinin içine tıkla; seçmezsen kurum alan içinde bir yer belirler.</span>
        <button type="button" class="chip-mini" data-konum="sec">Haritada seç</button>`;
@@ -222,6 +255,17 @@ export function haritaOlaylariniBagla() {
     if (p) parselSec(p.dataset.altParsel);
   });
 
+  document.getElementById("secilenKonum").addEventListener("click", e => {
+    const b = e.target.closest("[data-sk]");
+    if (!b) return;
+    if (b.dataset.sk === "kaldir") return agacKonumunuTemizle();
+    if (b.dataset.sk === "uc") return konumaUc();
+    // Formu göster ve ada odaklan
+    const ad = document.getElementById("agacAdi");
+    document.getElementById("sahiplenFormu").scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => ad.focus({ preventScroll: true }), 450);
+  });
+
   document.getElementById("agacKonumBilgi").addEventListener("click", e => {
     const b = e.target.closest("[data-konum]");
     if (!b) return;
@@ -243,6 +287,7 @@ export function haritaOlaylariniBagla() {
     };
     if (ui.agacKonumu && ui.agacKonumu.parsel_id === govde.parsel_id) {
       govde.konum = { lat: ui.agacKonumu.lat, lng: ui.agacKonumu.lng };
+      if (ui.agacKonumu.adres) govde.adres = ui.agacKonumu.adres.tam.slice(0, 200);
     }
     if (!govde.isim) {
       bildir("Ağaca bir ad ver.", "hata");

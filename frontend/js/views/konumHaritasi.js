@@ -56,7 +56,8 @@ function haritaTiklandi(e) {
       return bildir(`${p.ad} doğal bozkırdır; ekolojik veto nedeniyle buraya ağaç dikilmez. Erozyonlu bir alan seç.`, "hata");
     }
     agacKonumuSec(p.id, lat, lng);
-    return bildir(`Fidan yeri seçildi: ${p.id} · ${p.ad} (${lat.toFixed(5)}, ${lng.toFixed(5)}). Sağdaki formdan ağaca adını verip sahiplen.`, "basari");
+    konumaUc();   // seçilen noktaya yönlendir
+    return bildir(`Fidan yeri seçildi: ${p.id} · ${p.ad}. Adresi haritanın altında.`, "basari");
   }
   if (ustte.some(f => f.layer.id === "il-daire")) return;        // il seçimi kendi olayında
   const nokta = ustte.find(f => f.layer.id === "parsel-nokta");
@@ -320,6 +321,15 @@ function gorunumSec(gorunum) {
   } else {
     window.dispatchEvent(new Event("resize"));
   }
+}
+
+/** Seçilen fidan yerine yönlendir: gerekirse gerçek konum görünümüne geçip noktaya yaklaşır. */
+export function konumaUc() {
+  const k = ui.agacKonumu;
+  if (!k) return;
+  if (!document.querySelector(".map-stage.konum-modu")) gorunumSec("konum");
+  const uc = () => harita?.flyTo({ center: [k.lng, k.lat], zoom: Math.max(harita.getZoom(), 16.5), duration: 1300 });
+  hazir ? uc() : setTimeout(uc, 1500);
 }
 
 /** Formdaki "Haritada seç": gerçek konum görünümüne geç, seçili alana yaklaş. */
