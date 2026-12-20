@@ -1,0 +1,6 @@
+backend/.venv
+backend/data
+backend/tools/.tarama_onbellek.json
+backend/tools/.alan_onbellek.json
+docs/gorseller
+.github

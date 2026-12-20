@@ -8,6 +8,7 @@ import base64
 import hashlib
 import hmac
 import json
+import os
 import secrets
 import time
 
@@ -17,6 +18,16 @@ from .config import ayarlar
 
 
 def _gizli_anahtar() -> bytes:
+    # 1) Ortam değişkeni (üretim ve çok örnekli sunucusuz kurulumlar için önerilen)
+    ortam = os.getenv("KOKIZ_GIZLI_ANAHTAR")
+    if ortam:
+        return hashlib.sha256(ortam.encode()).digest()
+    # 2) Vercel gibi sunucusuz ortamda her örnek ayrı dosya üretirdi; demo modunda
+    #    (erişim kodları zaten herkese açıkken) örnekler arası ortak, projeye bağlı anahtar
+    if ayarlar.demo_modu and os.getenv("VERCEL"):
+        tohum = os.getenv("VERCEL_PROJECT_ID", "") + os.getenv("VERCEL_PROJECT_PRODUCTION_URL", "")
+        return hashlib.sha256(f"kokiz-demo:{tohum}".encode()).digest()
+    # 3) Kalıcı dosya (tek sunucu / Docker birimi)
     dosya = ayarlar.veri_dosyasi.parent / ".gizli_anahtar"
     try:
         return dosya.read_bytes()

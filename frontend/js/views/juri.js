@@ -15,6 +15,7 @@ const V = {
 export function renderJuri() {
   const k = store.kpi;
   if (!k) return;
+  siteQrBilgisi();
   document.getElementById("juriKpi").innerHTML = `
     <div class="kpi-card"><div class="kpi-card-label">Sahiplenilen fidan</div><div class="kpi-card-val">${sayi(k.sahiplenilen)}</div><div class="kpi-card-delta">/ ${sayi(k.kota)} kota</div></div>
     <div class="kpi-card"><div class="kpi-card-label">Kritik sınıfta parsel</div><div class="kpi-card-val" style="color:#fca5a5">${k.kritik_parsel}</div><div class="kpi-card-delta">bugün, ≥30 t/ha/yıl</div></div>
@@ -77,4 +78,18 @@ export function juriOlaylariniBagla({ demoVeto, demoZaman, demoKart }) {
     if (!b) return;
     ({ veto: demoVeto, zaman: demoZaman, kart: demoKart })[b.dataset.demo]?.();
   });
+}
+
+let qrBilgisiAlindi = false;
+/** Jüri QR'ının hangi adresi açtığını ve telefondan açılıp açılmayacağını gösterir. */
+async function siteQrBilgisi() {
+  if (qrBilgisiAlindi) return;
+  qrBilgisiAlindi = true;
+  try {
+    const s = await (await fetch("/api/saglik")).json();
+    const a = document.getElementById("juriQrAdres");
+    a.textContent = s.genel_adres;
+    a.href = s.genel_adres + "/";
+    document.getElementById("juriQrUyari").hidden = s.telefondan_acilir;
+  } catch { qrBilgisiAlindi = false; }
 }

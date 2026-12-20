@@ -12,6 +12,19 @@ from ..sunum import bul, qr_url
 router = APIRouter(tags=["sayfalar"])
 
 
+def _svg(metin: str, olcek: int = 4) -> Response:
+    tampon = io.BytesIO()
+    segno.make(metin, error="m").save(tampon, kind="svg", scale=olcek, border=4,
+                                      dark="#000000", light="#ffffff", xmldecl=False)
+    return Response(tampon.getvalue(), media_type="image/svg+xml", headers={"Cache-Control": "no-store"})
+
+
+@router.get("/qr/site.svg", include_in_schema=False)
+def site_qr(request: Request):
+    """Jüri/sunum QR'ı: sitenin kalıcı adresini (yayında https) açar."""
+    return _svg(f"{taban_adres(request)}/", olcek=8)
+
+
 @router.get("/a/{agac_kodu}", include_in_schema=False)
 def yasam_karti_sayfasi(agac_kodu: str):
     # Sayfa kodu adresten okur; kayıt bulunamazsa bağlantının # kısmındaki
@@ -25,8 +38,4 @@ def qr_gorseli(agac_kodu: str, request: Request):
     t = bul(db["agaclar"], agac_kodu, alan="kod", ad="Ağaç")
     p = bul(db["parseller"], t["parsel_id"], ad="Parsel")
     tur = bul(db["turler"], t["tur_id"], ad="Tür")
-    qr = segno.make(qr_url(t, p, tur, taban_adres(request)), error="m")
-    tampon = io.BytesIO()
-    qr.save(tampon, kind="svg", scale=4, border=4, dark="#000000", light="#ffffff", xmldecl=False)
-    return Response(tampon.getvalue(), media_type="image/svg+xml",
-                    headers={"Cache-Control": "no-store"})
+    return _svg(qr_url(t, p, tur, taban_adres(request)))

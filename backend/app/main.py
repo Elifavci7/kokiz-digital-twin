@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from .config import ayarlar
+from .deps import taban_adres
 from .routers import genel, kurum, sayfalar
 
 app = FastAPI(
@@ -71,8 +72,11 @@ app.include_router(sayfalar.router)
 
 
 @app.get("/api/saglik", tags=["genel"])
-def saglik():
-    return {"durum": "çalışıyor", "demo_modu": ayarlar.demo_modu}
+def saglik(request: Request):
+    taban = taban_adres(request)
+    yerel = any(h in taban for h in ("://localhost", "://127.0.0.1", "://[::1]", "://0.0.0.0"))
+    return {"durum": "çalışıyor", "demo_modu": ayarlar.demo_modu, "genel_adres": taban,
+            "telefondan_acilir": not yerel}
 
 
 @app.get("/kurum", include_in_schema=False)

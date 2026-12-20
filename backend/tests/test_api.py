@@ -200,3 +200,20 @@ def test_turkiye_geneli_sahiplenme_ve_kurum(istemci, kurum_basligi):
     assert yeni.json()["havza"] == "il-61" and yeni.json()["R"] > 600  # yağışlı Karadeniz
     assert istemci.post("/api/kurum/parseller", json={**govde, "il": "Isparta", "lat": 37.8, "lng": 30.5},
                         headers=h).status_code == 403
+
+
+def test_site_qr_ve_saglik_adresi(istemci):
+    r = istemci.get("/qr/site.svg")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("image/svg")
+    s = istemci.get("/api/saglik").json()
+    assert s["genel_adres"] == "http://testserver" and s["telefondan_acilir"] is True
+
+
+def test_vercel_ortami_kalici_https_adresi_ve_tmp(monkeypatch):
+    from app import config
+    monkeypatch.delenv("KOKIZ_GENEL_ADRES", raising=False)
+    monkeypatch.delenv("KOKIZ_VERI_DOSYASI", raising=False)
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("VERCEL_PROJECT_PRODUCTION_URL", "kokiz.vercel.app")
+    assert config._genel_adres() == "https://kokiz.vercel.app"
+    assert str(config._veri_dosyasi()).replace("\\", "/").startswith("/tmp/")

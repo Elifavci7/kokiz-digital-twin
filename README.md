@@ -2,7 +2,7 @@
 
 [![Testler](https://github.com/Elifavci7/kokiz-digital-twin/actions/workflows/testler.yml/badge.svg)](https://github.com/Elifavci7/kokiz-digital-twin/actions/workflows/testler.yml)
 [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-green.svg)](LICENSE)
-[![Render'a dağıt](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Elifavci7/kokiz-digital-twin)
+[![Vercel'e dağıt](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Elifavci7/kokiz-digital-twin) [![Render'a dağıt](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Elifavci7/kokiz-digital-twin)
 
 **Adını sen koy, toprağı o tutsun.**
 
@@ -146,6 +146,16 @@ $env:KOKIZ_ERISIM_KODLARI = '{"K1": "uzun-ve-gizli-bir-kod"}'
 ```
 
 ## Yayına alma
+
+**Vercel (önerilen, jüri için):** *Vercel'e dağıt* düğmesi depoyu içe aktarır;
+ayar gerekmez. `api/index.py` FastAPI uygulamasını tek sunucusuz fonksiyon
+olarak çalıştırır, `vercel.json` tüm yolları ona yönlendirir. QR'lar kendiliğinden
+projenin kalıcı `https://<proje>.vercel.app` adresini gösterir; Jüri dosyasındaki
+**📱 Telefonla aç** QR'ı siteyi açar. Sınırlar: Vercel'de yalnız `/tmp` yazılabilir,
+demo verisi soğuk başlangıçta seed'den yeniden kurulur (yeni ağaçlar kalıcı
+değildir; QR bağlantısı ağacın özetini taşıdığı için yaşam kartı yine açılır).
+Kalıcı veri gerekiyorsa Render/Docker birimi kullanın. Üretimde
+`KOKIZ_GIZLI_ANAHTAR` ortam değişkenini tanımlayın.
 
 **Tek tık:** yukarıdaki *Deploy to Render* düğmesi depodaki `render.yaml`
 dosyasıyla ücretsiz bir web servisi kurar. Kurulumdan sonra adres

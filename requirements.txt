@@ -1,0 +1,3 @@
+# Vercel Python çalışma zamanı kök dizindeki bu dosyayı kurar (backend/requirements.txt ile aynı).
+fastapi>=0.115
+segno>=1.6

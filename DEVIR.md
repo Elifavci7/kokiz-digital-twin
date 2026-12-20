@@ -61,6 +61,12 @@ Tek dosyalık MVP'yi (`legacy/index.html`) şartnameye uygun olarak üç parçay
 - Testler: `backend/tests/test_agac_konumu.py`.
 - Ters kodlama: `services/adres.py` (Nominatim, ~10 m ızgara önbelleği, saniyede ≤1 istek, yalnız koordinat gider; `KOKIZ_CANLI_ADRES=0` kapatır, testlerde kapalı) ve `GET /api/konum/adres`. Seçimden sonra harita noktaya uçar (`konumaUc`), haritanın altında `#secilenKonum` kartı (mahalle/köy, ilçe, il, Buraya git / Bu noktaya ağaç dik / OSM'de aç). Adres `konum_adresi` olarak ağaçla saklanır, yaşam kartında ve Ağaçlarım'da görünür.
 
+## Vercel yayını ve jüri QR'ı (2026-12-20)
+- `api/index.py` + `vercel.json` (tüm yollar → FastAPI) + kök `requirements.txt` + `.vercelignore`.
+- `config._genel_adres`: KOKIZ_GENEL_ADRES > `https://VERCEL_PROJECT_PRODUCTION_URL` > RENDER_EXTERNAL_URL; Vercel'de veri `/tmp/kokiz/` (kalıcı değil).
+- `auth._gizli_anahtar`: KOKIZ_GIZLI_ANAHTAR > (demo + Vercel) projeye bağlı ortak anahtar > dosya.
+- `GET /qr/site.svg` siteyi açan QR; Jüri dosyası özetinde "📱 Telefonla aç" kartı; `/api/saglik` genel_adres ve telefondan_acilir döner.
+
 ## Şartnameden bilinçli sapmalar
 - **Ağaç boyu ve gölgesi:** 5. yılda 1,6 m boy ve 0,9 m² gölge alındı. Şartnamedeki 4,3 m ve 5,0 m², 5 yaşındaki bir karaçam için gerçekçi değil.
 - **Önlenen kayıp:** 2024 t/yıl çıkıyor, şartnamede 2018 t/yıl. Fark yuvarlamadan geliyor; testte %1 tolerans var.
