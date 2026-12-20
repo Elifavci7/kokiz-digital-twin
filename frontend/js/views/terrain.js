@@ -1,7 +1,9 @@
 /* 3B izometrik dijital ikiz arazi motoru (HTML5 Canvas).
    Şematik Isparta–Burdur havzası; parsel renkleri sunucudaki RUSLE
    projeksiyonundan (seçili yıl + senaryo) gelir. */
-import { store, ui, turBul, parselMetrigi, parselSec, sahneParselleri } from "../state.js";
+import { store, ui, turBul, parselMetrigi, parselSec, sahneParselleri, agacKonumuSec, parselBul,
+  konumdanUV, uvdenKonum } from "../state.js";
+import { bildir } from "/shared/client.js";
 import { lerp, skorRGB, sinifRengi, sayi, esc } from "/shared/format.js";
 const GRID = 36;
 let heightField = [];
@@ -354,6 +356,25 @@ export function renderTerrainFrame(ts = 0) {
     }
   });
 
+  // Haritada / ikizde seçilen fidan yeri: iğne
+  if (ui.agacKonumu && sahneParselleri().some(p => p.id === ui.agacKonumu.parsel_id)) {
+    const { u, v } = konumdanUV(parselBul(ui.agacKonumu.parsel_id), ui.agacKonumu.lat, ui.agacKonumu.lng);
+    const pt = project3D(u, v, terrainHeight(u, v), cw, ch);
+    tCtx.fillStyle = "#34d399";
+    tCtx.strokeStyle = "#052e1c";
+    tCtx.lineWidth = 2;
+    tCtx.beginPath();
+    tCtx.moveTo(pt.sx, pt.sy);
+    tCtx.bezierCurveTo(pt.sx - 11, pt.sy - 14, pt.sx - 9, pt.sy - 27, pt.sx, pt.sy - 27);
+    tCtx.bezierCurveTo(pt.sx + 9, pt.sy - 27, pt.sx + 11, pt.sy - 14, pt.sx, pt.sy);
+    tCtx.fill();
+    tCtx.stroke();
+    tCtx.fillStyle = "#052e1c";
+    tCtx.beginPath();
+    tCtx.arc(pt.sx, pt.sy - 17, 3.2, 0, Math.PI * 2);
+    tCtx.fill();
+  }
+
   // Render Named / Adopted Trees with Glowing Living Pins
   const pulse = 0.5 + 0.5 * Math.sin(ts * 0.005);
   const sahneIdleri = new Set(sahneParselleri().map(p => p.id));
@@ -435,6 +456,27 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+/** İkizde parsele tıklama: ekran noktasına en yakın (u, v) bulunur ve GPS'e çevrilir. */
+function ikizdeKonumSec(p, mx, my) {
+  if (p.step) {
+    parselSec(p.id);
+    return bildir(`${p.ad} doğal bozkırdır; ekolojik veto nedeniyle buraya ağaç dikilmez.`, "hata");
+  }
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);  // çizimle aynı
+  const cw = terrainCanvas.width / dpr, ch = terrainCanvas.height / dpr;
+  const b = p.bounds, N = 36;
+  let en = null;
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) {
+    const u = b.u0 + (b.u1 - b.u0) * i / N, v = b.v0 + (b.v1 - b.v0) * j / N;
+    const pt = project3D(u, v, terrainHeight(u, v), cw, ch);
+    const d = (pt.sx - mx) ** 2 + (pt.sy - my) ** 2;
+    if (!en || d < en.d) en = { u, v, d };
+  }
+  const { lat, lng } = uvdenKonum(p, en.u, en.v);
+  agacKonumuSec(p.id, lat, lng);
+  bildir(`Fidan yeri seçildi: ${p.id} · ${p.ad}. Sağdaki formdan ağaca adını verip sahiplen.`, "basari");
+}
+
 function pointInPoly(x, y, pts) {
   let inside = false;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
@@ -484,7 +526,7 @@ terrainCanvas.addEventListener("pointermove", e => {
         <span>Eğim: <strong>%${sayi(hit.egim)}</strong></span>
         <span style="color:${sinifRengi(pm.sinif)}">${sayi(pm.A, 1)} t/ha/yıl</span>
       </div>
-      <div style="font-size:10px;color:#6ee7b7;margin-top:3px;">${hit.step ? "Doğal bozkır — ağaçlandırma yasak · incelemek için tıkla" : `${esc(hit.kurum_ad)} · seçmek için tıkla`}</div>
+      <div style="font-size:10px;color:#6ee7b7;margin-top:3px;">${hit.step ? "Doğal bozkır — ağaçlandırma yasak · incelemek için tıkla" : `${esc(hit.kurum_ad)} · tıkla: fidanı buraya dik`}</div>
     `;
   } else {
     terrainCanvas.style.cursor = "grab";
@@ -498,7 +540,7 @@ terrainCanvas.addEventListener("pointerup", e => {
     const mx = e.clientX - rect.left, my = e.clientY - rect.top;
     for (let i = parcelScreenPolys.length - 1; i >= 0; i--) {
       if (pointInPoly(mx, my, parcelScreenPolys[i].pts)) {
-        parselSec(parcelScreenPolys[i].parcel.id);
+        ikizdeKonumSec(parcelScreenPolys[i].parcel, mx, my);
         break;
       }
     }

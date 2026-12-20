@@ -19,6 +19,12 @@ class VetoIstegi(BaseModel):
     tur_id: str
 
 
+class Konum(BaseModel):
+    """Haritada tıklanan nokta (WGS84). Türkiye'nin dış sınır kutusu ile sınırlı."""
+    lat: float = Field(ge=35.5, le=42.5)
+    lng: float = Field(ge=25.5, le=45.0)
+
+
 class AgacIstegi(BaseModel):
     parsel_id: str
     tur_id: str
@@ -27,6 +33,7 @@ class AgacIstegi(BaseModel):
     kimden: str = Field(default="", max_length=60)
     kime: str = Field(default="", max_length=60)
     not_: str = Field(default="", max_length=160, alias="not")
+    konum: Konum | None = None  # verilmezse kurum alan içinde bir nokta belirler
 
     model_config = {"populate_by_name": True}
 

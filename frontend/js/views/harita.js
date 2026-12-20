@@ -4,11 +4,12 @@ import { odemeOnayiIste } from "./odeme.js";
 import { api, bildir } from "/shared/client.js";
 import { esc, sayi, sinifRengi, yilEtiketi } from "/shared/format.js";
 import {
-  durumuYukle, hepsiniCiz, ilBul, parselBul, parselMetrigi, parselRiski, parselSec,
+  agacKonumunuTemizle, durumuYukle, hepsiniCiz, ilBul, parselBul, parselMetrigi, parselRiski, parselSec,
   sahneParselleri, store, turBul, turSec, ui
 } from "../state.js";
 import { renderCrossSection } from "./crossSection.js";
 import { agacModaliniAc } from "./agacModal.js";
+import { haritadaKonumSec } from "./konumHaritasi.js";
 
 const LEJANTLAR = {
   erozyon: {
@@ -142,7 +143,19 @@ export function renderInspector() {
   }).join("");
 
   renderVeto(p);
+  renderKonumSecimi(p);
   renderCrossSection();
+}
+
+function renderKonumSecimi(p) {
+  const el = document.getElementById("agacKonumBilgi");
+  const k = ui.agacKonumu && ui.agacKonumu.parsel_id === p.id ? ui.agacKonumu : null;
+  el.classList.toggle("secildi", !!k);
+  el.innerHTML = k
+    ? `<span>📍 Fidan yeri haritada seçildi: <span class="mono">${k.lat.toFixed(5)}, ${k.lng.toFixed(5)}</span></span>
+       <button type="button" class="chip-mini" data-konum="temizle">Kaldır</button>`
+    : `<span>📍 Fidan yeri seçilmedi. Gerçek konum haritasında alanın karesinin içine tıkla; seçmezsen kurum alan içinde bir yer belirler.</span>
+       <button type="button" class="chip-mini" data-konum="sec">Haritada seç</button>`;
 }
 
 function renderVeto(p) {
@@ -209,6 +222,13 @@ export function haritaOlaylariniBagla() {
     if (p) parselSec(p.dataset.altParsel);
   });
 
+  document.getElementById("agacKonumBilgi").addEventListener("click", e => {
+    const b = e.target.closest("[data-konum]");
+    if (!b) return;
+    if (b.dataset.konum === "temizle") agacKonumunuTemizle();
+    else haritadaKonumSec();
+  });
+
   document.getElementById("sahiplenFormu").addEventListener("submit", async e => {
     e.preventDefault();
     const buton = document.getElementById("btnSahiplen");
@@ -221,6 +241,9 @@ export function haritaOlaylariniBagla() {
       kime: document.getElementById("kime").value.trim(),
       not: document.getElementById("agacNotu").value.trim()
     };
+    if (ui.agacKonumu && ui.agacKonumu.parsel_id === govde.parsel_id) {
+      govde.konum = { lat: ui.agacKonumu.lat, lng: ui.agacKonumu.lng };
+    }
     if (!govde.isim) {
       bildir("Ağaca bir ad ver.", "hata");
       return document.getElementById("agacAdi").focus();
@@ -237,8 +260,10 @@ export function haritaOlaylariniBagla() {
       const sonuc = await api.post("/api/agaclar", govde);
       await durumuYukle();
       e.target.reset();
+      ui.agacKonumu = null;
+      ui.sonEklenenAgac = sonuc.kod;   // haritada sarı vurgulanır ve oraya uçulur
       hepsiniCiz();
-      bildir(`"${govde.isim}" sahiplenildi · kod ${sonuc.kod}. Kurum dikimi onaylayınca kart güncellenir.`, "basari");
+      bildir(`"${govde.isim}" sahiplenildi · kod ${sonuc.kod}. ${govde.konum ? "Seçtiğin konum kaydedildi, ağaç haritada sarı ile işaretli." : "Kurum alan içinde bir dikim noktası belirledi."}`, "basari");
       agacModaliniAc(sonuc.kod, sonuc.siparis);
     } catch (hata) {
       bildir(hata.message, "hata");

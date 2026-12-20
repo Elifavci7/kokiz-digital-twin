@@ -35,7 +35,7 @@ _ALAN_ADLARI = {
     "isim": "ağacın adı", "parsel_id": "parsel", "tur_id": "tür", "kimden": "kimden", "kime": "kime",
     "not": "not", "ad": "parsel adı", "il": "il", "ilce": "ilçe", "egim": "eğim", "K": "K faktörü",
     "rakim": "rakım", "kota": "fidan kotası", "lat": "enlem", "lng": "boylam", "ndvi": "NDVI",
-    "yasayan_oran": "yaşayan fidan oranı", "erisim_kodu": "erişim kodu", "vesile": "vesile",
+    "yasayan_oran": "yaşayan fidan oranı", "konum": "harita konumu", "erisim_kodu": "erişim kodu", "vesile": "vesile",
     "tip": "parsel tipi", "durum": "durum", "alan_ha": "alan", "csv": "CSV içeriği",
 }
 
@@ -44,7 +44,8 @@ _ALAN_ADLARI = {
 async def dogrulama_hatasi(_: Request, exc: RequestValidationError):
     alanlar = []
     for e in exc.errors():
-        alan = str(e["loc"][-1]) if e.get("loc") else ""
+        loc = [str(x) for x in e.get("loc", [])]
+        alan = "konum" if "konum" in loc else (loc[-1] if loc else "")  # konum.lat → "harita konumu"
         alanlar.append(_ALAN_ADLARI.get(alan, alan))
     alanlar = list(dict.fromkeys(a for a in alanlar if a))
     mesaj = "Lütfen şu alanları kontrol edin: " + ", ".join(alanlar) if alanlar else "Geçersiz istek."

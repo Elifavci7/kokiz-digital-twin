@@ -3,7 +3,9 @@
    durumunu kullanır. Parsel ayak izi, alanı kadar kare olarak yaklaşıktır
    (gerçek kurulumda PostGIS'teki sınır geometrisi gelir). */
 import { esc, sayi, sinifRengi } from "/shared/format.js";
-import { cizimEkle, ilSec, parselRiski, parselSec, sahneParselleri, store, ui } from "../state.js";
+import { bildir } from "/shared/client.js";
+import { agacKonumuSec, cizimEkle, ilSec, noktadakiParsel, parselBul, parselKutusu, parselRiski, parselSec,
+  sahneParselleri, store, ui } from "../state.js";
 
 const MAPLIBRE = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl";
 let harita = null;
@@ -11,6 +13,8 @@ let yukleniyor = null;
 let etiketler = [];
 let sonSecili = null;
 let sonHavza = null;
+let fidanIsareti = null;   // haritada seçilen fidan yeri (sürüklenebilir)
+let sonVurgulanan = null;  // son eklenen ağaca bir kez uçmak için
 let hazir = false; // katmanlar eklendi mi (isStyleLoaded karo yüklenirken false döner, ona güvenilmez)
 
 function kaynakYukle() {
@@ -30,13 +34,73 @@ function kaynakYukle() {
 }
 
 function parselKaresi(p) {
-  const yari = Math.sqrt(p.alan_ha * 10000) / 2;           // metre
-  const dLat = yari / 111320;
-  const dLng = yari / (111320 * Math.cos(p.lat * Math.PI / 180));
-  return [[
-    [p.lng - dLng, p.lat - dLat], [p.lng + dLng, p.lat - dLat],
-    [p.lng + dLng, p.lat + dLat], [p.lng - dLng, p.lat + dLat], [p.lng - dLng, p.lat - dLat]
-  ]];
+  const k = parselKutusu(p);
+  return [[[k.lng0, k.lat0], [k.lng1, k.lat0], [k.lng1, k.lat1], [k.lng0, k.lat1], [k.lng0, k.lat0]]];
+}
+
+const uzaklikKm = (a, b) => {
+  const dy = (a.lat - b.lat) * 111.32, dx = (a.lng - b.lng) * 111.32 * Math.cos(a.lat * Math.PI / 180);
+  return Math.hypot(dx, dy);
+};
+
+/** Harita tıklaması: alanın içine tıklanırsa fidan yeri seçilir. */
+function haritaTiklandi(e) {
+  const katmanlar = ["agac-nokta", "il-daire", "parsel-nokta"].filter(k => harita.getLayer(k));
+  const ustte = harita.queryRenderedFeatures(e.point, { layers: katmanlar });
+  if (ustte.some(f => f.layer.id === "agac-nokta")) return;      // ağaç açılır kutusu
+  const { lat, lng } = e.lngLat;
+  const p = noktadakiParsel(lat, lng);
+  if (p) {
+    if (p.step) {
+      parselSec(p.id);
+      return bildir(`${p.ad} doğal bozkırdır; ekolojik veto nedeniyle buraya ağaç dikilmez. Erozyonlu bir alan seç.`, "hata");
+    }
+    agacKonumuSec(p.id, lat, lng);
+    return bildir(`Fidan yeri seçildi: ${p.id} · ${p.ad} (${lat.toFixed(5)}, ${lng.toFixed(5)}). Sağdaki formdan ağaca adını verip sahiplen.`, "basari");
+  }
+  if (ustte.some(f => f.layer.id === "il-daire")) return;        // il seçimi kendi olayında
+  const nokta = ustte.find(f => f.layer.id === "parsel-nokta");
+  if (nokta) {                                                    // uzaktan alan noktası: alana yaklaş
+    const q = parselBul(nokta.properties.id);
+    parselSec(q.id);
+    harita.flyTo({ center: [q.lng, q.lat], zoom: 15, duration: 1200 });
+    return bildir(`${q.ad} seçildi. Fidanın yerini belirlemek için karenin içine tıkla.`, "bilgi");
+  }
+  if (harita.getZoom() < 8) return;                               // Türkiye ölçeğinde boş tıklama
+  const yakin = store.parseller.filter(x => !x.step)
+    .map(x => ({ x, km: uzaklikKm({ lat, lng }, x) })).sort((a, b) => a.km - b.km)[0];
+  bildir(`Bu nokta onaylı bir ağaçlandırma alanının içinde değil, buraya ağaç eklenemez.` +
+    (yakin ? ` En yakın alan: ${yakin.x.ad} (${sayi(yakin.km, 1)} km) — renkli karenin içine tıkla.` : ""), "hata");
+}
+
+function pinOgesi() {
+  const el = document.createElement("div");
+  el.className = "fidan-pin";
+  el.title = "Fidan yeri · sürükleyerek değiştirebilirsin";
+  el.innerHTML = `<svg viewBox="0 0 26 34" width="26" height="34" aria-hidden="true">
+    <path d="M13 33C13 33 2 20.5 2 12.5a11 11 0 0 1 22 0C24 20.5 13 33 13 33z" fill="#34d399" stroke="#052e1c" stroke-width="2"/>
+    <path d="M13 18v-6m0 0c0-3 2.5-4.5 5-4.5 0 3-2.5 4.5-5 4.5zm0 0c0-3-2.5-4.5-5-4.5 0 3 2.5 4.5 5 4.5z" fill="#052e1c"/></svg>`;
+  return el;
+}
+
+/** Seçilen fidan yerini işaretle (ui.agacKonumu ile eşzamanlı). */
+function isaretiGuncelle() {
+  const k = ui.agacKonumu;
+  if (!k) { fidanIsareti?.remove(); fidanIsareti = null; return; }
+  if (!fidanIsareti) {
+    fidanIsareti = new window.maplibregl.Marker({ element: pinOgesi(), anchor: "bottom", draggable: true });
+    fidanIsareti.on("dragend", () => {
+      const { lat, lng } = fidanIsareti.getLngLat();
+      const p = noktadakiParsel(lat, lng);
+      if (p && p.id === ui.agacKonumu?.parsel_id) {
+        agacKonumuSec(p.id, lat, lng);
+      } else {
+        fidanIsareti.setLngLat([ui.agacKonumu.lng, ui.agacKonumu.lat]);
+        bildir("Fidan yeri seçili alanın dışına taşınamaz.", "hata");
+      }
+    });
+  }
+  fidanIsareti.setLngLat([k.lng, k.lat]).addTo(harita);
 }
 
 function parselGeoJSON() {
@@ -81,7 +145,7 @@ function agacGeoJSON() {
     type: "FeatureCollection",
     features: store.agaclar.filter(a => a.gps).map(a => ({
       type: "Feature",
-      properties: { kod: a.kod, isim: a.isim },
+      properties: { kod: a.kod, isim: a.isim, yeni: a.kod === ui.sonEklenenAgac ? 1 : 0 },
       geometry: { type: "Point", coordinates: [a.gps.lng, a.gps.lat] }
     }))
   };
@@ -110,6 +174,19 @@ function guncelle() {
   harita.getSource("iller").setData(ilGeoJSON());
   harita.getSource("parsel-merkez").setData(parselMerkezGeoJSON());
   etiketleriCiz();
+  isaretiGuncelle();
+  // Yeni sahiplenilen ağaç: oraya uç ve kısa bir not göster
+  if (ui.sonEklenenAgac && ui.sonEklenenAgac !== sonVurgulanan) {
+    const a = store.agaclar.find(x => x.kod === ui.sonEklenenAgac);
+    if (a?.gps) {
+      sonVurgulanan = a.kod;
+      sonSecili = ui.seciliParselId;
+      harita.flyTo({ center: [a.gps.lng, a.gps.lat], zoom: Math.max(harita.getZoom(), 15), duration: 1200 });
+      new window.maplibregl.Popup({ offset: 12, closeOnClick: true }).setLngLat([a.gps.lng, a.gps.lat])
+        .setHTML(`<strong>🌱 ${esc(a.isim)}</strong> buraya eklendi<br><a href="/a/${encodeURIComponent(a.kod)}" target="_blank" rel="noopener">${esc(a.kod)} kartı ↗</a>`)
+        .addTo(harita);
+    }
+  }
   if (sonSecili !== ui.seciliParselId) {
     sonSecili = ui.seciliParselId;
     const p = store.parseller.find(x => x.id === sonSecili);
@@ -193,10 +270,11 @@ async function kur() {
                "circle-stroke-width": ["case", ["==", ["get", "secili"], 1], 3, 1.5],
                "circle-opacity": ["interpolate", ["linear"], ["zoom"], 12, 1, 13.5, 0] } });
     harita.addLayer({ id: "agac-nokta", type: "circle", source: "agaclar",
-      paint: { "circle-radius": 6, "circle-color": "#34d399", "circle-stroke-color": "#052e1c", "circle-stroke-width": 2 } });
+      paint: { "circle-radius": ["case", ["==", ["get", "yeni"], 1], 9, 6],
+               "circle-color": ["case", ["==", ["get", "yeni"], 1], "#fde047", "#34d399"],
+               "circle-stroke-color": "#052e1c", "circle-stroke-width": 2 } });
 
-    harita.on("click", "parsel-dolgu", e => parselSec(e.features[0].properties.id));
-    harita.on("click", "parsel-nokta", e => parselSec(e.features[0].properties.id));
+    harita.on("click", haritaTiklandi);
     harita.on("click", "il-daire", e => ilSec(e.features[0].properties.ad));
     const ipucu = new window.maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12 });
     harita.on("mousemove", "il-daire", e => {
@@ -242,6 +320,15 @@ function gorunumSec(gorunum) {
   } else {
     window.dispatchEvent(new Event("resize"));
   }
+}
+
+/** Formdaki "Haritada seç": gerçek konum görünümüne geç, seçili alana yaklaş. */
+export function haritadaKonumSec() {
+  gorunumSec("konum");
+  document.querySelector(".map-stage")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const p = parselBul(ui.seciliParselId);
+  const uc = () => harita?.flyTo({ center: [p.lng, p.lat], zoom: 15.5, duration: 1200 });
+  hazir ? uc() : setTimeout(uc, 1500);
 }
 
 export function konumHaritasiniBagla() {

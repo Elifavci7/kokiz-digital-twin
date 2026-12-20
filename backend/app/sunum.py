@@ -2,7 +2,7 @@
 import base64
 import json
 from datetime import datetime, timedelta, timezone
-from math import sqrt
+from math import cos, radians, sqrt
 
 from fastapi import HTTPException
 
@@ -97,11 +97,18 @@ def kpi(db: dict) -> dict:
     }
 
 
-def geojson_ozellik(p: dict, db: dict) -> dict:
-    # Şematik kare poligon: parsel alanı kadar, merkez koordinat etrafında
+def parsel_kutusu(p: dict) -> tuple[float, float, float, float]:
+    """Parselin şematik kare ayak izi: alanı kadar, merkez koordinat etrafında.
+    (lat_min, lat_max, lng_min, lng_max). Harita (frontend) aynı kareyi çizer."""
     yari_m = sqrt(p["alan_ha"] * 10_000) / 2
     dlat = yari_m / 111_320
-    dlng = yari_m / (111_320 * 0.79)  # ~38° enlemde cos(φ)
+    dlng = yari_m / (111_320 * cos(radians(p["lat"])))
+    return p["lat"] - dlat, p["lat"] + dlat, p["lng"] - dlng, p["lng"] + dlng
+
+
+def geojson_ozellik(p: dict, db: dict) -> dict:
+    la0, la1, lo0, lo1 = parsel_kutusu(p)
+    dlat, dlng = (la1 - la0) / 2, (lo1 - lo0) / 2
     halka = [
         [p["lng"] - dlng, p["lat"] - dlat], [p["lng"] + dlng, p["lat"] - dlat],
         [p["lng"] + dlng, p["lat"] + dlat], [p["lng"] - dlng, p["lat"] + dlat],

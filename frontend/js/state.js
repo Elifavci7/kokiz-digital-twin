@@ -25,6 +25,8 @@ export const ui = {
   ilFiltre: { arama: "", bolge: "Tümü" },
   uzerindekiParselId: null,
   veto: null,          // son /api/veto/kontrol sonucu (önizleme dahil)
+  agacKonumu: null,    // haritada seçilen fidan yeri: { parsel_id, lat, lng }
+  sonEklenenAgac: null, // haritada vurgulanacak son sahiplenilen ağacın kodu
   // 3B kamera
   yaw: -0.64,
   pitch: 0.72,
@@ -110,7 +112,52 @@ export async function vetoyuGuncelle() {
   if (sira === vetoSirasi) hepsiniCiz();
 }
 
+/** Parselin şematik kare ayak izi (backend sunum.parsel_kutusu ile aynı). */
+export function parselKutusu(p) {
+  const yari = Math.sqrt(p.alan_ha * 10000) / 2;
+  const dLat = yari / 111320;
+  const dLng = yari / (111320 * Math.cos(p.lat * Math.PI / 180));
+  return { lat0: p.lat - dLat, lat1: p.lat + dLat, lng0: p.lng - dLng, lng1: p.lng + dLng };
+}
+
+/** GPS ↔ 3B ikiz (u, v): backend routers/genel.agac_yeri ile aynı eşleme
+    (batı→doğu u, kuzey→güney v, kenarlardan %3 içeride). */
+export function konumdanUV(p, lat, lng) {
+  const k = parselKutusu(p), b = p.bounds;
+  const gx = Math.min(Math.max((lng - k.lng0) / (k.lng1 - k.lng0), 0), 1);
+  const gy = Math.min(Math.max((k.lat1 - lat) / (k.lat1 - k.lat0), 0), 1);
+  return { u: b.u0 + 0.03 + gx * (b.u1 - b.u0 - 0.06), v: b.v0 + 0.03 + gy * (b.v1 - b.v0 - 0.06) };
+}
+
+export function uvdenKonum(p, u, v) {
+  const k = parselKutusu(p), b = p.bounds;
+  const gx = Math.min(Math.max((u - b.u0 - 0.03) / (b.u1 - b.u0 - 0.06), 0), 1);
+  const gy = Math.min(Math.max((v - b.v0 - 0.03) / (b.v1 - b.v0 - 0.06), 0), 1);
+  return { lat: k.lat1 - gy * (k.lat1 - k.lat0), lng: k.lng0 + gx * (k.lng1 - k.lng0) };
+}
+
+/** Noktayı içeren parsel (yoksa undefined). */
+export function noktadakiParsel(lat, lng) {
+  return store.parseller.find(p => {
+    const k = parselKutusu(p);
+    return lat >= k.lat0 && lat <= k.lat1 && lng >= k.lng0 && lng <= k.lng1;
+  });
+}
+
+/** Haritada tıklanan noktayı fidan yeri olarak seçer (gerekirse parseli de seçer). */
+export function agacKonumuSec(parselId, lat, lng) {
+  if (parselId !== ui.seciliParselId) parselSec(parselId);
+  ui.agacKonumu = { parsel_id: parselId, lat: +lat.toFixed(6), lng: +lng.toFixed(6) };
+  hepsiniCiz();
+}
+
+export function agacKonumunuTemizle() {
+  ui.agacKonumu = null;
+  hepsiniCiz();
+}
+
 export function parselSec(id) {
+  if (ui.agacKonumu && ui.agacKonumu.parsel_id !== id) ui.agacKonumu = null;
   ui.seciliParselId = id;
   const p = parselBul(id);
   if (!p.step && p.izinli_turler.length && !p.izinli_turler.includes(ui.seciliTurId)) {

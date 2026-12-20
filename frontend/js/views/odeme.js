@@ -19,7 +19,8 @@ export function odemeOnayiIste({ agacAdi, tur, parsel, kurumAd, fiyat }) {
     <div class="muted" style="font-size:11.5px;">Bedelin %${Math.round(fiyat.fidan_bakim_tl / toplam * 100)}'i doğrudan dikimi yapan kuruma gider. Örnek fiyatlardır.</div>`;
   const kutu = $("odemeOnayKutusu");
   kutu.checked = false;
-  $("btnOdemeOnayla").disabled = true;
+  $("odemeUyari").textContent = "";
+  kutu.closest("label").classList.remove("uyari");
   $("btnOdemeOnayla").textContent = `Onayla ve sahiplen · ${tl(toplam)} (demo)`;
   $("odemeModali").classList.add("open");
   $("btnOdemeVazgec").focus();
@@ -31,8 +32,16 @@ export function odemeOnayiIste({ agacAdi, tur, parsel, kurumAd, fiyat }) {
         $("btnOdemeKapat").onclick = $("odemeModali").onclick = document.onkeydown = null;
       coz(sonuc);
     };
-    kutu.onchange = () => { $("btnOdemeOnayla").disabled = !kutu.checked; };
-    $("btnOdemeOnayla").onclick = () => bitir(true);
+    kutu.onchange = () => {
+      if (kutu.checked) { $("odemeUyari").textContent = ""; kutu.closest("label").classList.remove("uyari"); }
+    };
+    // Düğme pasif kalıp sessizce yutmak yerine ne eksik olduğunu söyler
+    $("btnOdemeOnayla").onclick = () => {
+      if (kutu.checked) return bitir(true);
+      $("odemeUyari").textContent = "Devam etmek için yukarıdaki onay kutusunu işaretle.";
+      kutu.closest("label").classList.add("uyari");
+      kutu.focus();
+    };
     $("btnOdemeVazgec").onclick = $("btnOdemeKapat").onclick = () => bitir(false);
     $("odemeModali").onclick = e => { if (e.target === $("odemeModali")) bitir(false); };
     document.onkeydown = e => { if (e.key === "Escape") bitir(false); };

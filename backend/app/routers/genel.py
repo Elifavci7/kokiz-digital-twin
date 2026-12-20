@@ -1,6 +1,5 @@
 """Herkese açık API: harita, türler, veto, ağaç sahiplenme, yaşam kartı, raporlar."""
 import random
-from math import sqrt
 
 from fastapi import APIRouter, HTTPException, Query, Request
 
@@ -9,7 +8,7 @@ from ..deps import depo, taban_adres
 from ..schemas import AgacIstegi, VetoIstegi
 from .. import turkiye
 from ..services import buyume, defter, hava, kod, rusle, veto
-from ..sunum import (kurum_ad, agac_gorunumu, bul, geojson_ozellik, il_ozetleri, kpi, kurum_genel,
+from ..sunum import (parsel_kutusu, kurum_ad, agac_gorunumu, bul, geojson_ozellik, il_ozetleri, kpi, kurum_genel,
                      parsel_gorunumu, simdi)
 
 router = APIRouter(prefix="/api", tags=["genel"])
@@ -101,6 +100,33 @@ def agaclar(request: Request, q: str = "", parsel_id: str = ""):
     return out
 
 
+def agac_yeri(p: dict, konum) -> tuple[dict, float, float]:
+    """Ağacın GPS'i ve 3B ikizdeki (u, v) yeri.
+
+    Haritada nokta seçildiyse o nokta parselin ayak izi içinde olmalıdır; değilse
+    422 döner. Seçilmediyse kurum parsel içinde rastgele bir dikim noktası atar.
+    3B ikizdeki yer, noktanın parsel karesindeki göreli konumundan türetilir.
+    """
+    la0, la1, lo0, lo1 = parsel_kutusu(p)
+    if konum is None:
+        lat = random.uniform(la0 + (la1 - la0) * 0.1, la1 - (la1 - la0) * 0.1)
+        lng = random.uniform(lo0 + (lo1 - lo0) * 0.1, lo1 - (lo1 - lo0) * 0.1)
+    else:
+        lat, lng = konum.lat, konum.lng
+        if not (la0 <= lat <= la1 and lo0 <= lng <= lo1):
+            raise HTTPException(422, {
+                "hata": f"Seçtiğin nokta {p['id']} · {p['ad']} alanının dışında. "
+                        f"Haritada bu alanın karesinin içine tıklayıp tekrar dene.",
+                "alanlar": ["konum"]})
+    b = p["bounds"]
+    # Batı→doğu u ekseni, kuzey→güney v ekseni; kenarlardan %3 içeride kalır
+    gx = min(max((lng - lo0) / (lo1 - lo0), 0.0), 1.0)
+    gy = min(max((la1 - lat) / (la1 - la0), 0.0), 1.0)
+    u = b["u0"] + 0.03 + gx * (b["u1"] - b["u0"] - 0.06)
+    v = b["v0"] + 0.03 + gy * (b["v1"] - b["v0"] - 0.06)
+    return {"lat": round(lat, 6), "lng": round(lng, 6)}, round(u, 3), round(v, 3)
+
+
 @router.post("/agaclar", status_code=201)
 def agac_olustur(istek: AgacIstegi, request: Request):
     """İsimli ağaç sahiplen: veto + kota kontrolü, kod üretimi, QR bağlantısı."""
@@ -118,8 +144,7 @@ def agac_olustur(istek: AgacIstegi, request: Request):
         sira = p["kota"] - p["kalan"] + 1
         while kod.agac_kodu(p, sira) in kodlar:
             sira += 1
-        b = p["bounds"]
-        yari_derece = sqrt(p["alan_ha"] * 10_000) / 2 / 111_320
+        gps, u, v = agac_yeri(p, istek.konum)
         zaman = simdi()
         agac = {
             "kod": kod.agac_kodu(p, sira),
@@ -128,12 +153,8 @@ def agac_olustur(istek: AgacIstegi, request: Request):
             "not": istek.not_.strip(),
             "dikim_tarihi": None, "olusturma": zaman.isoformat(timespec="seconds"),
             "durum": "planlandı",
-            "gps": {
-                "lat": round(p["lat"] + random.uniform(-yari_derece, yari_derece) * 0.8, 5),
-                "lng": round(p["lng"] + random.uniform(-yari_derece, yari_derece) * 0.8 / 0.79, 5),
-            },
-            "u": round(random.uniform(b["u0"] + 0.03, b["u1"] - 0.03), 3),
-            "v": round(random.uniform(b["v0"] + 0.03, b["v1"] - 0.03), 3),
+            "gps": gps, "konum_kaynagi": "harita" if istek.konum else "kurum",
+            "u": u, "v": v,
             "ornek": False,
         }
         db["agaclar"].append(agac)

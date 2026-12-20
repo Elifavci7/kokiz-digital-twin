@@ -54,6 +54,12 @@ Tek dosyalık MVP'yi (`legacy/index.html`) şartnameye uygun olarak üç parçay
 - 3B ikiz seçili parselin havzasını çizer (pilot ya da il); veto alternatifleri en yakın 3 parsel.
 - Veri dosyası imzası (`imza`) tarama değişince veriyi yeniden kurar.
 
+## Haritada fidan yeri (2026-12-20)
+- Hata: harita tıklaması yalnız parsel seçiyordu, konum hiç gönderilmiyordu (sunucu rastgele nokta atıyordu); ödeme özetindeki onay düğmesi kutu işaretlenmeden sessizce pasifti.
+- `POST /api/agaclar` isteğe bağlı `konum {lat,lng}` alır; `routers/genel.agac_yeri` noktanın parsel karesinde (`sunum.parsel_kutusu`) olduğunu denetler, değilse 422; GPS'i ve 3B (u,v) yerini kaydeder, `konum_kaynagi` = harita | kurum.
+- Frontend: `state.agacKonumuSec`, `konumdanUV/uvdenKonum` (backend ile aynı eşleme); konum haritasında sürüklenebilir iğne, 3B ikizde tıklanan noktaya en yakın (u,v); yeni ağaç `ui.sonEklenenAgac` ile sarı vurgulanır.
+- Testler: `backend/tests/test_agac_konumu.py`.
+
 ## Şartnameden bilinçli sapmalar
 - **Ağaç boyu ve gölgesi:** 5. yılda 1,6 m boy ve 0,9 m² gölge alındı. Şartnamedeki 4,3 m ve 5,0 m², 5 yaşındaki bir karaçam için gerçekçi değil.
 - **Önlenen kayıp:** 2024 t/yıl çıkıyor, şartnamede 2018 t/yıl. Fark yuvarlamadan geliyor; testte %1 tolerans var.

@@ -37,6 +37,10 @@ değiştirilemeyen bir doğrulama zincirine yazılıyor.
 
 ## Öne çıkanlar
 
+- **Fidanın yerini haritada seç:** gerçek konum haritasında ya da 3B ikizde
+  alanın içine tıklayınca fidan iğnesi konur (sürüklenebilir); sunucu noktanın
+  onaylı alanın içinde olduğunu denetleyip GPS'i kaydeder, yeni ağaç haritada
+  hemen sarı ile görünür. Alan dışı tıklamada en yakın alan önerilir.
 - **Türkiye geneli, risk öncelikli:** açılışta Türkiye haritası; 81 il
   bugünkü toprak kaybına göre renkli dairelerle ve sıralı listede. Şehir
   arama, bölge süzgeci; bir ile tıklayınca harita ilin tamamına yaklaşır,
@@ -215,7 +219,7 @@ Kurum belirteçlerini imzalayan anahtar ilk çalıştırmada
 | `GET /api/parseller?bbox=` | GeoJSON |
 | `GET /api/parseller/{id}/risk?yil=&senaryo=` | Tek parselin risk projeksiyonu |
 | `POST /api/veto/kontrol` | Parsel ve tür uygunluğu |
-| `POST /api/agaclar` | Sahiplenme. Veto durumunda 422 döner. |
+| `POST /api/agaclar` | Sahiplenme. İsteğe bağlı `konum {lat,lng}` haritada seçilen fidan yeridir; alan dışındaysa ya da veto varsa 422 döner. |
 | `GET /api/agaclar/{kod}`, `GET /a/{kod}/qr.svg` | Ağaç kaydı ve QR görseli |
 | `GET /api/dogrulama/zincir` | Zincir denetimi |
 | `POST /api/kurum/giris` | Kurum girişi; Bearer belirteci döner |

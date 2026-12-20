@@ -105,7 +105,7 @@
         <div class="legend-note" id="lejantNot">
           <strong>Pilot havza: Isparta–Burdur.</strong> Şematik havza görünümü, ölçeksiz. Parseller, kurum adları ve ölçümler MVP için örnek veridir. Toprak kaybı RUSLE (A = R·K·LS·C·P) yaklaşımıyla tahmin edilir. Bir parsele tıkla; Davraz bozkırını ya da okaliptüsü dene.
         </div>
-        <div class="legend-hint"><span>Sürükle: döndür</span><span>Tıkla: parsel seç</span></div>
+        <div class="legend-hint"><span>Sürükle: döndür</span><span>Tıkla: fidan yerini seç</span></div>
       </div>
     </div>
 
@@ -190,6 +190,7 @@
             <label for="agacNotu">Not</label>
             <textarea id="agacNotu" class="textarea" maxlength="160" placeholder="Yaşam kartında ve hediye kartında görünür"></textarea>
           </div>
+          <div class="konum-secim" id="agacKonumBilgi" aria-live="polite"></div>
           <p class="fiyat-notu" id="fiyatNotu"></p>
           <button class="btn btn-primary btn-block" id="btnSahiplen" type="submit">Ağacı sahiplen ve QR kartı oluştur</button>
         </form>
@@ -463,9 +464,10 @@ GET  /api/rapor/esg/{firma_id}?donem=2026           → yaşama oranı + önlene
     <div id="odemeIcerik"></div>
     <label class="odeme-onay"><input type="checkbox" id="odemeOnayKutusu" />
       <span>Fidan ve bakım bedelinin doğrudan dikimi yapan kuruma aktarılacağını, ağacın kurum onayıyla dikileceğini ve ölen fidanın kurumca yenileneceğini anladım.</span></label>
+    <div class="odeme-uyari" id="odemeUyari" role="alert"></div>
     <div class="odeme-demo">Demo modu: kart bilgisi istenmez, ödeme alınmaz. Gerçek kurulumda bu adım lisanslı bir ödeme kuruluşunun (ör. 3D Secure) sayfasına yönlenir.</div>
     <div class="modal-eylem">
-      <button class="btn btn-primary" id="btnOdemeOnayla" disabled>Onayla ve sahiplen</button>
+      <button class="btn btn-primary" id="btnOdemeOnayla">Onayla ve sahiplen</button>
       <button class="btn btn-secondary" id="btnOdemeVazgec">Vazgeç</button>
     </div>
   </div>
