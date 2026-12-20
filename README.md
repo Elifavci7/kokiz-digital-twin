@@ -1,0 +1,160 @@
+# 🌱 Kökikiz
+
+**Adını sen koy, toprağı o tutsun.**
+
+Türkiye'de her yıl hektar başına onlarca ton verimli toprak yamaçlardan akıp
+gidiyor. Fidan bağışı ise çoğu zaman bir makbuzla bitiyor: ağaç nereye dikildi,
+yaşıyor mu, gerçekten bir işe yaradı mı, bilinmiyor.
+
+Kökikiz bu ikisini birleştiriyor. Kurumların erozyon riski yüksek diye
+onayladığı yamaçlarda vatandaş bir fidan sahipleniyor ve ona bir isim veriyor.
+Ağacın kökünün ne kadar toprak tuttuğu, yaşayıp yaşamadığı ve yamacın 20 yılda
+nasıl değişeceği RUSLE tabanlı bir **dijital ikizde** izleniyor. Ağacın QR'lı
+yaşam kartı herkese açık. Kurumların girdiği her saha ve uydu ölçümü,
+değiştirilemeyen bir doğrulama zincirine yazılıyor.
+
+> Pilot havza Isparta–Burdur'dur. Kurum adları, parseller ve ölçümler **örnek
+> veridir**. Uygulama ödeme almaz.
+
+## Öne çıkanlar
+
+- **Bilimsel çekirdek:** RUSLE toprak kaybı modeli (A = R·K·LS·C·P). Bitki
+  örtüsü katsayısı C, uydudan ölçülen NDVI'dan hesaplanıyor. Her parsel için
+  normal yıl ve kurak +2 °C senaryosunda 20 yıllık projeksiyon var.
+- **Yanlış ağaç yanlış yere dikilmez:** ekolojik veto motoru dört kuralı
+  denetler:
+  - Doğal bozkır korunur; oraya ağaç dikilmez.
+  - Yerli olmayan ya da istilacı türler kabul edilmez.
+  - Tür, kurumun izin listesinde olmalıdır.
+  - Tür, parselin rakım kuşağına uymalıdır.
+
+  Reddedilen sahiplenmede uygun bir tür ya da parsel önerilir.
+- **Güven zinciri:** kurum kayıtları SHA-256 ile birbirine bağlanır. Tek bir
+  kayıt değiştirilirse zincir denetimi bunu yakalar.
+- **Sunucusuz da açılan QR kartı:** ağacın özeti QR adresinin `#` kısmında
+  taşınır. Sunucuya ulaşılamasa bile kart açılır.
+- **Kurum yetkisi:** her kurum yalnızca kendi parsellerini ve yetki alanındaki
+  illeri yönetir. Oturumlar imzalı ve süreli belirteçlerle açılır.
+- **Hafif yapı:** derleme adımı yok. Python ve tarayıcı yeterli.
+
+## Nasıl çalışır
+
+```mermaid
+flowchart LR
+    K[Kurum paneli] -- parsel onayı, izinli türler, kota --> B[(Dijital ikiz<br/>RUSLE + büyüme modeli)]
+    K -- saha sayımı + uydu NDVI --> Z[[Doğrulama zinciri<br/>SHA-256]]
+    Z --> B
+    V[Vatandaş] -- tür + isim --> E{Ekolojik veto}
+    E -- red + alternatif --> V
+    E -- uygun --> B
+    B --> QR[QR yaşam kartı<br/>/a/ISP-P1-05881]
+    QR --> H[Hediye alan kişi]
+```
+
+## Yapı
+
+| Klasör | İçerik |
+|---|---|
+| `backend/` | FastAPI uygulaması: RUSLE ve büyüme modeli, ekolojik veto, SHA-256 zincirli doğrulama günlüğü, QR kartları, kurum yetkilendirmesi, JSON veri deposu |
+| `frontend/` | Vatandaş arayüzü: 3B havza haritası, parsel kartı, kök ve eğim kesiti, sahiplenme, Ağaçlarım, Jüri dosyası, herkese açık QR yaşam kartı (`kart.html`) |
+| `management/` | Kurum paneli: giriş, KPI'lar, parsel ekleme, saha ve uydu (NDVI) doğrulaması, ağaç yaşam döngüsü, doğrulama zinciri |
+| `shared/` | Ortak JS (API istemcisi, tr-TR biçimlendirme) ve temel CSS |
+| `legacy/` | Eski tek dosyalık MVP (yalnız başvuru için) |
+
+Frontend ve management derleme adımı olmayan ES modülleridir. İkisini de
+backend sunar.
+
+## Çalıştırma
+
+Python 3.11 veya üstü gerekir.
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
+```
+
+| Adres | Ne açılır |
+|---|---|
+| http://localhost:8000/ | Vatandaş arayüzü |
+| http://localhost:8000/kurum/ | Kurum paneli |
+| http://localhost:8000/a/ISP-P1-05881 | Örnek QR yaşam kartı ("Umut") |
+| http://localhost:8000/api/belgeler | API belgeleri |
+
+**Demo kurum erişim kodu:** `kokiz-demo-2026`. Dört kurumun hepsi bu kodla
+girer. Gerçek kullanımda her kuruma ayrı kod verilmeli ve
+`backend/app/seed.py` içindeki kod değiştirilmelidir.
+
+### QR'ı telefonla denemek
+
+QR kodları sunucunun adresini taşır. `localhost` adresi telefonda açılmaz.
+Sunucuyu yerel ağda açın ve QR'ların bu adresi kullanmasını sağlayın:
+
+```powershell
+$env:KOKIZ_GENEL_ADRES = "http://192.168.1.20:8000"
+.\.venv\Scripts\python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+## Ortam değişkenleri
+
+| Değişken | Varsayılan | Açıklama |
+|---|---|---|
+| `KOKIZ_VERI_DOSYASI` | `backend/data/kokiz.json` | Çalışma verisi. Dosya yoksa seed'den oluşturulur. |
+| `KOKIZ_GENEL_ADRES` | (isteğin adresi) | QR bağlantılarının kök adresi |
+| `KOKIZ_CANLI_HAVA` | `1` | `0` ise Open-Meteo'ya gidilmez; örnek hava verisi kullanılır |
+| `KOKIZ_TOKEN_SURESI_SN` | `28800` | Kurum oturumunun süresi (saniye) |
+
+Kurum belirteçlerini imzalayan anahtar ilk çalıştırmada
+`backend/data/.gizli_anahtar` dosyasına yazılır.
+
+## Model
+
+- **Toprak kaybı (RUSLE):** A = R · K · LS · C · P (t/ha/yıl).
+  - LS: Wischmeier–Smith denklemi.
+  - C: NDVI'dan türetilir (van der Knijff, α=2, β=1).
+  - NDVI'nın hedefe yaklaşma süresi normal yılda τ=5 yıl, kurak +2 °C senaryosunda τ=8 yıldır.
+- **Sınıflar:** Kritik ≥30, Yüksek 15–30, Orta 8–15, Stabilize <8. Risk skoru = min(100, A/46·100).
+- **Ağaç başına tutulan toprak:** parselde önlenen kaybın %70'i ağaçlara yazılır, fidan yoğunluğuna bölünür ve yaşama oranıyla çarpılır.
+- **Ekolojik veto:**
+  - Doğal bozkıra dikim yapılmaz.
+  - Yerli olmayan ve istilacı türler kabul edilmez.
+  - Tür, kurumun izin listesinde olmalıdır.
+  - Tür, parselin rakım kuşağına uymalıdır.
+  - Veto durumunda alternatif tür ya da parsel önerilir.
+- **Doğrulama günlüğü:** yalnız eklenebilir. Her kayıt bir önceki kaydın SHA-256 özetini taşır; `/api/dogrulama/zincir` zinciri baştan denetler.
+- **QR yaşam kartı:** adres `/a/{kod}#k=<kayıt>` biçimindedir. Ağaç kaydı adresin `#` kısmında durur ve sunucuya gönderilmez. Veritabanına erişilemezse kart bu kayıttan gösterilir.
+
+## API özeti
+
+| Uç | Açıklama |
+|---|---|
+| `GET /api/durum` | Arayüzün ihtiyaç duyduğu tüm görünüm: KPI'lar, parseller, türler, ağaçlar, son doğrulamalar |
+| `GET /api/parseller?bbox=` | GeoJSON |
+| `GET /api/parseller/{id}/risk?yil=&senaryo=` | Tek parselin risk projeksiyonu |
+| `POST /api/veto/kontrol` | Parsel ve tür uygunluğu |
+| `POST /api/agaclar` | Sahiplenme. Veto durumunda 422 döner. |
+| `GET /api/agaclar/{kod}`, `GET /a/{kod}/qr.svg` | Ağaç kaydı ve QR görseli |
+| `GET /api/dogrulama/zincir` | Zincir denetimi |
+| `POST /api/kurum/giris` | Kurum girişi; Bearer belirteci döner |
+| `POST /api/kurum/parseller`, `POST /api/kurum/dogrulama`, `POST /api/kurum/agaclar/{kod}/durum` | Kurum işlemleri. Kurum yalnızca kendi parsellerini ve yetki alanındaki illeri yönetir. |
+
+## Testler
+
+```powershell
+cd backend
+.\.venv\Scripts\python -m pytest
+```
+
+Testler geçici bir veri dosyasıyla ve çevrimdışı hava verisiyle çalışır.
+Kapsam: şartnamedeki kalibrasyon değerleri (ör. P1'de bugün 64,6, 5. yılda
+19,7 t/ha/yıl), veto kuralları, zincirin bozulduğunda yakalanması,
+sahiplenme ve QR akışı, kurum yetkileri (401 ve 403).
+
+## Sonraki adımlar (MVP dışı)
+
+- React ve MapLibre ile gerçek altlık harita
+- PostGIS ile parsel geometrileri
+- Sentinel-2 NDVI'nın otomatik çekilmesi
+- Gerçek ödeme altyapısı
+- Kuruma özel erişim kodu yönetimi

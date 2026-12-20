@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kökikiz — Adını sen koy, toprağı o tutsun</title>
+<meta name="description" content="Kurumların onayladığı erozyonlu yamaçta, adını verdiğin ağacın 20 yılını izle. Isparta–Burdur pilot havzası." />
+<link rel="stylesheet" href="/shared/styles/base.css" />
+<link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+
+<!-- ==================== ÜST BAR ==================== -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ecfdf5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v9"/>
+        <path d="M12 3c-2.5 2-4.5 4.2-4.5 6.8 0 1.4 1 2.2 2.2 2.2h4.6c1.2 0 2.2-.8 2.2-2.2C16.5 7.2 14.5 5 12 3z" fill="rgba(236,253,245,0.22)"/>
+        <path d="M12 12v4"/><path d="M12 14c-2.2 1.2-4.6 2-7 2"/><path d="M12 14c2.2 1.2 4.6 2 7 2"/>
+        <path d="M12 16c-1.4 1.8-2.8 3.2-4.2 5"/><path d="M12 16c1.4 1.8 2.8 3.2 4.2 5"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-title">Kökikiz <span class="badge-skh">SKH 15.3</span></div>
+      <div class="brand-sub">Adını sen koy, toprağı o tutsun.</div>
+    </div>
+  </div>
+
+  <nav class="nav-tabs" aria-label="Ana menü">
+    <a class="nav-tab active" href="#harita" data-tab="harita">Harita ve sahiplen</a>
+    <a class="nav-tab" href="#agaclarim" data-tab="agaclarim">Ağaçlarım / Yaşam kartları <span class="nav-count" id="navAgacSayisi">0</span></a>
+    <a class="nav-tab" href="/kurum/" title="Kurum yetkilileri için ayrı panel">Kurum paneli ↗</a>
+    <a class="nav-tab" href="#juri" data-tab="juri">Jüri dosyası</a>
+  </nav>
+
+  <div class="global-controls">
+    <span class="sync-badge" id="syncBadge" title="Ağaçlar sunucuda tutulur ve tüm cihazlarda ortaktır">Bulut eşitlemesi açık · ağaçlar tüm cihazlarda</span>
+    <div class="time-ctrl" title="20 yıllık örtü ve toprak kaybı projeksiyonu">
+      <span class="time-label">Zaman</span>
+      <input type="range" id="yilKaydirici" class="time-slider" min="0" max="20" step="1" value="5" aria-label="Yıl" />
+      <span class="time-readout" id="yilGostergesi">5. yıl</span>
+      <div class="time-presets">
+        <button class="chip-mini" data-yil="0">Bugün</button>
+        <button class="chip-mini active" data-yil="5">5Y</button>
+        <button class="chip-mini" data-yil="20">20Y</button>
+      </div>
+    </div>
+    <div class="climate-switch" role="group" aria-label="İklim senaryosu">
+      <button class="climate-btn active-normal" id="btnNormal" data-senaryo="normal">☁ Normal yıl</button>
+      <button class="climate-btn" id="btnKurak" data-senaryo="kurak">☀ Kurak +2°C</button>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== HARİTA VE SAHİPLEN ==================== -->
+<section class="view active" id="view-harita">
+  <div class="hero-strip">
+    <h1>Kurumların onayladığı erozyonlu yamaçta, adını verdiğin ağacın 20 yılını izle.</h1>
+    <p>Eğimi ve erozyon riski yüksek gerçek parseller dijital ikizde modellenir. Yalnızca kurumun izin verdiği yerel türler dikilir. Her ağacın tuttuğu toprak, yaşama oranı ve NDVI sağlığı QR kodlu canlı kartla herkesçe izlenir.</p>
+  </div>
+
+  <div class="twin-layout">
+    <div class="map-stage">
+      <div class="map-overlay-top">
+        <div class="map-hud-group">
+          <div class="hud-pill-row" role="group" aria-label="Harita katmanı">
+            <button class="layer-btn active" data-katman="erozyon">Toprak kaybı (A)</button>
+            <button class="layer-btn" data-katman="egim">Eğim</button>
+            <button class="layer-btn" data-katman="akis">Yüzey akışı</button>
+            <button class="layer-btn" data-katman="ndvi">Uydu / NDVI</button>
+            <button class="layer-btn" data-katman="kontur">Kontur</button>
+          </div>
+          <div class="parcel-quick-bar" id="parselCubugu"></div>
+        </div>
+        <div class="weather-ticker" id="havaSeridi">
+          <span class="weather-dot"></span>
+          <div id="havaMetni">Hava verisi yükleniyor…</div>
+        </div>
+      </div>
+
+      <div class="cam-actions">
+        <button class="icon-btn" id="btnYakin" title="Yakınlaş">+</button>
+        <button class="icon-btn" id="btnUzak" title="Uzaklaş">−</button>
+        <button class="icon-btn" id="btnDondur" title="Açıyı değiştir">↻</button>
+        <button class="icon-btn" id="btnKameraSifirla" title="Kamerayı sıfırla">⌖</button>
+      </div>
+
+      <canvas id="terrainCanvas" aria-label="Isparta–Burdur pilot havzasının şematik 3B eğim ve erozyon ikizi"></canvas>
+
+      <div class="map-kpi-strip" id="haritaKpi"></div>
+
+      <div class="legend-box">
+        <div class="legend-title">
+          <span id="lejantBaslik">Toprak kaybı (t/ha/yıl)</span>
+          <span id="lejantYil" class="mono" style="color:#6ee7b7;">5. yıl</span>
+        </div>
+        <div class="legend-bar" id="lejantCubuk"></div>
+        <div class="legend-ticks" id="lejantEtiket"></div>
+        <div class="legend-note">
+          <strong>Pilot havza: Isparta–Burdur.</strong> Şematik havza görünümü, ölçeksiz. Parseller, kurum adları ve ölçümler MVP için örnek veridir. Toprak kaybı RUSLE (A = R·K·LS·C·P) yaklaşımıyla tahmin edilir. Bir parsele tıkla; Davraz bozkırını ya da okaliptüsü dene.
+        </div>
+        <div class="legend-hint"><span>Sürükle: döndür</span><span>Tıkla: parsel seç</span></div>
+      </div>
+    </div>
+
+    <!-- Sağ panel -->
+    <aside class="inspector">
+      <div class="card" id="parselKarti"></div>
+
+      <div class="card">
+        <div class="card-head" style="margin-bottom:6px;">
+          <div>
+            <div class="card-title">Kök ve eğim kesiti</div>
+            <div class="card-sub">Seçili türün kök tutunması ve yüzey akışı</div>
+          </div>
+          <span class="badge-skh" id="kesitKokEtiketi">— m kök</span>
+        </div>
+        <div class="cross-wrap"><canvas id="crossCanvas" width="380" height="158"></canvas></div>
+        <div class="cross-legend">
+          <span id="kesitAkis">Yüzey akışı: —</span>
+          <span id="kesitToprak">Tutulan toprak: —</span>
+        </div>
+      </div>
+
+      <div class="card" id="sahiplenKarti">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Tür seç</div>
+            <div class="card-sub">Ekolojik veto motoru her dikimi dört kurala göre denetler</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="turSecimi">Tür</label>
+          <select id="turSecimi" class="select"></select>
+        </div>
+        <div id="vetoKutusu"></div>
+
+        <form id="sahiplenFormu" autocomplete="off">
+          <div class="impact-preview" id="etkiOnizleme"></div>
+          <div class="row-2">
+            <div class="field">
+              <label for="agacAdi">Ağacın adı</label>
+              <input id="agacAdi" class="input" maxlength="36" required placeholder="Örn. Umut" />
+            </div>
+            <div class="field">
+              <label for="vesile">Vesile</label>
+              <select id="vesile" class="select">
+                <option>Doğum günü</option>
+                <option>Mezuniyet</option>
+                <option>Anma</option>
+                <option>Yeni doğan</option>
+                <option selected>Doğa sözü</option>
+                <option>Kurumsal (ESG)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="kimden">Kimden</label>
+              <input id="kimden" class="input" maxlength="60" placeholder="Örn. Deniz" />
+            </div>
+            <div class="field">
+              <label for="kime">Kime</label>
+              <input id="kime" class="input" maxlength="60" placeholder="Örn. Annem" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="agacNotu">Not</label>
+            <textarea id="agacNotu" class="textarea" maxlength="160" placeholder="Yaşam kartında ve hediye kartında görünür"></textarea>
+          </div>
+          <p class="fiyat-notu" id="fiyatNotu"></p>
+          <button class="btn btn-primary btn-block" id="btnSahiplen" type="submit">Ağacı sahiplen ve QR kartı oluştur</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ==================== AĞAÇLARIM / YAŞAM KARTLARI ==================== -->
+<section class="view" id="view-agaclarim">
+  <div class="page-wrap">
+    <div class="page-header">
+      <div>
+        <div class="page-title">İsimli ağaçlar ve yaşam kartları</div>
+        <div class="page-desc" id="agacSayaci">—</div>
+      </div>
+      <a class="btn btn-primary btn-sm" href="#harita">+ Yeni ağaç sahiplen</a>
+    </div>
+
+    <div class="kpi-row" id="agacKpi"></div>
+
+    <div class="filter-bar">
+      <input type="search" id="agacArama" class="input" style="max-width:280px;" placeholder="Ada, koda veya parsele göre ara" />
+      <select id="agacParselFiltresi" class="select" style="max-width:260px;"></select>
+      <span class="muted" style="margin-left:auto; font-size:11.5px;" id="agacSenaryoNotu"></span>
+    </div>
+
+    <div class="trees-grid" id="agacIzgarasi"></div>
+  </div>
+</section>
+
+<!-- ==================== JÜRİ DOSYASI ==================== -->
+<section class="view" id="view-juri">
+  <div class="page-wrap juri">
+    <nav class="juri-nav" aria-label="Jüri dosyası bölümleri">
+      <a href="#j-ozet">Özet</a><a href="#j-vay">3 “vay be”</a><a href="#j-mimari">Mimari</a><a href="#j-model">Veri modeli</a><a href="#j-akis">5 dk sunum</a><a href="#j-savunma">Jüri savunmaları</a><a href="#j-gelir">Gelir</a>
+    </nav>
+
+    <article class="card juri-bolum" id="j-ozet">
+      <h2>Proje özeti</h2>
+      <p class="juri-vurgu">Kökikiz, kurumların onayladığı erozyonlu yamaçları dijital ikizde modelleyip, adını verdiğin ağacın 20 yılda tuttuğu toprağı canlı ve doğrulanabilir izletir.</p>
+      <p>Klasik fidan bağışı bir PDF sertifikayla biter; bağışçı fidanın nereye, hangi türle dikildiğini, yaşayıp yaşamadığını ve toprağa ne kattığını bilmez. Kökikiz bağışı bir ölçüme bağlar: parselin eğim ve erozyon ikizi, kurumun tür ve kota kuralları, uydu NDVI’ı ve saha sayımları tek bir QR’lı yaşam kartında birleşir. Ana hedef SKH 15.3 (bozulmuş toprağın restorasyonu); SKH 15.2 doğru yerel tür ve yaşama oranı takibiyle, SKH 15.b ise dört kollu finansman modeliyle desteklenir.</p>
+      <div class="kpi-row" id="juriKpi"></div>
+    </article>
+
+    <article class="card juri-bolum" id="j-vay">
+      <h2>Sıradan fidan sitesi olmadığını gösteren 3 özellik</h2>
+      <div class="juri-ucgen">
+        <div>
+          <h3>1. Yanlış ağacı reddeden ekolojik veto</h3>
+          <p>Bağış, ekolojiden önce gelmez. Motor her dikimi dört kurala göre denetler: tür yerli mi, kurumun parsel listesinde mi, parsel rakımı türün kuşağında mı, alan doğal bozkır mı? Engellediğinde gerekçeyi yazar ve uygun türü ya da parseli önerir.</p>
+          <button class="btn btn-secondary btn-sm" data-demo="veto">Demo: Akpınar'da okaliptüsü dene</button>
+        </div>
+        <div>
+          <h3>2. Ağaç sayısı değil, tutulan toprak</h3>
+          <p>Her parsel RUSLE ile modellenir: yağış (R), toprak (K), eğim-uzunluk (LS), örtü (C) ve koruma (P). Türlerin büyüme ve yaşama eğrileri örtüyü, örtü de toprak kaybını değiştirir. Zaman kaydırıcısı parselin kırmızıdan yeşile geçişini, kurak senaryo bunun nerede geciktiğini gösterir.</p>
+          <button class="btn btn-secondary btn-sm" data-demo="zaman">Demo: 20 yıla çek, sonra kurağa geç</button>
+        </div>
+        <div>
+          <h3>3. Okutulan, ölebilen, yenilenen yaşam kartı</h3>
+          <p>QR, sabit bir belgeye değil ağacın canlı ikizine açılır. Kartta parsel koordinatı, NDVI trendi, hava tetikleyicili durum rozeti ve kurumun saha doğrulamaları görünür. Ağaçlar ölebilir; model bunu saklamaz, kurum sayımında ölen fidan yenilenir ve kayda geçer.</p>
+          <button class="btn btn-secondary btn-sm" data-demo="kart">Demo: Umut'un kartını aç</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card juri-bolum" id="j-mimari">
+      <h2>Gerçek dünya mimarisi</h2>
+      <p class="muted">MVP gömülü JSON ile çalışır. Hackathon sonrası her katman aşağıdaki açık veri ve servislere bağlanır; hiçbiri ücretli lisans gerektirmez.</p>
+      <div class="mimari">
+        <div class="mimari-katman"><h4>Veri kaynakları</h4><ul>
+          <li><strong>Copernicus DEM GLO-30</strong> 30 m yükseklik → eğim, akış birikimi, LS</li>
+          <li><strong>Sentinel-2 L2A</strong> 10 m, birkaç günde bir geçiş → NDVI, C faktörü</li>
+          <li><strong>Toprak haritaları</strong> ESDAC/LUCAS K faktörü + kurum toprak analizleri</li>
+          <li><strong>Yağış erozivitesi</strong> ESDAC R haritası + MGM istasyon verisi</li>
+          <li><strong>Hava durumu</strong> Open-Meteo (anahtarsız) veya MGM</li>
+          <li><strong>Kurum girdisi</strong> parsel GeoJSON, tür listesi, kota, GPS’li foto</li></ul></div>
+        <div class="mimari-ok">↓</div>
+        <div class="mimari-katman"><h4>İşleme</h4><ul>
+          <li><strong>Python · GDAL · rasterio · WhiteboxTools</strong> eğim, LS, parsel başına zonal istatistik</li>
+          <li><strong>openEO / Sentinel Hub Statistical API</strong> parsel başına aylık NDVI serisi, bulut maskesi</li>
+          <li><strong>Zamanlanmış işler</strong> günlük hava, 5 günlük NDVI, yıllık risk yeniden hesap</li>
+          <li><strong>Veto ve büyüme motoru</strong> kural tablosu + tür parametreleri</li></ul></div>
+        <div class="mimari-ok">↓</div>
+        <div class="mimari-katman"><h4>Depolama</h4><ul>
+          <li><strong>PostgreSQL + PostGIS</strong> parsel geometrileri, kurallar, ağaçlar</li>
+          <li><strong>Zaman serisi tablosu</strong> NDVI, yağış, sıcaklık</li>
+          <li><strong>Nesne deposu</strong> saha fotoğrafları, SHA-256 özetiyle</li>
+          <li><strong>Yalnız eklenen doğrulama günlüğü</strong> her kayıt öncekinin özetini taşır</li></ul></div>
+        <div class="mimari-ok">↓</div>
+        <div class="mimari-katman"><h4>Servis ve istemci</h4><ul>
+          <li><strong>FastAPI</strong> REST + kurum yetkilendirmesi <span class="ornek-etiket">MVP'de çalışıyor</span></li>
+          <li><strong>Martin vector tiles + terrain-RGB</strong> harita ve 3B yükseklik</li>
+          <li><strong>React + TypeScript + MapLibre GL</strong> 3B arazi, ısı katmanı</li>
+          <li><strong>QR → /a/{kod}</strong> herkese açık canlı yaşam kartı <span class="ornek-etiket">MVP'de çalışıyor</span></li>
+          <li><strong>Widget + webhook</strong> e-ticaret ödeme sayfası, ESG raporu</li></ul></div>
+      </div>
+      <h3>C faktörü ve NDVI bağlantısı</h3>
+      <pre class="kod"><code># Sentinel-2 NDVI'dan RUSLE C faktörü (van der Knijff yaklaşımı)
+import numpy as np
+def c_factor(ndvi, alpha=2.0, beta=1.0):
+    ndvi = np.clip(ndvi, -0.99, 0.99)
+    return np.clip(np.exp(-alpha * ndvi / (beta - ndvi)), 0.001, 1.0)
+
+# Parsel yıllık toprak kaybı (t/ha/yıl)
+A = R * K * LS * c_factor(ndvi_mean) * P</code></pre>
+      <p class="muted">Bu MVP'de aynı formül <code>backend/app/services/rusle.py</code> içinde çalışır; LS, Wischmeier–Smith eğim-uzunluk denklemiyle eğim (%) ve eğim uzunluğundan hesaplanır.</p>
+    </article>
+
+    <article class="card juri-bolum" id="j-model">
+      <h2>Veri modeli</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Varlık</th><th>Temel alanlar</th><th>Kim yazar</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Kurum</strong></td><td>id, ad, tür (STK, OGM birimi, belediye, üniversite), yetki alanı geometrisi</td><td>Platform yöneticisi</td></tr>
+          <tr><td><strong>Parsel</strong></td><td>id, kurum_id, geom (MultiPolygon), tip, rakım, eğim_ort, K, R, LS, step_mi, kota, kalan</td><td>Kurum</td></tr>
+          <tr><td><strong>Tür</strong></td><td>id, bilimsel_ad, yerli_mi, istilacı_mı, rakım_min/max, kurak_dayanım, büyüme_k, kök_derinliği</td><td>Bilim kurulu</td></tr>
+          <tr><td><strong>ParselTürKuralı</strong></td><td>parsel_id, tür_id, izin, gerekçe, alternatif_tür_id</td><td>Kurum</td></tr>
+          <tr><td><strong>Ağaç</strong></td><td>kod, parsel_id, tür_id, isim, not, sahip_id, dikim_tarihi, gps, durum (planlandı, dikildi, yaşıyor, yenilendi)</td><td>Bağışçı + kurum</td></tr>
+          <tr><td><strong>Doğrulama</strong></td><td>id, hedef (ağaç/parsel), tip (foto, NDVI, sayım), değer, zaman, kanıt_özeti, önceki_özet</td><td>Kurum + uydu işi</td></tr>
+          <tr><td><strong>Ölçüm</strong></td><td>parsel_id, tarih, ndvi, yağış_mm, tmax</td><td>Zamanlanmış iş</td></tr>
+          <tr><td><strong>Sipariş</strong></td><td>id, kanal (B2C, B2B, STK, B2G), tutar, kurum_payı, platform_payı, ağaç_kodları</td><td>Ödeme servisi</td></tr>
+        </tbody>
+      </table></div>
+      <h3>API (MVP'de çalışan uçlar)</h3>
+      <pre class="kod"><code>GET  /api/parseller?bbox=30.1,37.6,31.0,38.0        → GeoJSON + risk sınıfı
+GET  /api/parseller/{id}/risk?yil=20&amp;senaryo=kurak   → A (t/ha/yıl), skor, örtü
+POST /api/veto/kontrol {parsel_id, tur_id}          → {izin, gerekceler[], alternatifler[]}
+POST /api/agaclar {parsel_id, tur_id, isim, not}    → {kod, qr_url}
+GET  /a/{kod}                                       → yaşam kartı (herkese açık)
+POST /api/kurum/dogrulama {parsel_id, ndvi, ...}    → kurum imzalı, zincirli kayıt
+GET  /api/rapor/esg/{firma_id}?donem=2026           → yaşama oranı + önlenen kayıp</code></pre>
+      <p><a class="btn btn-secondary btn-sm" href="/api/belgeler" target="_blank" rel="noopener">Etkileşimli API belgeleri ↗</a></p>
+    </article>
+
+    <article class="card juri-bolum" id="j-akis">
+      <h2>5 dakikalık sunum akışı</h2>
+      <ol class="akis">
+        <li><span class="mono">0:00–0:30</span> <strong>Sorun.</strong> Eğimli yamaçta her sağanak verimli üst toprağı götürür. Bugünkü fidan bağışı bir PDF ile biter: hangi tür, hangi yamaç, yaşıyor mu, toprağa ne kattı, kimse bilmez.</li>
+        <li><span class="mono">0:30–1:00</span> <strong>Çözüm.</strong> Kökikiz: kurum onaylı erozyon parsellerinin dijital ikizi, adı konmuş ağaç ve okutulan canlı yaşam kartı. Tek cümlelik pitch’i söyle.</li>
+        <li><span class="mono">1:00–2:15</span> <strong>Canlı demo 1: seç ve sahiplen.</strong> Akpınar kritik yamacını aç, eğim ve risk skorunu göster. Okaliptüsü seç, vetoyu ve gerekçeyi göster; Davraz bozkırına tıkla. Karaçamı seç, ağaca jürinin önerdiği bir isim ver, QR kartı oluştur.</li>
+        <li><span class="mono">2:15–3:00</span> <strong>Canlı demo 2: QR ve zaman.</strong> Bir jüri üyesine QR’ı telefonuyla okut. Zamanı 20 yıla çek: kırmızı parselin sarı-yeşile dönüşü, tutulan toprak. Kurak +2°C’ye geç: hangi türün dayandığını göster.</li>
+        <li><span class="mono">3:00–3:30</span> <strong>Kurum paneli.</strong> Kurum olarak NDVI ve yaşama sayımı gir; jürinin telefonundaki kart güncellenir. Doğrulamanın kurumdan ve uydudan geldiğini vurgula.</li>
+        <li><span class="mono">3:30–4:20</span> <strong>İş modeli ve ölçek.</strong> Dört gelir kolu, tek doğrulama altyapısı. B2C birim ekonomisi: bedelin büyüğü kuruma, hizmet bedeli platforma. Gerçek DEM, Sentinel-2 ve hava verisine geçiş planı.</li>
+        <li><span class="mono">4:20–5:00</span> <strong>Kapanış.</strong> SKH 15.3 ölçütü: ağaç sayısı değil, önlenen toprak kaybı. Pilot isteği: bir kurum, üç parsel, bir mezuniyet korusu.</li>
+      </ol>
+    </article>
+
+    <article class="card juri-bolum" id="j-savunma">
+      <h2>Zor jüri sorularına hazır yanıtlar</h2>
+      <div class="savunmalar">
+        <details open><summary>“Gerçekten dikildiğini nasıl bileceğim?”</summary><p>Üç bağımsız kanıt: kurumun GPS ve zaman damgalı dikim fotoğrafı, parsel üzerinden Sentinel-2 NDVI serisi ve 1., 3., 5. yıl yaşama sayımları. Her kayıt bir önceki kaydın özetini taşıyan, silinemeyen bir günlüğe yazılır; QR bu kayda açılır. Ağacı dikenin kendisi değil, onaylı kurum ve uydu doğrular. <span id="zincirDurumu" class="muted"></span></p></details>
+        <details><summary>“Para nasıl kazanacaksınız?”</summary><p>Dört kol: B2C hediyede işlem başı hizmet bedeli, STK’lara altyapı bedeli artı gelir payı, şirketlere e-ticaret widget’ı ve ESG raporu (SaaS), belediye ve kampüslere yıllık lisans. Fidan ve bakım parası doğrudan kuruma gider; platform gelirini şeffaflık hizmetinden alır.</p></details>
+        <details><summary>“Neden ağaçlar ölmüyor?”</summary><p>Ölüyorlar, ve bunu saklamıyoruz. Model türe ve iklime göre yaşama olasılığı gösterir; kurak senaryoda düşer. Sayımda ölen fidan kurumun yenileme taahhüdüyle yerine dikilir ve kartta “yenilendi” olarak görünür. Bağışçıya söz verdiğimiz şey ölümsüz ağaç değil, yaşayan bir koru ve dürüst kayıttır.</p></details>
+        <details><summary>“Bu veriler gerçek mi?”</summary><p>MVP örnek veriyle çalışır ve bunu ekranda yazar. Model katmanı gerçek veriye hazırdır: eğim Copernicus DEM’den, örtü Sentinel-2 NDVI’dan, toprak ve yağış faktörleri açık Avrupa haritaları ve kurum analizlerinden gelir. Sayılar tahmindir ve her birinin kaynağı kartta gösterilir.</p></details>
+        <details><summary>“Bozkıra neden ağaç dikmiyorsunuz?”</summary><p>Bozkır bozulmuş arazi değil, kendi ekosistemidir. Ağaç dikmek su bütçesini bozar ve endemik türleri yok eder. Veto motoru bunu engeller ve bağışçıyı yerel tohum projesine ya da gerçekten erozyonlu bir yamaca yönlendirir.</p></details>
+        <details><summary>“Kurumlar neden katılsın?”</summary><p>Kurum zaten parsel, tür ve sayım verisi üretiyor; Kökikiz bunu bağışçıya görünür kılar, bağış toplar ve öncelikli yamaçları önceliklendirmek için karar desteği verir. Kurum kendi kurallarını koyar; platform onları değiştiremez.</p></details>
+        <details><summary>“Karbon kredisi mi satıyorsunuz?”</summary><p>Hayır. Ana ölçütümüz önlenen toprak kaybı ve yaşama oranı; karbon iddiası yapmıyoruz. Bu, yeşil aklama riskini düşürür ve SKH 15.3’e doğrudan bağlanır.</p></details>
+      </div>
+    </article>
+
+    <article class="card juri-bolum" id="j-gelir">
+      <h2>Gelir modeli: dört kol, tek doğrulama altyapısı</h2>
+      <div class="biz-grid">
+        <div class="biz-card"><span class="biz-tag">STK / vakıf</span><div class="card-title">Altyapı bedeli + %8 pay</div><p class="soft">Vakıfların statik fidan sertifikalarını parsel bazlı canlı ikize dönüştürür. Hedef ortaklar ulusal çevre STK’larıdır.</p></div>
+        <div class="biz-card"><span class="biz-tag">B2C hediye</span><div class="card-title">İşlem başı ~35 ₺</div><p class="soft">Doğum günü, mezuniyet, anma için isimli, QR kartlı ağaç. Fidan ve 3 yıl bakım bedeli (örnek 180 ₺) kuruma gider.</p></div>
+        <div class="biz-card"><span class="biz-tag">B2B ESG ve e-ticaret</span><div class="card-title">SaaS + paket</div><p class="soft">“Siparişine bir ağaç ekle” widget’ı ve denetlenebilir yaşama oranı / önlenen toprak kaybı raporu.</p></div>
+        <div class="biz-card"><span class="biz-tag">B2G belediye ve kampüs</span><div class="card-title">Yıllık lisans</div><p class="soft">Riskli yamaçlar ve mezuniyet koruları için önceliklendirme, kota ve saha doğrulama paneli.</p></div>
+      </div>
+
+      <div class="sim-grid">
+        <div class="card">
+          <div class="card-title">Yıllık gelir simülatörü</div>
+          <div class="card-sub" style="margin-bottom:10px;">Fiyat ve oranlar MVP varsayımıdır; bu demo ödeme almaz.</div>
+          <div class="field"><label>B2C hediye ağacı / yıl: <strong class="mono" id="simB2cEt">12.000</strong></label><input type="range" id="simB2c" min="1000" max="100000" step="1000" value="12000" /></div>
+          <div class="field"><label>STK ortağı: <strong class="mono" id="simStkEt">4</strong> <span class="muted">(ortak başı 5.000 fidan)</span></label><input type="range" id="simStk" min="0" max="30" step="1" value="4" /></div>
+          <div class="field"><label>B2B firma: <strong class="mono" id="simB2bEt">8</strong> <span class="muted">(firma başı 3.000 sipariş-ağaç)</span></label><input type="range" id="simB2b" min="0" max="80" step="1" value="8" /></div>
+          <div class="field"><label>B2G belediye / kampüs lisansı: <strong class="mono" id="simB2gEt">3</strong></label><input type="range" id="simB2g" min="0" max="40" step="1" value="3" /></div>
+          <div class="kpi-row" style="grid-template-columns:repeat(3,1fr); margin:12px 0 0;">
+            <div class="tel-box"><div class="tel-k">Platform geliri / yıl</div><div class="tel-v" id="simGelir" style="color:#6ee7b7;font-size:17px;">—</div></div>
+            <div class="tel-box"><div class="tel-k">Kurumlara giden fidan + bakım</div><div class="tel-v" id="simKurum" style="font-size:17px;">—</div></div>
+            <div class="tel-box"><div class="tel-k">20 yılda önlenen kayıp</div><div class="tel-v" id="simToprak" style="color:#fde047;font-size:17px;">—</div></div>
+          </div>
+          <p class="muted" style="font-size:11px;margin:8px 0 0;">Varsayımlar: B2C 35 ₺ hizmet bedeli; STK 60.000 ₺ altyapı + bağış hacminin %8'i; B2B 120.000 ₺/yıl SaaS + ağaç başı 10 ₺; B2G 180.000 ₺/yıl lisans (lisans başı 1.500 fidan). Fidan + 3 yıl bakım 180 ₺ kuruma. Ağaç başı 20 yıllık önlenen kayıp ≈ 0,7 t (Akpınar modeli).</p>
+        </div>
+
+        <div class="checkout-mock">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="font-size:14px;">B2B e-ticaret widget önizlemesi</strong>
+            <span class="widget-etiket">Örnek</span>
+          </div>
+          <div class="widget-sepet"><span>Örnek sepet: Outdoor sırt çantası</span><strong>1.850,00 ₺</strong></div>
+          <label class="checkout-widget" style="cursor:pointer;">
+            <input type="checkbox" id="widgetSecim" checked />
+            <div>
+              <div class="widget-baslik">Siparişine 1 karaçam ekle (+215 ₺)</div>
+              <div class="widget-metin">Akpınar kritik erozyon yamacına (Isparta · Eğirdir) dikilir; QR’lı canlı yaşam kartı e-postana gelir. 180 ₺ fidan ve 3 yıl bakım kuruma, 35 ₺ platforma.</div>
+              <div class="widget-alt">Ekolojik veto onaylı · kurum ve uydu doğrulamalı</div>
+            </div>
+          </label>
+          <div class="widget-toplam"><span>Toplam ödeme</span><span id="widgetToplam">2.065,00 ₺</span></div>
+          <div id="widgetEtki" class="widget-etki">✓ Bu sipariş 20 yılda yaklaşık 0,7 ton toprak kaybını önlemeye katkı sağlar (tahmini).</div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ==================== YAŞAM KARTI MODALI ==================== -->
+<div class="modal-backdrop" id="agacModali" role="dialog" aria-modal="true" aria-labelledby="agacModalBaslik">
+  <div class="modal-box modal-genis">
+    <div class="no-print modal-ust">
+      <div id="agacModalBaslik" class="modal-baslik">Yaşam kartı</div>
+      <button class="icon-btn" id="btnModalKapat" aria-label="Kapat">✕</button>
+    </div>
+    <div id="agacModalIcerik"></div>
+  </div>
+</div>
+
+<div id="mapTooltip"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

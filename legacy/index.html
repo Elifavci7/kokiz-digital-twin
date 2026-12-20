@@ -1,0 +1,3913 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kökİz — Erozyon ve Restorasyon Dijital İkizi</title>
+<style>
+  :root {
+    --bg-void: #07100c;
+    --bg-deep: #0b1612;
+    --bg-panel: rgba(14, 25, 20, 0.92);
+    --bg-card: #13211b;
+    --bg-card-elev: #182a22;
+    --border: rgba(168, 210, 185, 0.14);
+    --border-strong: rgba(52, 211, 153, 0.42);
+    --text: #edf5ef;
+    --text-soft: #b6c8bc;
+    --text-muted: #7f9888;
+    --accent: #34d399;
+    --accent-dim: rgba(52, 211, 153, 0.14);
+    --accent-dark: #064e3b;
+    --risk-critical: #ef4444;
+    --risk-high: #f97316;
+    --risk-medium: #eab308;
+    --risk-stable: #22c55e;
+    --risk-steppe: #6d8fa8;
+    --blue-water: #38bdf8;
+    --amber: #f59e0b;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg-void);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  /* Custom scrollbars */
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+  ::-webkit-scrollbar-thumb { background: rgba(148, 190, 165, 0.25); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(148, 190, 165, 0.42); }
+
+  /* Top Command Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 18px;
+    background: rgba(8, 17, 13, 0.94);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 170px;
+  }
+  .brand-logo {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #10b981 0%, #065f46 100%);
+    display: grid; place-items: center;
+    box-shadow: 0 0 22px rgba(16, 185, 129, 0.28);
+    border: 1px solid rgba(110, 231, 183, 0.45);
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .brand-sub {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+  }
+
+  .badge-skh {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 99px;
+    background: rgba(52, 211, 153, 0.14);
+    color: #6ee7b7;
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    letter-spacing: 0.03em;
+  }
+
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+  }
+  .nav-tab {
+    border: 0;
+    background: transparent;
+    color: var(--text-soft);
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-weight: 600;
+    font-size: 12.5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+  .nav-tab:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+  .nav-tab.active {
+    background: linear-gradient(135deg, rgba(52, 211, 153, 0.22), rgba(16, 185, 129, 0.12));
+    color: #d1fae5;
+    box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.35);
+  }
+  .nav-count {
+    font-family: var(--mono);
+    font-size: 10px;
+    background: rgba(52, 211, 153, 0.18);
+    color: #6ee7b7;
+    padding: 1px 5px;
+    border-radius: 99px;
+  }
+
+  .global-controls {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Time travel pill */
+  .time-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 5px 11px;
+  }
+  .time-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .time-slider {
+    width: 118px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .time-readout {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #a7f3d0;
+    min-width: 58px;
+    text-align: right;
+  }
+  .time-presets {
+    display: flex;
+    gap: 3px;
+  }
+  .chip-mini {
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .chip-mini:hover { color: var(--text); border-color: var(--border-strong); }
+  .chip-mini.active { background: var(--accent-dim); color: #6ee7b7; border-color: var(--border-strong); }
+
+  /* Climate switch */
+  .climate-switch {
+    display: flex;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .climate-btn {
+    border: 0;
+    background: transparent;
+    padding: 4px 9px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .climate-btn.active-normal {
+    background: rgba(56, 189, 248, 0.18);
+    color: #bae6fd;
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+  }
+  .climate-btn.active-drought {
+    background: rgba(249, 115, 22, 0.22);
+    color: #fed7aa;
+    box-shadow: inset 0 0 0 1px rgba(249, 115, 22, 0.45);
+  }
+
+  /* Views */
+  .view { display: none; min-height: calc(100vh - 60px); }
+  .view.active { display: block; }
+
+  /* ===== TAB 1: DIGITAL TWIN WORKBENCH ===== */
+  .twin-layout {
+    display: grid;
+    grid-template-columns: 1fr 415px;
+    min-height: calc(100vh - 60px);
+  }
+
+  .map-stage {
+    position: relative;
+    background:
+      radial-gradient(ellipse at 50% 42%, rgba(28, 58, 44, 0.36) 0%, rgba(7, 16, 12, 0.96) 72%),
+      linear-gradient(180deg, #07110d 0%, #050b08 100%);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 600px;
+  }
+
+  #terrainCanvas {
+    width: 100%;
+    height: 100%;
+    flex: 1;
+    display: block;
+    cursor: grab;
+  }
+  #terrainCanvas:active { cursor: grabbing; }
+
+  .map-overlay-top {
+    position: absolute;
+    top: 14px; left: 14px; right: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .map-hud-group {
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .hud-pill-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(10, 20, 15, 0.84);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    padding: 5px 8px;
+    border-radius: 10px;
+    flex-wrap: wrap;
+  }
+  .layer-btn {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .layer-btn:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+  .layer-btn.active {
+    background: var(--accent-dim);
+    color: #6ee7b7;
+    box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.4);
+  }
+
+  .weather-ticker {
+    pointer-events: auto;
+    background: rgba(10, 20, 15, 0.86);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 11px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11.5px;
+  }
+  .weather-ticker.drought {
+    border-color: rgba(249, 115, 22, 0.48);
+    background: rgba(34, 18, 10, 0.86);
+  }
+  .weather-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--blue-water);
+    box-shadow: 0 0 10px var(--blue-water);
+  }
+  .weather-ticker.drought .weather-dot {
+    background: var(--risk-high);
+    box-shadow: 0 0 10px var(--risk-high);
+    animation: pulse 1.4s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.55; transform: scale(1.25); }
+  }
+
+  .map-kpi-strip {
+    position: absolute;
+    left: 14px; bottom: 14px;
+    display: flex;
+    gap: 8px;
+    pointer-events: auto;
+    flex-wrap: wrap;
+    max-width: calc(100% - 260px);
+  }
+  .mini-kpi {
+    background: rgba(10, 20, 15, 0.86);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 11px;
+    min-width: 116px;
+  }
+  .mini-kpi-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .mini-kpi-val { font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--text); margin-top: 1px; }
+  .mini-kpi-sub { font-size: 10px; color: #6ee7b7; }
+
+  .legend-box {
+    position: absolute;
+    right: 14px; bottom: 14px;
+    background: rgba(10, 20, 15, 0.86);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    min-width: 195px;
+    font-size: 10.5px;
+  }
+  .legend-title { font-weight: 700; color: var(--text-soft); margin-bottom: 5px; display: flex; justify-content: space-between; }
+  .legend-bar {
+    height: 8px; border-radius: 99px;
+    background: linear-gradient(90deg, #22c55e 0%, #eab308 38%, #f97316 70%, #ef4444 100%);
+    margin-bottom: 4px;
+  }
+  .legend-ticks { display: flex; justify-content: space-between; color: var(--text-muted); font-size: 9.5px; }
+  .legend-hint { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 9.5px; display: flex; justify-content: space-between; }
+
+  .cam-actions {
+    position: absolute;
+    right: 14px; top: 68px;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .icon-btn {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(10, 20, 15, 0.86);
+    color: var(--text-soft);
+    display: grid; place-items: center;
+    cursor: pointer;
+    font-weight: 700;
+    transition: 0.15s;
+  }
+  .icon-btn:hover { color: var(--text); border-color: var(--border-strong); background: rgba(20, 38, 30, 0.94); }
+
+  /* Parcel floating selector bar */
+  .parcel-quick-bar {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    pointer-events: auto;
+  }
+  .parcel-chip {
+    border: 1px solid var(--border);
+    background: rgba(10, 20, 15, 0.84);
+    color: var(--text-soft);
+    padding: 4px 9px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 5px;
+    transition: 0.15s;
+  }
+  .parcel-chip:hover { border-color: var(--border-strong); color: var(--text); }
+  .parcel-chip.active {
+    background: rgba(52, 211, 153, 0.18);
+    border-color: var(--accent);
+    color: #ecfdf5;
+  }
+  .dot-risk { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+  #mapTooltip {
+    position: fixed;
+    pointer-events: none;
+    z-index: 60;
+    background: rgba(8, 17, 13, 0.95);
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 11.5px;
+    box-shadow: var(--shadow);
+    display: none;
+    min-width: 175px;
+  }
+
+  /* Inspector Right Rail */
+  .inspector {
+    background: var(--bg-deep);
+    border-left: 1px solid var(--border);
+    padding: 14px;
+    overflow-y: auto;
+    max-height: calc(100vh - 60px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 13px;
+  }
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .card-title { font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em; }
+  .card-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+  .risk-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 99px;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+  }
+  .risk-critical { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+  .risk-high { background: rgba(249, 115, 22, 0.18); color: #fdba74; border: 1px solid rgba(249, 115, 22, 0.45); }
+  .risk-medium { background: rgba(234, 179, 8, 0.18); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.45); }
+  .risk-stable { background: rgba(34, 197, 94, 0.18); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.45); }
+  .risk-steppe { background: rgba(109, 143, 168, 0.22); color: #cbd5e1; border: 1px solid rgba(109, 143, 168, 0.5); }
+
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin: 9px 0;
+  }
+  .tel-box {
+    background: rgba(255,255,255,0.025);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 8px;
+  }
+  .tel-k { font-size: 9.5px; color: var(--text-muted); text-transform: uppercase; }
+  .tel-v { font-family: var(--mono); font-size: 13px; font-weight: 700; margin-top: 1px; }
+
+  .quota-wrap { margin-top: 6px; }
+  .quota-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-soft); margin-bottom: 4px; }
+  .progress {
+    height: 7px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.06);
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #10b981, #34d399);
+    transition: width 0.35s ease;
+  }
+
+  /* Cross-Section Root Simulator */
+  .cross-wrap {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #0a1410;
+    position: relative;
+  }
+  #crossCanvas { width: 100%; height: 158px; display: block; }
+  .cross-legend {
+    display: flex; justify-content: space-between;
+    font-size: 10px; color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  /* Forms */
+  .field { margin-bottom: 9px; }
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-soft);
+    margin-bottom: 4px;
+  }
+  .input, .select, .textarea {
+    width: 100%;
+    background: #0c1712;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+  .textarea { resize: vertical; min-height: 54px; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* Ecological Veto Alert */
+  .veto-box {
+    background: linear-gradient(135deg, rgba(127, 29, 29, 0.42), rgba(69, 10, 10, 0.55));
+    border: 1px solid rgba(239, 68, 68, 0.62);
+    border-radius: 10px;
+    padding: 11px;
+    margin-bottom: 10px;
+    font-size: 11.5px;
+  }
+  .veto-title {
+    color: #fca5a5;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 5px;
+    font-size: 12px;
+  }
+  .veto-caution {
+    background: rgba(146, 64, 14, 0.3);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    border-radius: 9px;
+    padding: 9px 10px;
+    margin-bottom: 10px;
+    font-size: 11.5px;
+    color: #fde68a;
+  }
+  .veto-ok {
+    background: rgba(6, 78, 59, 0.34);
+    border: 1px solid rgba(52, 211, 153, 0.38);
+    border-radius: 9px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    font-size: 11px;
+    color: #a7f3d0;
+  }
+
+  .impact-preview {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin: 9px 0;
+    background: rgba(0,0,0,0.22);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px;
+    text-align: center;
+  }
+  .imp-v { font-family: var(--mono); font-size: 13px; font-weight: 800; color: #6ee7b7; }
+  .imp-k { font-size: 9.5px; color: var(--text-muted); }
+
+  /* Buttons */
+  .btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 9px 13px;
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.16s ease;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: #032218;
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.28);
+  }
+  .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn-primary:disabled {
+    opacity: 0.42; cursor: not-allowed; transform: none; filter: grayscale(0.5);
+  }
+  .btn-secondary {
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.1); border-color: var(--border-strong); }
+  .btn-danger-outline {
+    background: rgba(239, 68, 68, 0.12);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.45);
+  }
+  .btn-danger-outline:hover { background: rgba(239, 68, 68, 0.22); }
+  .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 7px; }
+  .btn-block { width: 100%; }
+
+  /* ===== PAGE WRAPPER FOR TABS 2, 3, 4 ===== */
+  .page-wrap {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 20px 22px 48px;
+  }
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .page-title { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+  .page-desc { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; max-width: 680px; }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px;
+  }
+  .kpi-card-label { font-size: 11px; color: var(--text-muted); }
+  .kpi-card-val { font-family: var(--mono); font-size: 24px; font-weight: 800; margin: 4px 0 2px; }
+  .kpi-card-delta { font-size: 11px; color: #6ee7b7; }
+
+  /* Life Cards Grid */
+  .filter-bar {
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px;
+  }
+  .trees-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(335px, 1fr));
+    gap: 14px;
+  }
+  .life-card {
+    background: linear-gradient(160deg, #14231c 0%, #0e1914 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .life-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+  .life-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .life-name { font-size: 16px; font-weight: 800; letter-spacing: -0.015em; }
+  .life-meta { font-size: 11px; color: var(--text-muted); font-family: var(--mono); margin-top: 2px; }
+  .status-badge {
+    font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 99px; white-space: nowrap;
+  }
+  .status-good { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4); }
+  .status-warn { background: rgba(245, 158, 11, 0.18); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.45); }
+  .status-resilient { background: rgba(56, 189, 248, 0.16); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.4); }
+  .life-note {
+    font-style: italic;
+    font-size: 12px;
+    color: var(--text-soft);
+    background: rgba(255,255,255,0.03);
+    border-left: 2px solid var(--accent);
+    padding: 6px 10px;
+    border-radius: 0 7px 7px 0;
+  }
+  .life-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+  .ndvi-box {
+    background: rgba(0,0,0,0.22);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .ndvi-head { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-muted); margin-bottom: 4px; }
+  .life-actions { display: flex; gap: 7px; margin-top: auto; }
+
+  /* Admin Panel Layout */
+  .admin-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  th, td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  th { font-size: 10.5px; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.03em; font-weight: 700; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .species-checks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    margin-top: 4px;
+  }
+  .check-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: #0c1712;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .audit-item {
+    display: flex; gap: 10px; padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .audit-item:last-child { border-bottom: 0; }
+  .audit-dot {
+    width: 9px; height: 9px; border-radius: 50%; background: var(--accent); margin-top: 5px; flex-shrink: 0;
+  }
+
+  /* Business Model & Widget */
+  .biz-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .biz-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+  }
+  .biz-tag {
+    display: inline-block;
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 99px;
+    margin-bottom: 7px;
+    background: var(--accent-dim); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.35);
+  }
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 16px;
+  }
+  .checkout-mock {
+    background: #f5f7f6;
+    color: #112119;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .checkout-widget {
+    border: 2px solid #10b981;
+    background: #ecfdf5;
+    border-radius: 10px;
+    padding: 12px;
+    margin: 12px 0;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  /* Modal QR Gift Card */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(3, 8, 6, 0.82);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    max-width: 720px; width: 100%;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+  .gift-card {
+    background:
+      radial-gradient(circle at 85% 15%, rgba(52, 211, 153, 0.22), transparent 46%),
+      radial-gradient(circle at 10% 90%, rgba(16, 185, 129, 0.14), transparent 42%),
+      linear-gradient(135deg, #0b1c15 0%, #102a1f 55%, #091510 100%);
+    border: 1px solid rgba(110, 231, 183, 0.42);
+    border-radius: 16px;
+    padding: 22px;
+    display: grid;
+    grid-template-columns: 1fr 176px;
+    gap: 18px;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .gift-qr-wrap {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    color: #0b1c15;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+  }
+  .gift-qr-wrap svg { width: 148px; height: 148px; display: block; margin: 0 auto; }
+  .gift-qr-code { font-family: var(--mono); font-size: 10px; font-weight: 800; margin-top: 4px; color: #065f46; }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 22px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #0d2b1f;
+    border: 1px solid var(--accent);
+    color: #ecfdf5;
+    padding: 10px 18px;
+    border-radius: 99px;
+    font-weight: 600;
+    font-size: 12.5px;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 120;
+    max-width: 92vw;
+    text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Print styles for QR Gift Card */
+  @media print {
+    body * { visibility: hidden !important; }
+    .modal-backdrop, .gift-card, .gift-card * { visibility: visible !important; }
+    .modal-backdrop { position: static; background: #fff !important; padding: 0 !important; }
+    .modal-box { border: 0; box-shadow: none; background: #fff !important; max-width: none; }
+    .no-print { display: none !important; }
+    .gift-card { border: 2px solid #065f46; color: #0b1c15 !important; background: #ecfdf5 !important; }
+  }
+
+  /* Live QR Tree Viewer Overlay (Phone & Desktop Preview) */
+  .live-tree-backdrop {
+    position: fixed; inset: 0; z-index: 110;
+    background: radial-gradient(circle at 50% 0%, #0f291e 0%, #07100c 72%);
+    overflow-y: auto;
+    display: none;
+    padding: 16px;
+  }
+  .live-tree-backdrop.open { display: block; }
+  .live-tree-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-bottom: 28px;
+  }
+  .live-tree-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: rgba(12, 24, 19, 0.9);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 12px 16px;
+  }
+  .live-tree-hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .live-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .live-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 13px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+    background: rgba(0,0,0,0.2);
+  }
+  .live-canvas {
+    width: 100%;
+    height: 290px;
+    display: block;
+    background: #0a1410;
+  }
+  .live-controls {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .live-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  /* Responsive */
+  @media (max-width: 1080px) {
+    .twin-layout { grid-template-columns: 1fr; }
+    .inspector { max-height: none; border-left: 0; border-top: 1px solid var(--border); }
+    .map-stage { min-height: 460px; }
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .admin-grid, .biz-grid, .sim-grid { grid-template-columns: 1fr; }
+    .map-kpi-strip { max-width: calc(100% - 28px); position: static; padding: 0 14px 10px; }
+    .legend-box { position: static; margin: 0 14px 14px; }
+  }
+  @media (max-width: 720px) {
+    .live-tree-hero { grid-template-columns: 1fr; }
+    .live-metrics { grid-template-columns: repeat(2, 1fr); }
+    .live-canvas { height: 240px; }
+  }
+  @media (max-width: 640px) {
+    .gift-card { grid-template-columns: 1fr; text-align: center; }
+    .gift-qr-wrap { margin: 0 auto; }
+    .kpi-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== TOP NAVIGATION & GLOBAL CONTROLS ==================== -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ecfdf5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v9"/>
+        <path d="M12 3c-2.5 2-4.5 4.2-4.5 6.8 0 1.4 1 2.2 2.2 2.2h4.6c1.2 0 2.2-.8 2.2-2.2C16.5 7.2 14.5 5 12 3z" fill="rgba(236,253,245,0.22)"/>
+        <path d="M12 12v4"/>
+        <path d="M12 14c-2.2 1.2-4.6 2-7 2"/>
+        <path d="M12 14c2.2 1.2 4.6 2 7 2"/>
+        <path d="M12 16c-1.4 1.8-2.8 3.2-4.2 5"/>
+        <path d="M12 16c1.4 1.8 2.8 3.2 4.2 5"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-title">Kökİz <span class="badge-skh">SKH 15.3</span></div>
+      <div class="brand-sub">Isparta–Burdur Erozyon Dijital İkizi</div>
+    </div>
+  </div>
+
+  <nav class="nav-tabs" aria-label="Ana menü">
+    <button class="nav-tab active" data-tab="twin">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      Dijital İkiz
+    </button>
+    <button class="nav-tab" data-tab="trees">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-6"/><path d="M17 14a5 5 0 0 0-10 0c0 2 1.5 3 5 3s5-1 5-3Z"/><path d="M12 3a3.5 3.5 0 0 0-3 5.2"/></svg>
+      Ağaçlarım / Yaşam Kartları
+      <span class="nav-count" id="navTreeCount">4</span>
+    </button>
+    <button class="nav-tab" data-tab="admin">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6M7 17h4"/></svg>
+      Kurum Paneli
+    </button>
+    <button class="nav-tab" data-tab="biz">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Gelir &amp; ESG
+    </button>
+  </nav>
+
+  <div class="global-controls">
+    <div class="time-ctrl" title="20 yıllık toprak stabilizasyonu ve kök büyümesi simülasyonu">
+      <span class="time-label">Zaman</span>
+      <input type="range" id="yearSlider" class="time-slider" min="0" max="20" step="1" value="0" />
+      <span class="time-readout" id="yearReadout">Bugün</span>
+      <div class="time-presets">
+        <button class="chip-mini active" data-year="0">0Y</button>
+        <button class="chip-mini" data-year="5">5Y</button>
+        <button class="chip-mini" data-year="20">20Y</button>
+      </div>
+    </div>
+
+    <div class="climate-switch" role="group" aria-label="İklim senaryosu">
+      <button class="climate-btn active-normal" id="btnClimateNormal" data-climate="normal">
+        <span>☁</span> Normal Yıl
+      </button>
+      <button class="climate-btn" id="btnClimateDrought" data-climate="drought">
+        <span>☀</span> Kurak (+2°C)
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== VIEW 1: 3D DIGITAL TWIN ==================== -->
+<section class="view active" id="view-twin">
+  <div class="twin-layout">
+    <div class="map-stage">
+      <div class="map-overlay-top">
+        <div class="map-hud-group">
+          <div class="hud-pill-row" role="group" aria-label="Harita katmanı">
+            <button class="layer-btn active" data-layer="erosion">Erozyon Riski</button>
+            <button class="layer-btn" data-layer="slope">Eğim (°)</button>
+            <button class="layer-btn" data-layer="runoff">Yüzey Akışı</button>
+            <button class="layer-btn" data-layer="ndvi">Uydu / NDVI</button>
+            <button class="layer-btn" data-layer="contour">Kontur</button>
+          </div>
+          <div class="parcel-quick-bar" id="parcelQuickBar"></div>
+        </div>
+
+        <div class="weather-ticker" id="weatherTicker">
+          <span class="weather-dot"></span>
+          <div id="weatherText">
+            <strong>Göller Yöresi İstasyonu</strong> · 18°C · Nem %54 · Yağış Normal
+          </div>
+        </div>
+      </div>
+
+      <div class="cam-actions">
+        <button class="icon-btn" id="btnZoomIn" title="Yakınlaş">+</button>
+        <button class="icon-btn" id="btnZoomOut" title="Uzaklaş">−</button>
+        <button class="icon-btn" id="btnRotate" title="Açı değiştir">↻</button>
+        <button class="icon-btn" id="btnResetCam" title="Kamerayı sıfırla">⌖</button>
+      </div>
+
+      <canvas id="terrainCanvas" aria-label="İnteraktif 3D eğim ve erozyon dijital ikizi"></canvas>
+
+      <div class="map-kpi-strip" id="mapKpiStrip"></div>
+
+      <div class="legend-box">
+        <div class="legend-title">
+          <span id="legendTitle">Erozyon Risk Skoru</span>
+          <span id="legendYearTag" style="color:#6ee7b7;font-family:var(--mono);">Bugün</span>
+        </div>
+        <div class="legend-bar" id="legendBar"></div>
+        <div class="legend-ticks" id="legendTicks">
+          <span>Stabilize</span><span>Orta</span><span>Yüksek</span><span>Kritik</span>
+        </div>
+        <div class="legend-hint">
+          <span>Sürükle: Döndür</span>
+          <span>Tıkla: Parsel Seç</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Inspector Rail -->
+    <aside class="inspector">
+      <!-- Selected Parcel Telemetry -->
+      <div class="card" id="parcelCard"></div>
+
+      <!-- Root & Slope Cross-Section Live Sim -->
+      <div class="card">
+        <div class="card-head" style="margin-bottom:6px;">
+          <div>
+            <div class="card-title">Kök &amp; Eğim Kesiti (Canlı Simülasyon)</div>
+            <div class="card-sub" id="crossSub">Seçili türün toprağı tutma ve yüzey akışını kesme kesiti</div>
+          </div>
+          <span class="badge-skh" id="crossRootBadge">0.6 m kök</span>
+        </div>
+        <div class="cross-wrap">
+          <canvas id="crossCanvas" width="380" height="158"></canvas>
+        </div>
+        <div class="cross-legend">
+          <span id="crossRunoffText">Yüzey akışı: Yüksek</span>
+          <span id="crossRetainText">Tutulan toprak: 12 kg/yıl</span>
+        </div>
+      </div>
+
+      <!-- Planting, Ecological Veto & Naming Form -->
+      <div class="card" id="plantCard">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Fidan Dik, İsimlendir &amp; Dijital İkize Kaydet</div>
+            <div class="card-sub">Ekolojik Veto Motoru aktif · Yerel tür doğrulaması</div>
+          </div>
+        </div>
+
+        <div id="vetoContainer"></div>
+
+        <div id="plantFormBody">
+          <div class="field">
+            <label for="speciesSelect">Tür Seçimi (Uyumsuz tür seçerek Veto Motorunu test et)</label>
+            <select id="speciesSelect" class="select"></select>
+          </div>
+
+          <div class="impact-preview" id="impactPreview">
+            <div><div class="imp-v" id="prevSoil">0 kg</div><div class="imp-k">Tutulan Toprak (Yıl)</div></div>
+            <div><div class="imp-v" id="prevShade">0 m²</div><div class="imp-k">Gölge Alanı</div></div>
+            <div><div class="imp-v" id="prevSurv">%0</div><div class="imp-k">Yaşama Oranı</div></div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="treeNameInput">Ağacına Özel İsim Ver</label>
+              <input id="treeNameInput" class="input" type="text" maxlength="36" placeholder="Örn: Ege'nin Nefesi" value="" />
+            </div>
+            <div class="field">
+              <label for="occasionSelect">Sahiplenme Amacı</label>
+              <select id="occasionSelect" class="select">
+                <option value="Doğa Sözü">Doğa Sözü</option>
+                <option value="Doğum Günü">Doğum Günü Hediyesi</option>
+                <option value="Anı Ağacı">Anı Ağacı</option>
+                <option value="Mezuniyet">Mezuniyet Korusu</option>
+                <option value="Yeni Doğan">Yeni Doğan</option>
+                <option value="Kurumsal ESG">Kurumsal ESG</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="donorInput">Sahiplenen / Hediye Edilen Kişi</label>
+            <input id="donorInput" class="input" type="text" maxlength="40" placeholder="Örn: Elif Aydın → Can'a" />
+          </div>
+
+          <div class="field">
+            <label for="noteInput">Yaşam Kartına Not (Hediye QR Kartında görünür)</label>
+            <textarea id="noteInput" class="textarea" maxlength="120" placeholder="Bu toprak senin köklerinle hep yeşil kalsın..."></textarea>
+          </div>
+
+          <button class="btn btn-primary btn-block" id="btnPlantTree">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22v-8"/><path d="M12 14c-3.5 0-6-2.2-6-5.5 0-2 1.2-4 3.5-4.8C10.5 3.3 11.4 3 12 3s1.5.3 2.5.7C16.8 4.5 18 6.5 18 8.5c0 3.3-2.5 5.5-6 5.5Z"/></svg>
+            Onayla, Diktir ve QR Hediye Kartı Üret
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ==================== VIEW 2: MY TREES / LIFE CARDS ==================== -->
+<section class="view" id="view-trees">
+  <div class="page-wrap">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Ağaçlarım &amp; Canlı Yaşam Kartları</div>
+        <div class="page-desc">Üst bardaki <strong>Zaman (Bugün → 5Y → 20Y)</strong> ve <strong>İklim (Normal / Kurak +2°C)</strong> kontrolleri tüm yaşam kartlarını, NDVI sağlık eğrilerini ve hava durumu rozetlerini canlı olarak günceller.</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-primary btn-sm" id="btnJumpTwin">+ Yeni Ağaç Sahiplen</button>
+      </div>
+    </div>
+
+    <div class="kpi-row" id="treesKpiRow"></div>
+
+    <div class="filter-bar">
+      <input type="text" id="treeSearch" class="input" style="max-width:250px;" placeholder="İsim, kod veya not ara..." />
+      <select id="treeParcelFilter" class="select" style="max-width:240px;">
+        <option value="all">Tüm Parseller</option>
+      </select>
+      <span style="margin-left:auto; font-size:11.5px; color:var(--text-muted);" id="treeClimateBanner"></span>
+    </div>
+
+    <div class="trees-grid" id="treesGrid"></div>
+  </div>
+</section>
+
+<!-- ==================== VIEW 3: INSTITUTION / AUTHORITY PANEL ==================== -->
+<section class="view" id="view-admin">
+  <div class="page-wrap">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Kurum / Yetkili Karar Destek Paneli</div>
+        <div class="page-desc">TEMA Vakfı, OGM, Belediyeler ve Üniversiteler için onaylı parsel yönetimi, yerel tür kotası tanımlama, saha fotoğrafı/NDVI doğrulama girişi ve iklim dayanıklılığı analizi.</div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <select id="roleFilter" class="select" style="width:210px;">
+          <option value="all">Yetkili: Tüm Kurumlar</option>
+          <option value="TEMA Vakfı">TEMA Vakfı</option>
+          <option value="OGM Isparta">OGM Isparta</option>
+          <option value="Burdur Belediyesi">Burdur Belediyesi</option>
+          <option value="SDÜ Orman Fakültesi">SDÜ Orman Fakültesi</option>
+        </select>
+        <button class="btn btn-secondary btn-sm" id="btnResetDemo">Demo Verisini Sıfırla</button>
+      </div>
+    </div>
+
+    <div class="kpi-row" id="adminKpiRow"></div>
+
+    <div class="admin-grid">
+      <!-- Add Parcel Form -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">+ Yeni Öncelikli Restorasyon Parseli Tanımla</div>
+            <div class="card-sub">Eklenen parsel anında 3D Dijital İkiz haritasında ve bağışçı seçim ekranında yayınlanır</div>
+          </div>
+        </div>
+        <form id="addParcelForm">
+          <div class="row-2">
+            <div class="field">
+              <label>Parsel Adı</label>
+              <input class="input" id="npName" required placeholder="Örn: Eğirdir Doğu Yamacı" />
+            </div>
+            <div class="field">
+              <label>Yetkili Kurum</label>
+              <select class="select" id="npOrg">
+                <option value="TEMA Vakfı">TEMA Vakfı</option>
+                <option value="OGM Isparta">OGM Isparta</option>
+                <option value="Burdur Belediyesi">Burdur Belediyesi</option>
+                <option value="SDÜ Orman Fakültesi">SDÜ Orman Fakültesi</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Bölge Tipi</label>
+              <select class="select" id="npCategory">
+                <option value="Kritik Erozyon Yamacı">Kritik Erozyon Yamacı</option>
+                <option value="Yangın Sonrası Rehabilitasyon">Yangın Sonrası Rehabilitasyon</option>
+                <option value="Şehir Kenarı Yeşil Koridor">Şehir Kenarı Yeşil Koridor</option>
+                <option value="Doğal Step / Bozkır Koruma">Doğal Step / Bozkır Koruma (Veto)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Toprak Yapısı</label>
+              <select class="select" id="npSoil">
+                <option value="Killi-Tınlı / Sığ Taşlı">Killi-Tınlı / Sığ Taşlı</option>
+                <option value="Kireçtaşı / Humusça Fakir">Kireçtaşı / Humusça Fakir</option>
+                <option value="Marnlı-Kireçli">Marnlı-Kireçli</option>
+                <option value="Alüvyal-Derin Tınlı">Alüvyal-Derin Tınlı</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Eğim (Derece)</label>
+              <input class="input" id="npSlope" type="number" min="2" max="50" value="28" required />
+            </div>
+            <div class="field">
+              <label>İlk Erozyon Riski (0-100)</label>
+              <input class="input" id="npRisk" type="number" min="15" max="98" value="81" required />
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Fidan Kotası</label>
+              <input class="input" id="npQuota" type="number" min="0" max="10000" value="650" required />
+            </div>
+            <div class="field">
+              <label>Rakım (m)</label>
+              <input class="input" id="npElev" type="number" min="200" max="2400" value="1120" required />
+            </div>
+          </div>
+          <div class="field">
+            <label>İzin Verilen Yerel Türler</label>
+            <div class="species-checks" id="npSpeciesChecks"></div>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">Parseli Onayla ve Dijital İkizde Yayınla</button>
+        </form>
+      </div>
+
+      <!-- Field Photo / NDVI Verification Form -->
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Saha Fotoğrafı &amp; Uydu (NDVI) Doğrulama Girişi</div>
+              <div class="card-sub">Sentinel-2 geçişi veya saha ekibi ölçümü girildiğinde Yaşam Kartları anında güncellenir</div>
+            </div>
+          </div>
+          <form id="ndviUpdateForm">
+            <div class="row-2">
+              <div class="field">
+                <label>Parsel</label>
+                <select class="select" id="nvParcel"></select>
+              </div>
+              <div class="field">
+                <label>Yeni NDVI (0.05 – 0.85)</label>
+                <input class="input" id="nvValue" type="number" step="0.01" min="0.05" max="0.85" value="0.34" required />
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label>Gözlemlenen Yaşama Oranı (%)</label>
+                <input class="input" id="nvSurv" type="number" min="10" max="100" value="88" required />
+              </div>
+              <div class="field">
+                <label>Kanıt Tipi</label>
+                <select class="select" id="nvSource">
+                  <option value="Sentinel-2 L2A + Drone Ortofoto">Sentinel-2 L2A + Drone Ortofoto</option>
+                  <option value="Saha Ekibi GPS Fotoğraf">Saha Ekibi GPS Fotoğraf</option>
+                  <option value="OGM Kök Tutma Sayımı">OGM Kök Tutma Sayımı</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Doğrulama Notu</label>
+              <input class="input" id="nvNote" required placeholder="Örn: Kuzey eğimde malçlama sonrası nem %14 arttı, yeni sürgünler sağlıklı." />
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">Doğrulamayı Kaydet &amp; Şeffaf Kayıt Oluştur</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head" style="margin-bottom:4px;">
+            <div class="card-title">Tür Dayanıklılık Karşılaştırması (Normal vs. Kurak +2°C)</div>
+          </div>
+          <div id="survivalChartBox"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Approved Parcels Table -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Onaylı Parseller &amp; Canlı Erozyon Durumu</div>
+          <div class="card-sub">Tüm kurumların yönettiği parsellerin eğim, kota ve <span id="adminYearHint">Bugün</span> projeksiyon özeti</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="adminParcelTable"></table>
+      </div>
+    </div>
+
+    <!-- Audit Log -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Şeffaf Saha Doğrulama &amp; NDVI Kayıt Defteri</div>
+        <div class="card-sub">Değiştirilemez zaman damgalı doğrulama akışı (MVP simülasyonu)</div>
+      </div>
+      <div id="auditLogList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== VIEW 4: BUSINESS MODEL & ESG ==================== -->
+<section class="view" id="view-biz">
+  <div class="page-wrap">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Sürdürülebilir Finansman (SKH 15.b) &amp; Entegrasyon Katmanı</div>
+        <div class="page-desc">Kökİz bağışa mahkûm bir sosyal sorumluluk projesi değil; STK şeffaflık altyapısı, QR'lı hediye pazarı, B2B ESG e-ticaret eklentisi ve B2G belediye karar destek lisansı ile kendini büyüten iklim teknolojisi modelidir.</div>
+      </div>
+    </div>
+
+    <div class="biz-grid">
+      <div class="biz-card">
+        <span class="biz-tag">1 · STK / Vakıf Kolu</span>
+        <div class="card-title" style="font-size:15px; margin-bottom:4px;">Statik PDF'ten 3D Canlı Şeffaflığa Dönüşüm</div>
+        <div style="color:var(--text-soft); font-size:12.5px; margin-bottom:8px;">
+          TEMA Vakfı ve benzeri vakıfların mevcut fidan sertifikalarını, kendi dikim alanlarını yöneten beyaz-etiket (white-label) dijital ikiz altyapısına taşır. Bağışçı "gerçekten dikildi mi?" sorusuna uydu/NDVI kanıtıyla yanıt alır.
+        </div>
+        <div style="font-family:var(--mono); font-size:11.5px; color:#6ee7b7;">Model: Kurulum + İşlem başı %8–12 altyapı payı</div>
+      </div>
+
+      <div class="biz-card">
+        <span class="biz-tag">2 · B2C Hediye Kolu</span>
+        <div class="card-title" style="font-size:15px; margin-bottom:4px;">QR Kodlu Yaşayan Ağaç Hediye Kartı</div>
+        <div style="color:var(--text-soft); font-size:12.5px; margin-bottom:8px;">
+          Doğum günü, yeni doğan, mezuniyet ve anı günlerinde insanlar gerçek bir yamaçtan parsel seçer, ağaca isim verir ve alıcının telefonunda 20 yıl yaşayan QR'lı dijital ikiz kartı hediye eder.
+        </div>
+        <div style="font-family:var(--mono); font-size:11.5px; color:#6ee7b7;">Model: Fidan bedeli + 45 TL hizmet/doğrulama payı</div>
+      </div>
+
+      <div class="biz-card">
+        <span class="biz-tag">3 · B2B Kurumsal ESG &amp; E-Ticaret</span>
+        <div class="card-title" style="font-size:15px; margin-bottom:4px;">Ödeme Sayfası Eklentisi &amp; Doğrulanabilir Rapor</div>
+        <div style="color:var(--text-soft); font-size:12.5px; margin-bottom:8px;">
+          E-ticaret sitelerine 3 satır kodla eklenen checkout widget'ı. Şirketlere yıllık AB CSRD / ESG uyumuna hazır <em>yaşama oranı + tonajlı toprak tutma</em> raporu sunar.
+        </div>
+        <div style="font-family:var(--mono); font-size:11.5px; color:#6ee7b7;">Model: Aylık SaaS (14.500 TL) + işlem başı komisyon</div>
+      </div>
+
+      <div class="biz-card">
+        <span class="biz-tag">4 · B2G Belediye &amp; Kampüs Kolu</span>
+        <div class="card-title" style="font-size:15px; margin-bottom:4px;">Riskli Yamaç &amp; Mezuniyet Korusu Lisansı</div>
+        <div style="color:var(--text-soft); font-size:12.5px; margin-bottom:8px;">
+          Belediyeler sel ve toprak kayması riskli yamaçlarını önceliklendirir; üniversiteler mezuniyet korularını yıllar boyu takip eder. Kurumsal panel ile ihale ve bakım bütçesi veriye dayalı yönetilir.
+        </div>
+        <div style="font-family:var(--mono); font-size:11.5px; color:#6ee7b7;">Model: Yıllık lisans (180.000 TL / belediye veya kampüs)</div>
+      </div>
+    </div>
+
+    <div class="sim-grid">
+      <!-- Interactive Revenue Simulator -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Yıllık Gelir &amp; Toprak Kurtarma Simülatörü</div>
+            <div class="card-sub">Jüriyle canlı senaryo testi: sürgüleri kaydırarak 1. yıl finansman projeksiyonunu gör</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>B2C İsimlendirilmiş Hediye Ağacı / Yıl: <strong id="simB2cLbl" style="color:#6ee7b7;font-family:var(--mono);">12.000</strong></label>
+          <input type="range" id="simB2c" min="1000" max="100000" step="1000" value="12000" style="width:100%;accent-color:var(--accent);" />
+        </div>
+        <div class="field">
+          <label>B2B E-Ticaret Sipariş Eklentisi / Yıl: <strong id="simB2bLbl" style="color:#6ee7b7;font-family:var(--mono);">45.000</strong></label>
+          <input type="range" id="simB2b" min="5000" max="250000" step="5000" value="45000" style="width:100%;accent-color:var(--accent);" />
+        </div>
+        <div class="field">
+          <label>B2G Belediye &amp; Kampüs Lisansı: <strong id="simB2gLbl" style="color:#6ee7b7;font-family:var(--mono);">6</strong></label>
+          <input type="range" id="simB2g" min="1" max="40" step="1" value="6" style="width:100%;accent-color:var(--accent);" />
+        </div>
+        <div class="field">
+          <label>STK Ortak Parsel / Kampanya Sayısı: <strong id="simStkLbl" style="color:#6ee7b7;font-family:var(--mono);">10</strong></label>
+          <input type="range" id="simStk" min="1" max="60" step="1" value="10" style="width:100%;accent-color:var(--accent);" />
+        </div>
+
+        <div class="kpi-row" style="grid-template-columns:repeat(3,1fr); margin:12px 0 0;">
+          <div class="tel-box">
+            <div class="tel-k">Yıllık Tahmini Ciro</div>
+            <div class="tel-v" id="simRevenue" style="color:#6ee7b7;font-size:17px;">₺0</div>
+          </div>
+          <div class="tel-box">
+            <div class="tel-k">Toplam Onaylı Fidan</div>
+            <div class="tel-v" id="simTrees" style="font-size:17px;">0</div>
+          </div>
+          <div class="tel-box">
+            <div class="tel-k">20Y Tutulan Toprak</div>
+            <div class="tel-v" id="simSoil" style="color:#fde047;font-size:17px;">0 ton</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live E-commerce Checkout Widget Preview -->
+      <div class="checkout-mock">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong style="font-size:14px;">Canlı B2B E-Ticaret Widget Önizlemesi</strong>
+          <span style="font-size:10px; background:#d1fae5; color:#065f46; padding:3px 7px; border-radius:99px; font-weight:700;">3 Satır SDK</span>
+        </div>
+        <div style="font-size:12px; color:#3d5347; border-bottom:1px solid #d7e2dc; padding-bottom:8px; display:flex; justify-content:space-between;">
+          <span>Örnek Sepet: Outdoor Sırt Çantası</span>
+          <strong>1.850,00 TL</strong>
+        </div>
+
+        <label class="checkout-widget" style="cursor:pointer;">
+          <input type="checkbox" id="widgetToggle" checked style="margin-top:3px; width:17px; height:17px; accent-color:#059669;" />
+          <div>
+            <div style="font-weight:800; font-size:12.5px; color:#064e3b;">Siparişine 1 Toros Sediri Ekle (+65 TL)</div>
+            <div style="font-size:11.5px; color:#2b4739; margin-top:2px;">
+              Davraz Kritik Erozyon Yamacı'na (37.77° K) dikilir, <strong>20 yılda ~195 kg toprak tutar</strong> ve QR canlı takip kartın e-postana gelir.
+            </div>
+            <div style="font-size:10px; color:#047857; margin-top:4px; font-weight:700;">Ekolojik Veto Onaylı · OGM &amp; TEMA Şeffaf Kayıt</div>
+          </div>
+        </label>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:13.5px; font-weight:800; padding:6px 0 10px;">
+          <span>Toplam Ödeme</span>
+          <span id="widgetTotal">1.915,00 TL</span>
+        </div>
+        <div id="widgetImpactLine" style="font-size:11px; color:#065f46; background:#d1fae5; padding:7px 10px; border-radius:8px; font-weight:600;">
+          ✓ Bu sipariş Davraz Yamacı'nda 195 kg toprak kaybını önlemeye katkı sağlar.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== QR GIFT CARD MODAL ==================== -->
+<div class="modal-backdrop" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+  <div class="modal-box">
+    <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div>
+        <div id="qrModalTitle" style="font-size:16px; font-weight:800;">QR Kodlu Canlı Dijital İkiz Hediye Kartı</div>
+        <div style="font-size:11.5px; color:var(--text-muted);">Statik PDF değil — 20 yıllık uydu/NDVI izini canlı açan doğrulanabilir kart</div>
+      </div>
+      <button class="icon-btn" id="btnCloseModal" aria-label="Kapat">✕</button>
+    </div>
+
+    <div class="gift-card" id="giftCardContent"></div>
+
+    <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; flex-wrap:wrap;">
+      <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+        <span style="font-size:10.5px; color:var(--text-muted); font-weight:600;">QR İçeriği:</span>
+        <button class="chip-mini" data-qr-mode="maps">Uydu Konumu</button>
+        <button class="chip-mini" data-qr-mode="card">Ağaç Künyesi</button>
+        <button class="chip-mini" data-qr-mode="web">Canlı Web Kartı</button>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" id="btnPreviewLiveTree">Ağacı Haritada Gör</button>
+        <a class="btn btn-secondary btn-sm" id="btnTestQrLink" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Uydu Aç ↗</a>
+        <button class="btn btn-secondary btn-sm" id="btnCopyVerifyLink">Kopyala</button>
+        <button class="btn btn-secondary btn-sm" id="btnPrintCard">Yazdır / PDF</button>
+      </div>
+    </div>
+    <div class="no-print" id="qrPayloadPreview" style="margin-top:8px; font-family:var(--mono); font-size:10px; color:var(--text-muted); word-break:break-all; background:rgba(0,0,0,0.22); border:1px solid var(--border); border-radius:7px; padding:6px 9px;"></div>
+  </div>
+</div>
+
+<!-- ==================== LIVE QR TREE VIEWER (PHONE / JURY HERO) ==================== -->
+<div class="live-tree-backdrop" id="liveTreeOverlay" role="dialog" aria-modal="true">
+  <div class="live-tree-shell">
+    <div class="live-tree-top">
+      <div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="badge-skh">Kökİz · Canlı Ağaç Takip Ekranı</span>
+          <span id="ltCode" style="font-family:var(--mono); font-size:11px; color:#6ee7b7; font-weight:700;"></span>
+          <span id="ltBadge" class="status-badge status-good"></span>
+        </div>
+        <div id="ltTitle" style="font-size:26px; font-weight:900; letter-spacing:-0.02em; margin-top:2px;"></div>
+        <div id="ltSub" style="font-size:12.5px; color:var(--text-soft);"></div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-secondary btn-sm" id="btnLtOpen3D">3D Havzaya Git</button>
+        <a class="btn btn-secondary btn-sm" id="btnLtGoogleMaps" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Uydu (Maps) ↗</a>
+        <button class="icon-btn" id="btnLtClose" aria-label="Kapat">✕</button>
+      </div>
+    </div>
+
+    <div class="live-tree-hero">
+      <div class="live-panel">
+        <div class="live-panel-head">
+          <span>Haritadaki Ağaç Konumu</span>
+          <span id="ltCoords" style="font-family:var(--mono); font-size:10.5px; color:#6ee7b7;"></span>
+        </div>
+        <canvas id="liveTreeMapCanvas" class="live-canvas" width="460" height="290"></canvas>
+      </div>
+
+      <div class="live-panel">
+        <div class="live-panel-head">
+          <span>Canlı Büyüme &amp; Kök Sistemi</span>
+          <span id="ltYearBadge" style="font-family:var(--mono); font-size:10.5px; color:#6ee7b7;">Bugün</span>
+        </div>
+        <canvas id="liveTreeHeroCanvas" class="live-canvas" width="460" height="290"></canvas>
+      </div>
+    </div>
+
+    <div class="live-controls">
+      <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:220px;">
+        <span style="font-size:12px; font-weight:700; color:var(--text-soft); white-space:nowrap;">Büyüme Yılı:</span>
+        <input type="range" id="ltYearSlider" min="0" max="20" step="1" value="0" style="flex:1; accent-color:var(--accent); cursor:pointer;" />
+        <strong id="ltYearReadout" style="font-family:var(--mono); color:#6ee7b7; min-width:54px; text-align:right;">Bugün</strong>
+      </div>
+      <div style="display:flex; gap:5px;">
+        <button class="chip-mini" data-lt-year="0">0Y</button>
+        <button class="chip-mini" data-lt-year="5">5Y</button>
+        <button class="chip-mini" data-lt-year="20">20Y</button>
+      </div>
+      <div style="display:flex; gap:5px;">
+        <button class="chip-mini active" id="btnLtNormal">Normal</button>
+        <button class="chip-mini" id="btnLtDrought">Kurak +2°C</button>
+      </div>
+    </div>
+
+    <div class="live-metrics" id="ltMetrics"></div>
+
+    <div class="card" id="ltDetailsCard"></div>
+  </div>
+</div>
+
+<!-- Map Hover Tooltip -->
+<div id="mapTooltip"></div>
+<!-- Toast Notification -->
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+"use strict";
+
+/* ============================================================================
+   1. PURE-JS REAL QR CODE SVG GENERATOR (ISO/IEC 18004, Byte Mode, ECC-L, V1-V4)
+   Zero external dependencies — produces genuine scannable QR matrices.
+   ============================================================================ */
+const QRGen = (() => {
+  const GF_EXP = new Uint8Array(512);
+  const GF_LOG = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    GF_EXP[i] = x;
+    GF_LOG[x] = i;
+    x <<= 1;
+    if (x & 0x100) x ^= 0x11d;
+  }
+  for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+
+  const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]];
+
+  function rsGenPoly(deg) {
+    let p = [1];
+    for (let i = 0; i < deg; i++) {
+      const next = new Array(p.length + 1).fill(0);
+      for (let j = 0; j < p.length; j++) {
+        next[j] ^= p[j];
+        next[j + 1] ^= gfMul(p[j], GF_EXP[i]);
+      }
+      p = next;
+    }
+    return p;
+  }
+
+  function rsEncode(data, ecLen) {
+    const gen = rsGenPoly(ecLen);
+    const buf = data.concat(new Array(ecLen).fill(0));
+    for (let i = 0; i < data.length; i++) {
+      const c = buf[i];
+      if (c !== 0) {
+        for (let j = 0; j < gen.length; j++) buf[i + j] ^= gfMul(gen[j], c);
+      }
+    }
+    return buf.slice(data.length);
+  }
+
+  // Version tables for ECC Level L (single RS block for V1..V5, up to 106 UTF-8 bytes)
+  const VERSIONS = [
+    null,
+    { size: 21, dataCw: 19, ecCw: 7, align: [] },
+    { size: 25, dataCw: 34, ecCw: 10, align: [6, 18] },
+    { size: 29, dataCw: 55, ecCw: 15, align: [6, 22] },
+    { size: 33, dataCw: 80, ecCw: 20, align: [6, 26] },
+    { size: 37, dataCw: 108, ecCw: 26, align: [6, 30] },
+  ];
+
+  // Precomputed format info for ECC-L (01) + mask 0..7, BCH + XOR 0x5412
+  const FORMAT_BITS_L = [
+    0x77c4, 0x72f3, 0x7daa, 0x789d, 0x662f, 0x6318, 0x6c41, 0x6976
+  ];
+
+  function encodeData(text) {
+    const bytes = Array.from(new TextEncoder().encode(text));
+    let ver = 1;
+    while (ver <= 5 && bytes.length + 2 > VERSIONS[ver].dataCw) ver++;
+    if (ver > 5) ver = 5;
+    const spec = VERSIONS[ver];
+    const trimmed = bytes.slice(0, spec.dataCw - 2);
+
+    const bits = [];
+    const pushBits = (val, len) => {
+      for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+    };
+    pushBits(0b0100, 4); // byte mode
+    pushBits(trimmed.length, 8);
+    trimmed.forEach(b => pushBits(b, 8));
+    const maxBits = spec.dataCw * 8;
+    for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
+    while (bits.length % 8 !== 0) bits.push(0);
+    const cw = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let b = 0;
+      for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+      cw.push(b);
+    }
+    const pads = [0xec, 0x11];
+    let p = 0;
+    while (cw.length < spec.dataCw) cw.push(pads[p++ & 1]);
+    const ec = rsEncode(cw, spec.ecCw);
+    return { ver, spec, all: cw.concat(ec) };
+  }
+
+  function buildMatrix(text) {
+    const { spec, all } = encodeData(text);
+    const n = spec.size;
+    const mat = Array.from({ length: n }, () => new Array(n).fill(null));
+    const isFunc = Array.from({ length: n }, () => new Array(n).fill(false));
+
+    const setMod = (r, c, v) => { mat[r][c] = v ? 1 : 0; isFunc[r][c] = true; };
+
+    // Finder patterns + separators
+    const finder = (r0, c0) => {
+      for (let r = -1; r <= 7; r++) {
+        for (let c = -1; c <= 7; c++) {
+          const rr = r0 + r, cc = c0 + c;
+          if (rr < 0 || rr >= n || cc < 0 || cc >= n) continue;
+          const on = (r >= 0 && r <= 6 && c >= 0 && c <= 6) &&
+            (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+          setMod(rr, cc, on);
+        }
+      }
+    };
+    finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
+
+    // Alignment pattern (V2..V4 bottom-right)
+    if (spec.align.length >= 2) {
+      const ac = spec.align[1], ar = spec.align[1];
+      for (let r = -2; r <= 2; r++) {
+        for (let c = -2; c <= 2; c++) {
+          const on = Math.max(Math.abs(r), Math.abs(c)) !== 1;
+          setMod(ar + r, ac + c, on);
+        }
+      }
+    }
+
+    // Timing patterns
+    for (let i = 8; i < n - 8; i++) {
+      setMod(6, i, i % 2 === 0);
+      setMod(i, 6, i % 2 === 0);
+    }
+
+    // Dark module & reserve format info areas
+    setMod(n - 8, 8, 1);
+    for (let i = 0; i < 9; i++) {
+      if (!isFunc[8][i]) { mat[8][i] = 0; isFunc[8][i] = true; }
+      if (!isFunc[i][8]) { mat[i][8] = 0; isFunc[i][8] = true; }
+    }
+    for (let i = 0; i < 8; i++) {
+      if (!isFunc[8][n - 1 - i]) { mat[8][n - 1 - i] = 0; isFunc[8][n - 1 - i] = true; }
+      if (!isFunc[n - 1 - i][8]) { mat[n - 1 - i][8] = 0; isFunc[n - 1 - i][8] = true; }
+    }
+
+    // Place data bits (zigzag)
+    const dataBits = [];
+    all.forEach(b => { for (let i = 7; i >= 0; i--) dataBits.push((b >> i) & 1); });
+    let idx = 0, up = true;
+    for (let col = n - 1; col >= 1; col -= 2) {
+      if (col === 6) col--;
+      for (let i = 0; i < n; i++) {
+        const r = up ? n - 1 - i : i;
+        for (let dx = 0; dx < 2; dx++) {
+          const c = col - dx;
+          if (!isFunc[r][c]) {
+            mat[r][c] = idx < dataBits.length ? dataBits[idx++] : 0;
+          }
+        }
+      }
+      up = !up;
+    }
+
+    // Apply mask 0 ((r + c) % 2 == 0) — crisp, reliable, fast
+    const mask = 0;
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (!isFunc[r][c] && (r + c) % 2 === 0) mat[r][c] ^= 1;
+      }
+    }
+
+    // Write format info
+    const fmt = FORMAT_BITS_L[mask];
+    for (let i = 0; i < 15; i++) {
+      const bit = (fmt >> i) & 1;
+      if (i < 6) mat[i][8] = bit;
+      else if (i < 8) mat[i + 1][8] = bit;
+      else mat[n - 15 + i][8] = bit;
+
+      if (i < 8) mat[8][n - 1 - i] = bit;
+      else if (i < 9) mat[8][15 - i] = bit;
+      else mat[8][14 - i] = bit;
+    }
+
+    return mat;
+  }
+
+  function toSVG(text, fg = "#000000", bg = "#ffffff") {
+    const mat = buildMatrix(text);
+    const n = mat.length;
+    const quiet = 4; // ISO/IEC 18004 standard quiet zone for reliable phone camera scanning
+    const size = n + quiet * 2;
+    let d = "";
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (mat[r][c]) d += `M${c + quiet},${r + quiet}h1v1h-1z`;
+      }
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="${bg}"/><path d="${d}" fill="${fg}"/></svg>`;
+  }
+
+  return { toSVG };
+})();
+
+/* ============================================================================
+   2. EMBEDDED ECOLOGICAL & GIS DATASET (ISPARTA - BURDUR PILOT BASIN)
+   ============================================================================ */
+const SPECIES = [
+  {
+    id: "cedrus",
+    name: "Toros Sediri",
+    latin: "Cedrus libani",
+    native: true,
+    shape: "conifer",
+    color: "#22a06b",
+    waterNeed: "Düşük",
+    rootDepth: [0.5, 1.9, 4.6],   // 0y, 5y, 20y (meters)
+    canopyRad: [0.4, 1.8, 4.8],   // meters
+    soilRetain: [14, 72, 195],    // kg/year/tree
+    survNormal: 92,
+    survDrought: 84,
+    note: "Kalkerli dik yamaçlarda kazık kök oluşturarak yüzey akışını kırar; Göller Yöresi'nin en güçlü erozyon kalkanıdır."
+  },
+  {
+    id: "pinus_nigra",
+    name: "Anadolu Karaçamı",
+    latin: "Pinus nigra",
+    native: true,
+    shape: "conifer",
+    color: "#1e8e5e",
+    waterNeed: "Düşük",
+    rootDepth: [0.45, 1.7, 4.1],
+    canopyRad: [0.35, 1.6, 4.2],
+    soilRetain: [12, 64, 174],
+    survNormal: 90,
+    survDrought: 81,
+    note: "Don ve yaz kuraklığına dayanıklı, yüksek rakımlı taşlı topraklara derin kök salan öncü restorasyon türüdür."
+  },
+  {
+    id: "pinus_brutia",
+    name: "Kızılçam",
+    latin: "Pinus brutia",
+    native: true,
+    shape: "conifer",
+    color: "#33b37a",
+    waterNeed: "Düşük",
+    rootDepth: [0.5, 1.8, 3.9],
+    canopyRad: [0.45, 2.0, 4.6],
+    soilRetain: [13, 68, 168],
+    survNormal: 91,
+    survDrought: 86,
+    note: "Yangın sonrası doğal kozalak açılımı ile hızlı tutunan Akdeniz kuşağı türü; 1050 m altında idealdir."
+  },
+  {
+    id: "quercus",
+    name: "Tüylü Meşe",
+    latin: "Quercus pubescens",
+    native: true,
+    shape: "broadleaf",
+    color: "#43b568",
+    waterNeed: "Çok Düşük",
+    rootDepth: [0.6, 2.3, 5.2],
+    canopyRad: [0.4, 1.9, 5.1],
+    soilRetain: [16, 84, 212],
+    survNormal: 94,
+    survDrought: 89,
+    note: "Kuraklığa olağanüstü dirençli, yangın sonrası sürgün verebilen ve derin kök ağıyla şev kaymasını önleyen anahtar tür."
+  },
+  {
+    id: "cupressus",
+    name: "Akdeniz Servisi",
+    latin: "Cupressus sempervirens",
+    native: true,
+    shape: "cypress",
+    color: "#1b7a54",
+    waterNeed: "Düşük",
+    rootDepth: [0.4, 1.5, 3.5],
+    canopyRad: [0.3, 0.9, 2.1],
+    soilRetain: [10, 49, 138],
+    survNormal: 88,
+    survDrought: 83,
+    note: "Düşük reçine yoğunluğuyla doğal yangın perdesi oluşturur; Sütçüler yangın koridoru için stratejiktir."
+  },
+  {
+    id: "prunus_mahaleb",
+    name: "Mahlep (Yabani Kiraz)",
+    latin: "Prunus mahaleb",
+    native: true,
+    shape: "broadleaf",
+    color: "#52be80",
+    waterNeed: "Çok Düşük",
+    rootDepth: [0.45, 1.5, 3.4],
+    canopyRad: [0.35, 1.4, 3.2],
+    soilRetain: [11, 52, 132],
+    survNormal: 89,
+    survDrought: 85,
+    note: "Sığ ve kireçli yamaçlarda biyoçeşitliliği artırır; toprak yüzeyini hızlı örten dayanıklı çalı-ağaç türüdür."
+  },
+  {
+    id: "prunus_dulcis",
+    name: "Yabani Badem",
+    latin: "Prunus dulcis",
+    native: true,
+    shape: "broadleaf",
+    color: "#69c78f",
+    waterNeed: "Çok Düşük",
+    rootDepth: [0.5, 1.7, 3.8],
+    canopyRad: [0.35, 1.6, 3.6],
+    soilRetain: [12, 58, 148],
+    survNormal: 90,
+    survDrought: 87,
+    note: "Burdur çevresi kurak yamaçlarda hem erozyonu durdurur hem kırsal ekosisteme polen/besin desteği sağlar."
+  },
+  // ---- Deliberate Veto-Triggering Incompatible Species ----
+  {
+    id: "eucalyptus",
+    name: "Okaliptüs (Egzotik — Veto Testi)",
+    latin: "Eucalyptus camaldulensis",
+    native: false,
+    shape: "exotic",
+    color: "#d97706",
+    waterNeed: "Çok Yüksek",
+    rootDepth: [0.3, 1.1, 2.2],
+    canopyRad: [0.4, 1.8, 3.5],
+    soilRetain: [6, 22, 48],
+    survNormal: 38,
+    survDrought: 14,
+    vetoReason: "Yüksek su tüketimi (yılda 12.000+ L) yeraltı suyunu kurutur, allelopatik yaprakları alt bitki örtüsünü yok ederek yüzey erozyonunu artırır. Göller Yöresi kış donlarına dayanıksızdır."
+  },
+  {
+    id: "poplar",
+    name: "Kanada Kavağı (Veto Testi)",
+    latin: "Populus × canadensis",
+    native: false,
+    shape: "exotic",
+    color: "#ea580c",
+    waterNeed: "Çok Yüksek",
+    rootDepth: [0.25, 0.9, 1.7],
+    canopyRad: [0.45, 2.1, 4.0],
+    soilRetain: [5, 18, 42],
+    survNormal: 29,
+    survDrought: 11,
+    vetoReason: "Sığ ve yatay kök yapısı dik eğimli yamaçta rüzgar devrilmesi riski doğurur. Sadece taban suyu yüksek dere yatakları içindir; kurak sırtlarda yaşama oranı %11'e düşer."
+  },
+  {
+    id: "blue_spruce",
+    name: "Mavi Ladin (Egzotik — Veto Testi)",
+    latin: "Picea pungens",
+    native: false,
+    shape: "exotic",
+    color: "#b45309",
+    waterNeed: "Yüksek",
+    rootDepth: [0.3, 0.9, 1.9],
+    canopyRad: [0.3, 1.1, 2.4],
+    soilRetain: [7, 25, 55],
+    survNormal: 44,
+    survDrought: 19,
+    vetoReason: "Kuzey Amerika kökenli egzotik süs türüdür. Akdeniz geçiş kuşağındaki +2°C yaz kuraklık stresinde kuruyarak yüksek yanıcı madde birikimine yol açar."
+  }
+];
+
+const DEFAULT_PARCELS = [
+  {
+    id: "P-101",
+    name: "Davraz Etekleri",
+    category: "Kritik Erozyon Yamacı",
+    org: "TEMA Vakfı",
+    coords: "37.7684° K, 30.7241° D",
+    lat: 37.7684, lng: 30.7241,
+    elev: 1240,
+    slope: 34,
+    soil: "Killi-Tınlı / Sığ Taşlı",
+    organicPct: 1.1,
+    runoffCoeff: 0.78,
+    baseRisk: 89,
+    baseNdvi: 0.16,
+    quota: 1200,
+    planted: 420,
+    isSteppeVeto: false,
+    allowedSpecies: ["cedrus", "pinus_nigra", "prunus_mahaleb"],
+    recommended: "cedrus",
+    bounds: { u0: 0.14, v0: 0.14, u1: 0.41, v1: 0.43 },
+    desc: "Şiddetli yağışlarda oyuntu (rilli) erozyonu yaşanan yüksek eğimli Davraz sırtı. Öncelikli kök tutma alanı."
+  },
+  {
+    id: "P-102",
+    name: "Sütçüler Koridoru",
+    category: "Yangın Sonrası Rehabilitasyon",
+    org: "OGM Isparta",
+    coords: "37.4932° K, 30.9865° D",
+    lat: 37.4932, lng: 30.9865,
+    elev: 980,
+    slope: 27,
+    soil: "Kireçtaşı / Humusça Fakir",
+    organicPct: 1.4,
+    runoffCoeff: 0.66,
+    baseRisk: 76,
+    baseNdvi: 0.21,
+    quota: 1500,
+    planted: 615,
+    isSteppeVeto: false,
+    allowedSpecies: ["pinus_brutia", "cupressus", "quercus"],
+    recommended: "pinus_brutia",
+    bounds: { u0: 0.56, v0: 0.16, u1: 0.85, v1: 0.45 },
+    desc: "2021 yangın izi üzerinde oluşturulan yangına dirençli tür karma rehabilitasyon sahası (servi tampon hattı)."
+  },
+  {
+    id: "P-103",
+    name: "Burdur Kuzey Sırtı",
+    category: "Şehir Kenarı Yeşil Koridor",
+    org: "Burdur Belediyesi",
+    coords: "37.7418° K, 30.2683° D",
+    lat: 37.7418, lng: 30.2683,
+    elev: 890,
+    slope: 16,
+    soil: "Marnlı-Kireçli",
+    organicPct: 1.9,
+    runoffCoeff: 0.44,
+    baseRisk: 58,
+    baseNdvi: 0.28,
+    quota: 900,
+    planted: 380,
+    isSteppeVeto: false,
+    allowedSpecies: ["prunus_dulcis", "quercus", "prunus_mahaleb"],
+    recommended: "quercus",
+    bounds: { u0: 0.15, v0: 0.57, u1: 0.42, v1: 0.83 },
+    desc: "Burdur Gölü havzasına taşınan sedimenti azaltmak için planlanan kuraklığa dayanıklı yeşil kuşak."
+  },
+  {
+    id: "P-104",
+    name: "Kovada Vadisi",
+    category: "Stabilizasyon Referans Alanı",
+    org: "SDÜ Orman Fakültesi",
+    coords: "37.6389° K, 30.8692° D",
+    lat: 37.6389, lng: 30.8692,
+    elev: 925,
+    slope: 11,
+    soil: "Alüvyal-Derin Tınlı",
+    organicPct: 3.1,
+    runoffCoeff: 0.24,
+    baseRisk: 29,
+    baseNdvi: 0.54,
+    quota: 800,
+    planted: 710,
+    isSteppeVeto: false,
+    allowedSpecies: ["cedrus", "pinus_nigra", "quercus"],
+    recommended: "cedrus",
+    bounds: { u0: 0.54, v0: 0.56, u1: 0.82, v1: 0.81 },
+    desc: "2018'den beri takip edilen başarılı rehabilitasyon alanı. Öğrenci mezuniyet korusu ve karşılaştırma referansı."
+  },
+  {
+    id: "P-105",
+    name: "Atabey Bozkırı",
+    category: "Doğal Step / Bozkır Koruma",
+    org: "SDÜ Orman Fakültesi",
+    coords: "37.9420° K, 30.6310° D",
+    lat: 37.9420, lng: 30.6310,
+    elev: 1030,
+    slope: 8,
+    soil: "Kireçli Step Toprağı",
+    organicPct: 2.6,
+    runoffCoeff: 0.19,
+    baseRisk: 22,
+    baseNdvi: 0.34,
+    quota: 0,
+    planted: 0,
+    isSteppeVeto: true,
+    allowedSpecies: [],
+    recommended: null,
+    bounds: { u0: 0.37, v0: 0.43, u1: 0.57, v1: 0.58 },
+    desc: "DOĞAL STEP EKOSİSTEMİ — Ağaçlandırma bilimsel olarak YASAKTIR. Bozkır toprakları yüksek organik karbon ve endemik geven/ot türleri barındırır; sürüm/dikim karbon salımına neden olur."
+  }
+];
+
+const DEFAULT_TREES = [
+  {
+    id: "KIZ-101",
+    name: "Umut Sediri",
+    parcelId: "P-101",
+    speciesId: "cedrus",
+    donor: "Elif Aydın",
+    occasion: "Doğa Sözü",
+    note: "Davraz'ın rüzgarına köklerinle dayan, bu yamaç yeniden nefes alsın.",
+    plantedAt: "2024-11-12",
+    u: 0.25, v: 0.26,
+    ndviHistory: [0.16, 0.19, 0.23, 0.27, 0.31],
+    lastVerified: "2026-10-18 · Sentinel-2 + TEMA Ekibi"
+  },
+  {
+    id: "KIZ-102",
+    name: "Sütçüler Nefesi",
+    parcelId: "P-102",
+    speciesId: "pinus_brutia",
+    donor: "Göller Kooperatifi",
+    occasion: "Kurumsal ESG",
+    note: "Yangının ardından ilk yeşil izimiz — şeffaf takip sözüyle.",
+    plantedAt: "2023-03-21",
+    u: 0.69, v: 0.28,
+    ndviHistory: [0.18, 0.22, 0.28, 0.33, 0.38],
+    lastVerified: "2026-11-04 · OGM Drone Ortofoto"
+  },
+  {
+    id: "KIZ-103",
+    name: "Defne'nin Meşesi",
+    parcelId: "P-103",
+    speciesId: "quercus",
+    donor: "Kerem → Defne",
+    occasion: "Doğum Günü",
+    note: "Her yaşında gölgen biraz daha büyüsün, toprağın hep bereketli kalsın.",
+    plantedAt: "2025-04-10",
+    u: 0.27, v: 0.70,
+    ndviHistory: [0.24, 0.26, 0.29, 0.32, 0.35],
+    lastVerified: "2026-09-29 · Burdur Belediyesi"
+  },
+  {
+    id: "KIZ-104",
+    name: "Kovada Bekçisi",
+    parcelId: "P-104",
+    speciesId: "pinus_nigra",
+    donor: "SDÜ '22 Orman Müh.",
+    occasion: "Mezuniyet",
+    note: "Birlikte diktiğimiz ilk mezuniyet korusundan geleceğe selam.",
+    plantedAt: "2022-11-11",
+    u: 0.67, v: 0.68,
+    ndviHistory: [0.32, 0.38, 0.44, 0.50, 0.56],
+    lastVerified: "2026-11-11 · SDÜ Saha Sayımı"
+  }
+];
+
+const DEFAULT_AUDIT = [
+  { date: "2026-11-11", org: "SDÜ Orman Fakültesi", parcelId: "P-104", source: "OGM Kök Tutma Sayımı", ndvi: 0.54, surv: 93, note: "4. yıl sonunda kök tutma oranı %93. Yüzey akışı 2022'ye göre %61 azaldı." },
+  { date: "2026-11-04", org: "OGM Isparta", parcelId: "P-102", source: "Sentinel-2 L2A + Drone Ortofoto", ndvi: 0.21, surv: 87, note: "Yangın koridorundaki servi tampon hattında yeni sürgünler doğrulandı." },
+  { date: "2026-10-18", org: "TEMA Vakfı", parcelId: "P-101", source: "Saha Ekibi GPS Fotoğraf", ndvi: 0.16, surv: 89, note: "Davraz kuzey teraslarında malçlama ve fidan koruma kafesi kontrolleri tamamlandı." },
+  { date: "2026-09-29", org: "Burdur Belediyesi", parcelId: "P-103", source: "Sentinel-2 L2A + Drone Ortofoto", ndvi: 0.28, surv: 91, note: "Yaz sonu kuraklık sonrası yabani badem ve tüylü meşe parseli canlılığını korudu." }
+];
+
+/* ============================================================================
+   3. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+   ============================================================================ */
+const STORAGE_KEY = "kokiz_mvp_state_v1";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.parcels) && Array.isArray(parsed.trees) && Array.isArray(parsed.audit)) {
+        return parsed;
+      }
+    }
+  } catch (e) {}
+  return {
+    parcels: structuredClone(DEFAULT_PARCELS),
+    trees: structuredClone(DEFAULT_TREES),
+    audit: structuredClone(DEFAULT_AUDIT)
+  };
+}
+
+let store = loadState();
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+}
+
+const ui = {
+  tab: "twin",
+  year: 0,           // 0..20
+  climate: "normal", // "normal" | "drought"
+  layer: "erosion",  // "erosion" | "slope" | "runoff" | "ndvi" | "contour"
+  selectedParcelId: "P-101",
+  selectedSpeciesId: "cedrus",
+  hoverParcelId: null,
+  activeModalTreeId: null,
+  // 3D Camera
+  yaw: -0.64,
+  pitch: 0.72,
+  zoom: 1.0
+};
+
+/* ============================================================================
+   4. ECOLOGICAL SIMULATION MATH
+   ============================================================================ */
+const getParcel = id => store.parcels.find(p => p.id === id) || store.parcels[0];
+const getSpecies = id => SPECIES.find(s => s.id === id) || SPECIES[0];
+
+function lerp(a, b, t) { return a + (b - a) * Math.max(0, Math.min(1, t)); }
+function lerp3(arr, year) {
+  if (year <= 5) return lerp(arr[0], arr[1], year / 5);
+  return lerp(arr[1], arr[2], (year - 5) / 15);
+}
+
+// Year label
+function yearLabel(y) {
+  if (y === 0) return "Bugün";
+  return `${y}. Yıl`;
+}
+
+// Computes dynamic parcel erosion score (0..100) for given year & climate
+function computeParcelMetrics(parcel, year = ui.year, climate = ui.climate) {
+  if (parcel.isSteppeVeto) {
+    return {
+      erosion: climate === "drought" ? 28 : 22,
+      ndvi: climate === "drought" ? Math.max(0.20, parcel.baseNdvi - 0.08) : parcel.baseNdvi,
+      runoff: climate === "drought" ? 0.25 : 0.19,
+      riskKey: "steppe",
+      riskLabel: "Doğal Step · Koruma"
+    };
+  }
+  const quotaRatio = parcel.quota > 0 ? Math.min(1, parcel.planted / parcel.quota) : 0;
+  // Vegetative root anchoring improves nonlinearly between 0..20y
+  const maturity = 1 - Math.exp(-year / 6.8);
+  const climatePenalty = climate === "drought" ? 0.74 : 1.0;
+  const effectiveFill = Math.max(0.45, quotaRatio); // assumes ongoing approved program fulfillment
+  const mitigation = maturity * effectiveFill * 0.76 * climatePenalty;
+
+  const erosion = Math.round(Math.max(12, Math.min(98,
+    parcel.baseRisk * (1 - mitigation) + (climate === "drought" ? 7 : 0)
+  )));
+  const ndvi = Math.min(0.82, Math.max(0.10,
+    parcel.baseNdvi + maturity * 0.44 * climatePenalty - (climate === "drought" ? 0.05 : 0)
+  ));
+  const runoff = Math.max(0.10, Math.min(0.92,
+    parcel.runoffCoeff * (1 - mitigation * 0.8) + (climate === "drought" ? 0.06 : 0)
+  ));
+
+  let riskKey = "stable", riskLabel = "Stabilize";
+  if (erosion >= 75) { riskKey = "critical"; riskLabel = "Kritik Risk"; }
+  else if (erosion >= 55) { riskKey = "high"; riskLabel = "Yüksek Risk"; }
+  else if (erosion >= 36) { riskKey = "medium"; riskLabel = "Orta Risk"; }
+  return { erosion, ndvi, runoff, riskKey, riskLabel };
+}
+
+function computeTreeStats(tree, year = ui.year, climate = ui.climate) {
+  const sp = getSpecies(tree.speciesId);
+  const droughtFactor = climate === "drought" ? 0.78 : 1.0;
+  const rootM = lerp3(sp.rootDepth, year) * (climate === "drought" ? 0.92 : 1.0);
+  const canopyM = lerp3(sp.canopyRad, year) * droughtFactor;
+  const shadeM2 = Math.PI * canopyM * canopyM;
+  const soilKg = Math.round(lerp3(sp.soilRetain, year) * droughtFactor);
+  const surv = climate === "drought" ? sp.survDrought : sp.survNormal;
+  const baseNdvi = tree.ndviHistory[tree.ndviHistory.length - 1] || 0.2;
+  const liveNdvi = Math.min(0.84, Math.max(0.10,
+    baseNdvi + (1 - Math.exp(-year / 7)) * 0.34 * droughtFactor - (climate === "drought" ? 0.06 : 0)
+  ));
+
+  let badgeText = "İdeal Büyüme", badgeClass = "status-good";
+  if (climate === "drought") {
+    if (surv >= 85) { badgeText = "Yüksek Dayanıklılık"; badgeClass = "status-resilient"; }
+    else { badgeText = "Isı Stresi · İzlemede"; badgeClass = "status-warn"; }
+  } else if (year >= 12) {
+    badgeText = "Ekosistem Çapası"; badgeClass = "status-good";
+  }
+
+  return { sp, rootM, canopyM, shadeM2, soilKg, surv, liveNdvi, badgeText, badgeClass };
+}
+
+// Color ramp helpers
+function riskColorRGB(score) {
+  // 0..100: green -> yellow -> orange -> red
+  const t = Math.max(0, Math.min(1, (score - 15) / 78));
+  if (t < 0.35) {
+    const k = t / 0.35;
+    return [lerp(34, 234, k), lerp(197, 179, k), lerp(94, 8, k)];
+  } else if (t < 0.68) {
+    const k = (t - 0.35) / 0.33;
+    return [lerp(234, 249, k), lerp(179, 115, k), lerp(8, 22, k)];
+  } else {
+    const k = (t - 0.68) / 0.32;
+    return [lerp(249, 239, k), lerp(115, 68, k), lerp(22, 68, k)];
+  }
+}
+function riskHex(riskKey) {
+  return ({
+    critical: "#ef4444",
+    high: "#f97316",
+    medium: "#eab308",
+    stable: "#22c55e",
+    steppe: "#6d8fa8"
+  })[riskKey] || "#34d399";
+}
+
+function fmtTL(n) {
+  return "₺" + Math.round(n).toLocaleString("tr-TR");
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 3400);
+}
+
+/* ============================================================================
+   5. 3D ISOMETRIC DIGITAL TWIN TERRAIN ENGINE (HTML5 CANVAS)
+   ============================================================================ */
+const GRID = 36;
+let heightField = [];
+let slopeField = [];
+
+function terrainHeight(u, v) {
+  // Modeled after Isparta–Burdur basin: Davraz ridge (NW), Sütçüler peak (NE),
+  // central steppe saddle, Burdur basin slope (SW), Kovada valley (SE)
+  const g = (cx, cy, sx, sy, amp) => {
+    const dx = (u - cx) / sx, dy = (v - cy) / sy;
+    return amp * Math.exp(-(dx * dx + dy * dy));
+  };
+  let h = 0.08
+    + g(0.24, 0.24, 0.23, 0.22, 0.92)  // Davraz steep ridge
+    + g(0.73, 0.26, 0.24, 0.21, 0.78)  // Sütçüler fire corridor ridge
+    + g(0.24, 0.74, 0.26, 0.20, 0.42)  // Burdur north slope
+    + g(0.68, 0.72, 0.22, 0.20, 0.30)  // Kovada reference valley edge
+    + g(0.47, 0.50, 0.14, 0.13, 0.26); // Atabey steppe plateau
+  // Fine ridge texture
+  h += 0.032 * Math.sin(u * 19 + v * 7) * Math.cos(v * 17 - u * 5);
+  h += 0.018 * Math.sin(u * 31 - v * 23);
+  return Math.max(0.02, h);
+}
+
+function buildTerrain() {
+  heightField = [];
+  slopeField = [];
+  for (let i = 0; i <= GRID; i++) {
+    const row = [];
+    for (let j = 0; j <= GRID; j++) {
+      row.push(terrainHeight(i / GRID, j / GRID));
+    }
+    heightField.push(row);
+  }
+  for (let i = 0; i <= GRID; i++) {
+    const row = [];
+    for (let j = 0; j <= GRID; j++) {
+      const hL = heightField[Math.max(0, i - 1)][j];
+      const hR = heightField[Math.min(GRID, i + 1)][j];
+      const hD = heightField[i][Math.max(0, j - 1)];
+      const hU = heightField[i][Math.min(GRID, j + 1)];
+      const gx = (hR - hL) * GRID * 0.5;
+      const gy = (hU - hD) * GRID * 0.5;
+      const deg = Math.min(44, Math.atan(Math.sqrt(gx * gx + gy * gy) * 0.21) * (180 / Math.PI) * 2.1);
+      row.push({ deg, gx, gy });
+    }
+    slopeField.push(row);
+  }
+}
+
+function findParcelAtUV(u, v) {
+  for (let i = store.parcels.length - 1; i >= 0; i--) {
+    const b = store.parcels[i].bounds;
+    if (u >= b.u0 && u <= b.u1 && v >= b.v0 && v <= b.v1) return store.parcels[i];
+  }
+  return null;
+}
+
+// Animated runoff particles
+const runoffParticles = Array.from({ length: 55 }, () => ({
+  u: Math.random(),
+  v: Math.random(),
+  life: Math.random()
+}));
+
+const terrainCanvas = document.getElementById("terrainCanvas");
+const tCtx = terrainCanvas.getContext("2d");
+let parcelScreenPolys = []; // hit-testing boxes per render frame
+
+function project3D(u, v, h, cw, ch) {
+  const x = (u - 0.5) * 2.0;
+  const y = (v - 0.5) * 2.0;
+  const z = (h - 0.25) * 1.15;
+
+  const cosY = Math.cos(ui.yaw), sinY = Math.sin(ui.yaw);
+  const rx = x * cosY - y * sinY;
+  const ry = x * sinY + y * cosY;
+
+  const cosP = Math.cos(ui.pitch), sinP = Math.sin(ui.pitch);
+  const py = ry * cosP - z * sinP;
+  const pz = ry * sinP + z * cosP;
+
+  const scale = Math.min(cw, ch) * 0.365 * ui.zoom;
+  const persp = 4.6 / (4.6 + pz * 0.38);
+  return {
+    sx: cw * 0.5 + rx * scale * persp,
+    sy: ch * 0.52 + py * scale * persp,
+    depth: pz
+  };
+}
+
+function renderTerrainFrame(ts = 0) {
+  if (ui.tab !== "twin") {
+    requestAnimationFrame(renderTerrainFrame);
+    return;
+  }
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = terrainCanvas.getBoundingClientRect();
+  if (rect.width > 0 && rect.height > 0) {
+    const tw = Math.round(rect.width * dpr);
+    const th = Math.round(rect.height * dpr);
+    if (terrainCanvas.width !== tw || terrainCanvas.height !== th) {
+      terrainCanvas.width = tw;
+      terrainCanvas.height = th;
+    }
+  }
+  const cw = terrainCanvas.width / dpr;
+  const ch = terrainCanvas.height / dpr;
+  tCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  tCtx.clearRect(0, 0, cw, ch);
+
+  // Subtle ambient drought tint
+  if (ui.climate === "drought") {
+    const grd = tCtx.createRadialGradient(cw * 0.5, ch * 0.38, 40, cw * 0.5, ch * 0.5, cw * 0.72);
+    grd.addColorStop(0, "rgba(249, 115, 22, 0.11)");
+    grd.addColorStop(1, "rgba(0,0,0,0)");
+    tCtx.fillStyle = grd;
+    tCtx.fillRect(0, 0, cw, ch);
+  }
+
+  // Light direction for hillshade
+  const lx = -0.58, ly = -0.52, lz = 0.63;
+
+  // Build quad list for painter's sort
+  const quads = [];
+  const parcelMetricCache = new Map();
+  store.parcels.forEach(p => parcelMetricCache.set(p.id, computeParcelMetrics(p)));
+
+  for (let i = 0; i < GRID; i++) {
+    for (let j = 0; j < GRID; j++) {
+      const u0 = i / GRID, u1 = (i + 1) / GRID;
+      const v0 = j / GRID, v1 = (j + 1) / GRID;
+      const h00 = heightField[i][j];
+      const h10 = heightField[i + 1][j];
+      const h11 = heightField[i + 1][j + 1];
+      const h01 = heightField[i][j + 1];
+
+      const p00 = project3D(u0, v0, h00, cw, ch);
+      const p10 = project3D(u1, v0, h10, cw, ch);
+      const p11 = project3D(u1, v1, h11, cw, ch);
+      const p01 = project3D(u0, v1, h01, cw, ch);
+
+      const midU = (u0 + u1) * 0.5;
+      const midV = (v0 + v1) * 0.5;
+      const midH = (h00 + h10 + h11 + h01) * 0.25;
+      const sl = slopeField[i][j];
+
+      // Normal vector for shading
+      const nx = -sl.gx * 0.45, ny = -sl.gy * 0.45, nz = 1.0;
+      const nLen = Math.hypot(nx, ny, nz);
+      const shade = Math.max(0.42, Math.min(1.18, ((nx / nLen) * lx + (ny / nLen) * ly + (nz / nLen) * lz) * 0.72 + 0.54));
+
+      const parcel = findParcelAtUV(midU, midV);
+      let rgb = [48, 72, 60];
+
+      if (ui.layer === "erosion") {
+        let score = Math.min(92, sl.deg * 1.9 + midH * 28);
+        if (parcel) {
+          const pm = parcelMetricCache.get(parcel.id);
+          if (parcel.isSteppeVeto) {
+            rgb = [96, 134, 158];
+          } else {
+            score = lerp(score, pm.erosion, 0.85);
+            rgb = riskColorRGB(score);
+          }
+        } else {
+          // Surrounding basin softly greens slightly over time
+          const baseRGB = riskColorRGB(Math.max(18, score - ui.year * 1.0));
+          rgb = [lerp(28, baseRGB[0], 0.55), lerp(48, baseRGB[1], 0.55), lerp(39, baseRGB[2], 0.55)];
+        }
+      } else if (ui.layer === "slope") {
+        const sNorm = Math.min(1, sl.deg / 36);
+        rgb = [lerp(36, 240, sNorm), lerp(96, 86, sNorm), lerp(110, 52, sNorm)];
+      } else if (ui.layer === "runoff") {
+        const run = parcel ? parcelMetricCache.get(parcel.id).runoff : Math.min(0.85, sl.deg / 42);
+        rgb = [lerp(20, 56, run), lerp(45, 189, run), lerp(42, 248, run)];
+        if (run > 0.62) rgb = [lerp(56, 239, (run - 0.62) / 0.35), lerp(189, 82, (run - 0.62) / 0.35), lerp(248, 82, (run - 0.62) / 0.35)];
+      } else if (ui.layer === "ndvi") {
+        let ndvi = 0.24 + (1 - Math.min(1, sl.deg / 38)) * 0.22;
+        if (parcel) ndvi = parcelMetricCache.get(parcel.id).ndvi;
+        const nNorm = Math.max(0, Math.min(1, (ndvi - 0.12) / 0.62));
+        rgb = [lerp(138, 22, nNorm), lerp(98, 179, nNorm), lerp(68, 92, nNorm)];
+      } else if (ui.layer === "contour") {
+        const band = Math.floor(midH * 18) % 2;
+        rgb = band ? [42, 68, 56] : [31, 52, 43];
+      }
+
+      const r = Math.min(255, Math.round(rgb[0] * shade));
+      const g = Math.min(255, Math.round(rgb[1] * shade));
+      const b = Math.min(255, Math.round(rgb[2] * shade));
+
+      // Border highlight if selected or hovered parcel
+      const isSel = parcel && parcel.id === ui.selectedParcelId;
+      const isHov = parcel && parcel.id === ui.hoverParcelId;
+      quads.push({
+        p00, p10, p11, p01,
+        depth: (p00.depth + p10.depth + p11.depth + p01.depth) * 0.25,
+        fill: `rgb(${r},${g},${b})`,
+        isContour: ui.layer === "contour" && Math.abs((midH * 14) % 1 - 0.5) < 0.08,
+        parcel, isSel, isHov, midU, midV, h00, h10, h11, h01
+      });
+    }
+  }
+
+  // Painter's algorithm sort (back to front)
+  quads.sort((a, b) => b.depth - a.depth);
+
+  // Subtle base pedestal shadow
+  tCtx.save();
+  for (let k = 0; k < quads.length; k++) {
+    const q = quads[k];
+    tCtx.beginPath();
+    tCtx.moveTo(q.p00.sx, q.p00.sy);
+    tCtx.lineTo(q.p10.sx, q.p10.sy);
+    tCtx.lineTo(q.p11.sx, q.p11.sy);
+    tCtx.lineTo(q.p01.sx, q.p01.sy);
+    tCtx.closePath();
+    tCtx.fillStyle = q.fill;
+    tCtx.fill();
+
+    if (q.isContour) {
+      tCtx.strokeStyle = "rgba(180, 238, 204, 0.34)";
+      tCtx.lineWidth = 0.8;
+      tCtx.stroke();
+    } else if (q.isSel) {
+      tCtx.strokeStyle = "rgba(236, 253, 245, 0.22)";
+      tCtx.lineWidth = 0.6;
+      tCtx.stroke();
+    } else {
+      tCtx.strokeStyle = "rgba(0,0,0,0.08)";
+      tCtx.lineWidth = 0.4;
+      tCtx.stroke();
+    }
+  }
+  tCtx.restore();
+
+  // Draw crisp parcel boundary perimeters & hit-test polygons
+  parcelScreenPolys = [];
+  store.parcels.forEach(p => {
+    const { u0, v0, u1, v1 } = p.bounds;
+    const steps = 6;
+    const pts = [];
+    for (let s = 0; s < steps; s++) pts.push([lerp(u0, u1, s / steps), v0]);
+    for (let s = 0; s < steps; s++) pts.push([u1, lerp(v0, v1, s / steps)]);
+    for (let s = 0; s < steps; s++) pts.push([lerp(u1, u0, s / steps), v1]);
+    for (let s = 0; s < steps; s++) pts.push([u0, lerp(v1, v0, s / steps)]);
+
+    const screenPts = pts.map(([u, v]) => project3D(u, v, terrainHeight(u, v) + 0.012, cw, ch));
+    const isSel = p.id === ui.selectedParcelId;
+    const isHov = p.id === ui.hoverParcelId;
+
+    tCtx.beginPath();
+    screenPts.forEach((pt, idx) => idx === 0 ? tCtx.moveTo(pt.sx, pt.sy) : tCtx.lineTo(pt.sx, pt.sy));
+    tCtx.closePath();
+    tCtx.lineWidth = isSel ? 2.6 : (isHov ? 2.0 : 1.35);
+    if (p.isSteppeVeto) {
+      tCtx.setLineDash([5, 4]);
+      tCtx.strokeStyle = isSel ? "#e2e8f0" : "rgba(186, 214, 232, 0.8)";
+    } else {
+      tCtx.setLineDash([]);
+      tCtx.strokeStyle = isSel ? "#ffffff" : (isHov ? "#a7f3d0" : "rgba(255,255,255,0.62)");
+    }
+    tCtx.stroke();
+    tCtx.setLineDash([]);
+
+    const centerU = (u0 + u1) * 0.5;
+    const centerV = (v0 + v1) * 0.5;
+    const centerP = project3D(centerU, centerV, terrainHeight(centerU, centerV) + 0.06, cw, ch);
+    parcelScreenPolys.push({ parcel: p, pts: screenPts, center: centerP });
+  });
+
+  // Animated Hydrological Runoff Flow Vectors
+  if (ui.layer === "runoff" || ui.layer === "erosion") {
+    const showIntensity = ui.layer === "runoff" ? 1.0 : 0.42;
+    const vegSlow = 1 - (1 - Math.exp(-ui.year / 7)) * (ui.climate === "drought" ? 0.5 : 0.72);
+    tCtx.save();
+    for (let i = 0; i < runoffParticles.length; i++) {
+      const rp = runoffParticles[i];
+      const gi = Math.max(0, Math.min(GRID, Math.round(rp.u * GRID)));
+      const gj = Math.max(0, Math.min(GRID, Math.round(rp.v * GRID)));
+      const sl = slopeField[gi][gj];
+      const mag = Math.hypot(sl.gx, sl.gy);
+
+      if (mag > 0.15) {
+        const speed = 0.0022 * (0.4 + mag * 0.28) * vegSlow;
+        const du = -(sl.gx / mag) * speed;
+        const dv = -(sl.gy / mag) * speed;
+        const h1 = terrainHeight(rp.u, rp.v) + 0.015;
+        const h2 = terrainHeight(Math.max(0, Math.min(1, rp.u + du * 6)), Math.max(0, Math.min(1, rp.v + dv * 6))) + 0.015;
+        const a = project3D(rp.u, rp.v, h1, cw, ch);
+        const b = project3D(rp.u + du * 6, rp.v + dv * 6, h2, cw, ch);
+
+        tCtx.beginPath();
+        tCtx.moveTo(a.sx, a.sy);
+        tCtx.lineTo(b.sx, b.sy);
+        tCtx.strokeStyle = ui.layer === "runoff"
+          ? `rgba(125, 211, 252, ${0.85 * vegSlow * showIntensity})`
+          : `rgba(255, 255, 255, ${0.38 * vegSlow})`;
+        tCtx.lineWidth = ui.layer === "runoff" ? 1.8 : 1.0;
+        tCtx.stroke();
+
+        rp.u += du;
+        rp.v += dv;
+      }
+      rp.life += 0.01;
+      if (rp.life > 1 || rp.u < 0.03 || rp.u > 0.97 || rp.v < 0.03 || rp.v > 0.97) {
+        rp.u = 0.1 + Math.random() * 0.8;
+        rp.v = 0.1 + Math.random() * 0.8;
+        rp.life = 0;
+      }
+    }
+    tCtx.restore();
+  }
+
+  // Render subtle ambient parcel canopy trees scaling with year slider
+  const treeScaleBase = 0.45 + (1 - Math.exp(-ui.year / 6.5)) * (ui.climate === "drought" ? 1.1 : 1.55);
+  store.parcels.forEach(p => {
+    if (p.isSteppeVeto) return;
+    const { u0, v0, u1, v1 } = p.bounds;
+    const fillRatio = p.quota > 0 ? Math.min(1, p.planted / p.quota) : 0;
+    const count = Math.max(4, Math.round(fillRatio * 14));
+    for (let k = 0; k < count; k++) {
+      // Deterministic pseudo-random scatter per parcel
+      const s1 = Math.sin((k + 1) * 12.9898 + p.elev) * 43758.5453;
+      const s2 = Math.sin((k + 1) * 78.233 + p.slope) * 24634.6345;
+      const fx = s1 - Math.floor(s1);
+      const fy = s2 - Math.floor(s2);
+      const tu = lerp(u0 + 0.025, u1 - 0.025, fx);
+      const tv = lerp(v0 + 0.025, v1 - 0.025, fy);
+      const th = terrainHeight(tu, tv);
+      const pt = project3D(tu, tv, th, cw, ch);
+      const sz = (3.4 + (k % 3) * 1.1) * treeScaleBase * ui.zoom;
+
+      // Canopy shadow
+      tCtx.fillStyle = "rgba(0,0,0,0.28)";
+      tCtx.beginPath();
+      tCtx.ellipse(pt.sx + 2, pt.sy + 1, sz * 0.9, sz * 0.42, 0, 0, Math.PI * 2);
+      tCtx.fill();
+
+      // Foliage cone
+      tCtx.fillStyle = ui.climate === "drought" ? "#2e7d53" : "#15803d";
+      tCtx.beginPath();
+      tCtx.moveTo(pt.sx, pt.sy - sz * 2.1);
+      tCtx.lineTo(pt.sx - sz * 0.72, pt.sy - 1);
+      tCtx.lineTo(pt.sx + sz * 0.72, pt.sy - 1);
+      tCtx.closePath();
+      tCtx.fill();
+    }
+  });
+
+  // Render Named / Adopted Trees with Glowing Living Pins
+  const pulse = 0.5 + 0.5 * Math.sin(ts * 0.005);
+  store.trees.forEach(tr => {
+    const sp = getSpecies(tr.speciesId);
+    const th = terrainHeight(tr.u, tr.v);
+    const pt = project3D(tr.u, tr.v, th, cw, ch);
+    const sz = (6.2 + (1 - Math.exp(-ui.year / 6)) * 5.2) * ui.zoom;
+
+    // Halo ring
+    tCtx.beginPath();
+    tCtx.ellipse(pt.sx, pt.sy, sz * (1.2 + pulse * 0.35), sz * 0.55, 0, 0, Math.PI * 2);
+    tCtx.strokeStyle = `rgba(110, 231, 183, ${0.45 + pulse * 0.45})`;
+    tCtx.lineWidth = 1.6;
+    tCtx.stroke();
+
+    // Trunk
+    tCtx.strokeStyle = "#5c3d2e";
+    tCtx.lineWidth = 2;
+    tCtx.beginPath();
+    tCtx.moveTo(pt.sx, pt.sy);
+    tCtx.lineTo(pt.sx, pt.sy - sz * 0.8);
+    tCtx.stroke();
+
+    // Crown by species shape
+    tCtx.fillStyle = sp.color;
+    tCtx.strokeStyle = "#ecfdf5";
+    tCtx.lineWidth = 0.8;
+    if (sp.shape === "broadleaf") {
+      tCtx.beginPath();
+      tCtx.arc(pt.sx, pt.sy - sz * 1.15, sz * 0.82, 0, Math.PI * 2);
+      tCtx.fill(); tCtx.stroke();
+    } else if (sp.shape === "cypress") {
+      tCtx.beginPath();
+      tCtx.ellipse(pt.sx, pt.sy - sz * 1.35, sz * 0.42, sz * 1.15, 0, 0, Math.PI * 2);
+      tCtx.fill(); tCtx.stroke();
+    } else {
+      tCtx.beginPath();
+      tCtx.moveTo(pt.sx, pt.sy - sz * 2.55);
+      tCtx.lineTo(pt.sx - sz * 0.88, pt.sy - sz * 0.55);
+      tCtx.lineTo(pt.sx + sz * 0.88, pt.sy - sz * 0.55);
+      tCtx.closePath();
+      tCtx.fill(); tCtx.stroke();
+    }
+  });
+
+  // Draw crisp Parcel Floating Badges
+  tCtx.font = "700 11px Inter, Segoe UI, system-ui, sans-serif";
+  tCtx.textAlign = "center";
+  parcelScreenPolys.forEach(({ parcel, center }) => {
+    const pm = parcelMetricCache.get(parcel.id);
+    const label = parcel.isSteppeVeto ? `${parcel.id} · Bozkır (Veto)` : `${parcel.id} · ${pm.erosion}`;
+    const w = tCtx.measureText(label).width + 16;
+    const isSel = parcel.id === ui.selectedParcelId;
+    const bx = center.sx - w / 2, by = center.sy - 26;
+
+    tCtx.fillStyle = isSel ? "rgba(6, 78, 59, 0.94)" : "rgba(8, 17, 13, 0.84)";
+    tCtx.strokeStyle = isSel ? "#6ee7b7" : riskHex(pm.riskKey);
+    tCtx.lineWidth = isSel ? 1.8 : 1.2;
+    roundRect(tCtx, bx, by, w, 21, 99);
+    tCtx.fill();
+    tCtx.stroke();
+
+    tCtx.fillStyle = "#f0fdf4";
+    tCtx.fillText(label, center.sx, by + 14.2);
+  });
+
+  requestAnimationFrame(renderTerrainFrame);
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function pointInPoly(x, y, pts) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const xi = pts[i].sx, yi = pts[i].sy;
+    const xj = pts[j].sx, yj = pts[j].sy;
+    const intersect = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi + 1e-9) + xi);
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+// Camera drag + parcel click + hover tooltip
+let dragging = false, movedDist = 0, lastX = 0, lastY = 0;
+terrainCanvas.addEventListener("pointerdown", e => {
+  dragging = true; movedDist = 0; lastX = e.clientX; lastY = e.clientY;
+  terrainCanvas.setPointerCapture(e.pointerId);
+});
+terrainCanvas.addEventListener("pointermove", e => {
+  const rect = terrainCanvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+
+  if (dragging) {
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    movedDist += Math.hypot(dx, dy);
+    ui.yaw += dx * 0.008;
+    ui.pitch = Math.max(0.32, Math.min(1.22, ui.pitch + dy * 0.006));
+    lastX = e.clientX; lastY = e.clientY;
+    return;
+  }
+
+  let hit = null;
+  for (let i = parcelScreenPolys.length - 1; i >= 0; i--) {
+    if (pointInPoly(mx, my, parcelScreenPolys[i].pts)) { hit = parcelScreenPolys[i].parcel; break; }
+  }
+  ui.hoverParcelId = hit ? hit.id : null;
+  const tip = document.getElementById("mapTooltip");
+  if (hit) {
+    const pm = computeParcelMetrics(hit);
+    terrainCanvas.style.cursor = "pointer";
+    tip.style.display = "block";
+    tip.style.left = Math.min(window.innerWidth - 210, e.clientX + 14) + "px";
+    tip.style.top = Math.min(window.innerHeight - 120, e.clientY + 14) + "px";
+    tip.innerHTML = `
+      <div style="font-weight:800;color:#ecfdf5;">${hit.id} · ${hit.name}</div>
+      <div style="font-size:10.5px;color:#93aa9b;margin-bottom:4px;">${hit.category}</div>
+      <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;">
+        <span>Eğim: <strong>${hit.slope}°</strong></span>
+        <span style="color:${riskHex(pm.riskKey)}">Risk: <strong>${pm.erosion}</strong></span>
+      </div>
+      <div style="font-size:10px;color:#6ee7b7;margin-top:3px;">${hit.isSteppeVeto ? "Ağaçlandırma VETO alanı — tıkla incele" : `Yetkili: ${hit.org} · Seçmek için tıkla`}</div>
+    `;
+  } else {
+    terrainCanvas.style.cursor = "grab";
+    tip.style.display = "none";
+  }
+});
+terrainCanvas.addEventListener("pointerup", e => {
+  dragging = false;
+  if (movedDist < 6) {
+    const rect = terrainCanvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    for (let i = parcelScreenPolys.length - 1; i >= 0; i--) {
+      if (pointInPoly(mx, my, parcelScreenPolys[i].pts)) {
+        selectParcel(parcelScreenPolys[i].parcel.id);
+        break;
+      }
+    }
+  }
+});
+terrainCanvas.addEventListener("pointerleave", () => {
+  ui.hoverParcelId = null;
+  document.getElementById("mapTooltip").style.display = "none";
+});
+terrainCanvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  ui.zoom = Math.max(0.72, Math.min(1.65, ui.zoom + (e.deltaY < 0 ? 0.08 : -0.08)));
+}, { passive: false });
+
+/* ============================================================================
+   6. LIVE ROOT & SLOPE CROSS-SECTION SIMULATOR
+   ============================================================================ */
+function renderCrossSection() {
+  const cv = document.getElementById("crossCanvas");
+  const ctx = cv.getContext("2d");
+  const w = cv.width, h = cv.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const parcel = getParcel(ui.selectedParcelId);
+  const sp = getSpecies(ui.selectedSpeciesId);
+  const pm = computeParcelMetrics(parcel);
+  const drought = ui.climate === "drought";
+
+  // Sky gradient
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  if (drought) {
+    sky.addColorStop(0, "#3d1e0c");
+    sky.addColorStop(1, "#18130e");
+  } else {
+    sky.addColorStop(0, "#0b2430");
+    sky.addColorStop(1, "#0d1b15");
+  }
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+
+  // Sun or Rain
+  if (drought) {
+    ctx.fillStyle = "rgba(251, 146, 60, 0.9)";
+    ctx.beginPath(); ctx.arc(w - 42, 28, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(251, 146, 60, 0.16)";
+    ctx.beginPath(); ctx.arc(w - 42, 28, 32, 0, Math.PI * 2); ctx.fill();
+  } else {
+    ctx.strokeStyle = "rgba(125, 211, 252, 0.45)";
+    ctx.lineWidth = 1.1;
+    for (let r = 0; r < 18; r++) {
+      const rx = 20 + r * 20;
+      const ry = (r * 17) % 45;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 5, ry + 11); ctx.stroke();
+    }
+  }
+
+  // Slope geometry based on parcel slope angle
+  const slopeRise = Math.min(48, Math.max(12, parcel.slope * 1.18));
+  const yLeft = 58 + (48 - slopeRise) * 0.4;
+  const yRight = yLeft + slopeRise;
+  const slopeY = x => lerp(yLeft, yRight, x / w);
+
+  // Soil strata
+  // Bedrock
+  ctx.fillStyle = "#2b3033";
+  ctx.beginPath();
+  ctx.moveTo(0, h); ctx.lineTo(0, yLeft + 52); ctx.lineTo(w, yRight + 52); ctx.lineTo(w, h); ctx.closePath();
+  ctx.fill();
+  // Subsoil
+  ctx.fillStyle = "#4d3826";
+  ctx.beginPath();
+  ctx.moveTo(0, yLeft + 18); ctx.lineTo(w, yRight + 18); ctx.lineTo(w, yRight + 54); ctx.lineTo(0, yLeft + 54); ctx.closePath();
+  ctx.fill();
+  // Topsoil
+  ctx.fillStyle = parcel.isSteppeVeto ? "#5b6447" : (drought ? "#7b5230" : "#5a422b");
+  ctx.beginPath();
+  ctx.moveTo(0, yLeft); ctx.lineTo(w, yRight); ctx.lineTo(w, yRight + 20); ctx.lineTo(0, yLeft + 20); ctx.closePath();
+  ctx.fill();
+  // Grass / surface crust
+  ctx.strokeStyle = parcel.isSteppeVeto ? "#b9c48b" : (ui.year > 6 ? "#34d399" : "#9c7a4c");
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, yLeft); ctx.lineTo(w, yRight); ctx.stroke();
+
+  const rootDepthM = parcel.isSteppeVeto ? 1.4 : lerp3(sp.rootDepth, ui.year);
+  const canopyM = parcel.isSteppeVeto ? 0 : lerp3(sp.canopyRad, ui.year);
+  const soilKg = parcel.isSteppeVeto ? 0 : Math.round(lerp3(sp.soilRetain, ui.year) * (drought ? 0.78 : 1.0));
+
+  if (parcel.isSteppeVeto) {
+    // Natural steppe grass tufts & fine carbon roots
+    for (let i = 0; i < 14; i++) {
+      const gx = 24 + i * 25;
+      const gy = slopeY(gx);
+      ctx.strokeStyle = "#d4d998"; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy); ctx.lineTo(gx - 5, gy - 11);
+      ctx.moveTo(gx, gy); ctx.lineTo(gx, gy - 14);
+      ctx.moveTo(gx, gy); ctx.lineTo(gx + 5, gy - 10);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(214, 211, 165, 0.55)"; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy); ctx.lineTo(gx - 4, gy + 26);
+      ctx.moveTo(gx, gy); ctx.lineTo(gx + 5, gy + 28);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#e2e8f0"; ctx.font = "700 11px Inter, sans-serif";
+    ctx.fillText("Doğal Step Karbon & Kök Ağı (Sürüm / Dikim Veto)", 16, h - 10);
+    document.getElementById("crossRootBadge").textContent = "Doğal Step";
+    document.getElementById("crossRunoffText").textContent = "Yüzey akışı: Düşük (%19)";
+    document.getElementById("crossRetainText").textContent = "Korunan toprak karbonu: Yüksek";
+    return;
+  }
+
+  // Draw 3 trees on slope showing anchoring roots
+  const positions = [95, 195, 295];
+  const depthPx = Math.min(72, 16 + rootDepthM * 11.5);
+  const crownScale = Math.min(40, 11 + canopyM * 5.6) * (drought ? 0.85 : 1.0);
+
+  positions.forEach((tx, idx) => {
+    const ty = slopeY(tx);
+    const localScale = idx === 1 ? 1.1 : 0.9;
+    const dPx = depthPx * localScale;
+    const cPx = crownScale * localScale;
+
+    // Anchoring root network
+    ctx.strokeStyle = sp.native ? "rgba(245, 218, 170, 0.82)" : "rgba(251, 146, 60, 0.72)";
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.moveTo(tx, ty);
+    ctx.quadraticCurveTo(tx - 4, ty + dPx * 0.5, tx - 2, ty + dPx);
+    ctx.stroke();
+
+    const branches = sp.native ? 5 : 2;
+    ctx.lineWidth = 1.15;
+    for (let b = 0; b < branches; b++) {
+      const dir = (b % 2 === 0 ? -1 : 1);
+      const frac = 0.22 + (b / branches) * 0.65;
+      const spread = (14 + dPx * 0.42) * dir * (0.7 + (b % 3) * 0.22);
+      ctx.beginPath();
+      ctx.moveTo(tx, ty + dPx * frac * 0.6);
+      ctx.quadraticCurveTo(tx + spread * 0.55, ty + dPx * frac, tx + spread, ty + dPx * frac + 8);
+      ctx.stroke();
+    }
+
+    // Soil anchor zone glow
+    if (sp.native && ui.year >= 5) {
+      ctx.fillStyle = "rgba(52, 211, 153, 0.14)";
+      ctx.beginPath();
+      ctx.ellipse(tx, ty + dPx * 0.48, dPx * 0.65, dPx * 0.45, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Trunk
+    ctx.strokeStyle = "#6e472d"; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx, ty - cPx * 0.75); ctx.stroke();
+
+    // Canopy
+    ctx.fillStyle = sp.native ? (drought ? "#2f855a" : "#22a06b") : "#d97706";
+    if (sp.shape === "broadleaf") {
+      ctx.beginPath(); ctx.arc(tx, ty - cPx * 1.0, cPx * 0.65, 0, Math.PI * 2); ctx.fill();
+    } else if (sp.shape === "cypress") {
+      ctx.beginPath(); ctx.ellipse(tx, ty - cPx * 1.15, cPx * 0.34, cPx * 0.92, 0, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(tx, ty - cPx * 1.9);
+      ctx.lineTo(tx - cPx * 0.68, ty - cPx * 0.35);
+      ctx.lineTo(tx + cPx * 0.68, ty - cPx * 0.35);
+      ctx.closePath(); ctx.fill();
+    }
+  });
+
+  // Runoff arrow along slope
+  const arrowLen = 28 + pm.runoff * 68;
+  ctx.strokeStyle = pm.runoff > 0.55 ? "#ef4444" : (pm.runoff > 0.35 ? "#f59e0b" : "#34d399");
+  ctx.lineWidth = 2.2;
+  const ax = 18, ay = slopeY(ax) - 4;
+  const bx = ax + arrowLen, by = slopeY(bx) - 4;
+  ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+  ctx.fillStyle = ctx.strokeStyle;
+  ctx.beginPath(); ctx.arc(bx, by, 3, 0, Math.PI * 2); ctx.fill();
+
+  // Labels
+  ctx.fillStyle = "#e2f5ea";
+  ctx.font = "700 10.5px monospace";
+  ctx.fillText(`Eğim: ${parcel.slope}°`, 12, 18);
+  ctx.fillText(`Yıl: ${yearLabel(ui.year)}`, 12, 32);
+  ctx.fillStyle = "rgba(255,255,255,0.75)";
+  ctx.font = "600 9.5px Inter, sans-serif";
+  ctx.fillText(`Ana Kaya`, 12, h - 7);
+
+  document.getElementById("crossRootBadge").textContent = `${rootDepthM.toFixed(1)} m kök`;
+  document.getElementById("crossRunoffText").textContent = `Yüzey akışı: %${Math.round(pm.runoff * 100)} (${pm.runoff > 0.55 ? "Yüksek" : pm.runoff > 0.35 ? "Orta" : "Kontrollü"})`;
+  document.getElementById("crossRetainText").textContent = `Tutulan toprak: ${soilKg} kg/yıl/ağaç`;
+}
+
+/* ============================================================================
+   7. UI RENDERING: INSPECTOR, VETO ENGINE, PARCEL CHIPS, MAP HUD
+   ============================================================================ */
+function selectParcel(id) {
+  ui.selectedParcelId = id;
+  const p = getParcel(id);
+  if (!p.isSteppeVeto && p.recommended && !p.allowedSpecies.includes(ui.selectedSpeciesId)) {
+    ui.selectedSpeciesId = p.recommended;
+  }
+  renderAll();
+}
+
+function renderMapHUD() {
+  const ticker = document.getElementById("weatherTicker");
+  const wText = document.getElementById("weatherText");
+  if (ui.climate === "drought") {
+    ticker.classList.add("drought");
+    wText.innerHTML = `<strong>Kurak Yıl (+2°C Senaryo)</strong> · 34°C · Nem %26 · 21 gündür yağış yok — Stres Uyarısı Aktif`;
+  } else {
+    ticker.classList.remove("drought");
+    wText.innerHTML = `<strong>Göller Yöresi İstasyonu</strong> · 18°C · Nem %54 · Yağış Normal — İdeal Dikim Nem Aralığı`;
+  }
+
+  // Parcel quick chips
+  document.getElementById("parcelQuickBar").innerHTML = store.parcels.map(p => {
+    const pm = computeParcelMetrics(p);
+    return `<button class="parcel-chip ${p.id === ui.selectedParcelId ? "active" : ""}" data-select-parcel="${p.id}">
+      <span class="dot-risk" style="background:${riskHex(pm.riskKey)}"></span>
+      ${p.id} · ${p.name}
+    </button>`;
+  }).join("");
+
+  // Basin KPI strip
+  const totalPlanted = store.parcels.reduce((s, p) => s + p.planted, 0);
+  const totalQuota = store.parcels.reduce((s, p) => s + p.quota, 0);
+  const avgErosion = Math.round(
+    store.parcels.filter(p => !p.isSteppeVeto).reduce((s, p) => s + computeParcelMetrics(p).erosion, 0) /
+    Math.max(1, store.parcels.filter(p => !p.isSteppeVeto).length)
+  );
+  const baseAvg = Math.round(
+    store.parcels.filter(p => !p.isSteppeVeto).reduce((s, p) => s + p.baseRisk, 0) /
+    Math.max(1, store.parcels.filter(p => !p.isSteppeVeto).length)
+  );
+  const totalSoilTon = Math.round(store.trees.reduce((s, t) => s + computeTreeStats(t).soilKg, 0) / 100) / 10;
+
+  document.getElementById("mapKpiStrip").innerHTML = `
+    <div class="mini-kpi">
+      <div class="mini-kpi-label">Ort. Erozyon Riski</div>
+      <div class="mini-kpi-val" style="color:${riskHex(avgErosion >= 75 ? "critical" : avgErosion >= 55 ? "high" : avgErosion >= 36 ? "medium" : "stable")}">${avgErosion}/100</div>
+      <div class="mini-kpi-sub">${ui.year === 0 ? "Başlangıç değeri" : `${baseAvg - avgErosion} puan düşüş`}</div>
+    </div>
+    <div class="mini-kpi">
+      <div class="mini-kpi-label">Onaylı Fidan / Kota</div>
+      <div class="mini-kpi-val">${totalPlanted.toLocaleString("tr-TR")}</div>
+      <div class="mini-kpi-sub">Toplam kota: ${totalQuota.toLocaleString("tr-TR")}</div>
+    </div>
+    <div class="mini-kpi">
+      <div class="mini-kpi-label">İsimlendirilmiş Ağaç</div>
+      <div class="mini-kpi-val">${store.trees.length}</div>
+      <div class="mini-kpi-sub">Canlı Yaşam Kartı</div>
+    </div>
+    <div class="mini-kpi">
+      <div class="mini-kpi-label">Yıllık Toprak Tutma</div>
+      <div class="mini-kpi-val">${totalSoilTon.toFixed(1)} t</div>
+      <div class="mini-kpi-sub">${yearLabel(ui.year)} tahmini</div>
+    </div>
+  `;
+
+  // Legend updates
+  const lTitle = document.getElementById("legendTitle");
+  const lBar = document.getElementById("legendBar");
+  const lTicks = document.getElementById("legendTicks");
+  document.getElementById("legendYearTag").textContent = `${yearLabel(ui.year)} · ${ui.climate === "drought" ? "+2°C" : "Normal"}`;
+
+  if (ui.layer === "erosion") {
+    lTitle.textContent = "Erozyon Risk Skoru";
+    lBar.style.background = "linear-gradient(90deg, #22c55e 0%, #eab308 38%, #f97316 70%, #ef4444 100%)";
+    lTicks.innerHTML = "<span>Stabilize</span><span>Orta</span><span>Yüksek</span><span>Kritik</span>";
+  } else if (ui.layer === "slope") {
+    lTitle.textContent = "Arazi Eğim Açısı (°)";
+    lBar.style.background = "linear-gradient(90deg, #24606e 0%, #eab308 50%, #f05634 100%)";
+    lTicks.innerHTML = "<span>0° Düz</span><span>18°</span><span>35°+ Dik</span>";
+  } else if (ui.layer === "runoff") {
+    lTitle.textContent = "Yüzey Akışı Katsayısı";
+    lBar.style.background = "linear-gradient(90deg, #142d2a 0%, #38bdf8 55%, #ef5252 100%)";
+    lTicks.innerHTML = "<span>Emilim</span><span>Akış</span><span>Taşkın Riski</span>";
+  } else if (ui.layer === "ndvi") {
+    lTitle.textContent = "Sentinel-2 NDVI İndeksi";
+    lBar.style.background = "linear-gradient(90deg, #8a6244 0%, #b5c452 45%, #16b35c 100%)";
+    lTicks.innerHTML = "<span>0.12 Çıplak</span><span>0.40</span><span>0.75 Yoğun</span>";
+  } else {
+    lTitle.textContent = "Eşyükselti (Kontur)";
+    lBar.style.background = "linear-gradient(90deg, #1f342b 0%, #4d7a64 50%, #99d8b5 100%)";
+    lTicks.innerHTML = "<span>890 m</span><span>1100 m</span><span>1320 m</span>";
+  }
+}
+
+function renderInspector() {
+  const parcel = getParcel(ui.selectedParcelId);
+  const pm = computeParcelMetrics(parcel);
+  const pct = parcel.quota > 0 ? Math.min(100, Math.round((parcel.planted / parcel.quota) * 100)) : 0;
+
+  document.getElementById("parcelCard").innerHTML = `
+    <div class="card-head">
+      <div>
+        <div class="card-title">${parcel.id} · ${parcel.name}</div>
+        <div class="card-sub">${parcel.category} · <strong>${parcel.org}</strong></div>
+      </div>
+      <span class="risk-badge risk-${pm.riskKey}">${pm.riskLabel}</span>
+    </div>
+    <p style="margin:0 0 8px; font-size:11.5px; color:var(--text-soft);">${parcel.desc}</p>
+    <div class="telemetry-grid">
+      <div class="tel-box"><div class="tel-k">Eğim</div><div class="tel-v">${parcel.slope}°</div></div>
+      <div class="tel-box"><div class="tel-k">Risk (${yearLabel(ui.year)})</div><div class="tel-v" style="color:${riskHex(pm.riskKey)}">${pm.erosion}/100</div></div>
+      <div class="tel-box"><div class="tel-k">NDVI</div><div class="tel-v" style="color:#6ee7b7">${pm.ndvi.toFixed(2)}</div></div>
+      <div class="tel-box"><div class="tel-k">Yüzey Akışı</div><div class="tel-v">${pm.runoff.toFixed(2)}</div></div>
+      <div class="tel-box"><div class="tel-k">Rakım</div><div class="tel-v">${parcel.elev} m</div></div>
+      <div class="tel-box"><div class="tel-k">Organik M.</div><div class="tel-v">%${parcel.organicPct}</div></div>
+    </div>
+    <div style="font-size:10.5px; color:var(--text-muted); font-family:var(--mono); margin-bottom:6px;">
+      GPS: ${parcel.coords} · Toprak: ${parcel.soil}
+    </div>
+    ${parcel.isSteppeVeto ? "" : `
+      <div class="quota-wrap">
+        <div class="quota-row"><span>Onaylı Fidan Kotası</span><strong>${parcel.planted} / ${parcel.quota} (%${pct})</strong></div>
+        <div class="progress"><div class="progress-bar" style="width:${pct}%"></div></div>
+      </div>
+    `}
+  `;
+
+  // Populate species select
+  const sel = document.getElementById("speciesSelect");
+  sel.innerHTML = SPECIES.map(sp => {
+    const allowed = parcel.allowedSpecies.includes(sp.id);
+    const tag = !sp.native ? "⚠ Egzotik (Veto)" : (allowed ? "✓ Onaylı Yerel" : "○ Başka Parsel");
+    return `<option value="${sp.id}" ${sp.id === ui.selectedSpeciesId ? "selected" : ""}>${sp.name} — ${tag}</option>`;
+  }).join("");
+
+  const sp = getSpecies(ui.selectedSpeciesId);
+  const vetoBox = document.getElementById("vetoContainer");
+  const formBody = document.getElementById("plantFormBody");
+  const btnPlant = document.getElementById("btnPlantTree");
+
+  // Case A: Natural Steppe / Grassland Veto Parcel
+  if (parcel.isSteppeVeto) {
+    vetoBox.innerHTML = `
+      <div class="veto-box">
+        <div class="veto-title">⛔ EKOLOJİK VETO: DOĞAL BOZKIR KORUMA ALANI</div>
+        <div style="color:#fecaca; line-height:1.45; margin-bottom:8px;">
+          Bu parselde ağaçlandırma <strong>bilimsel gerekçeyle engellenmiştir</strong>. Doğal stepler, ormanlardan farklı olarak karbonu toprak altında tutar ve endemik geven/ot florası barındırır. Fidan dikmek için toprak sürmek erozyonu ve karbon salımını artırır.
+        </div>
+        <button class="btn btn-danger-outline btn-sm btn-block" id="btnJumpApproved">
+          Önerilen Onaylı Alana Geç: P-101 · Davraz Etekleri
+        </button>
+      </div>
+    `;
+    formBody.style.opacity = "0.4";
+    formBody.style.pointerEvents = "none";
+    document.getElementById("btnJumpApproved").onclick = () => selectParcel("P-101");
+    renderCrossSection();
+    return;
+  }
+
+  formBody.style.opacity = "1";
+  formBody.style.pointerEvents = "auto";
+
+  // Case B: Exotic / Incompatible Species Veto
+  const isAllowed = parcel.allowedSpecies.includes(sp.id);
+  const recSp = getSpecies(parcel.recommended || parcel.allowedSpecies[0]);
+
+  if (!sp.native) {
+    vetoBox.innerHTML = `
+      <div class="veto-box">
+        <div class="veto-title">⛔ EKOLOJİK VETO: ${sp.name.toUpperCase()}</div>
+        <div style="color:#fecaca; margin-bottom:6px;">
+          <strong>Gerekçe:</strong> ${sp.vetoReason}
+        </div>
+        <div style="font-family:var(--mono); font-size:10.5px; color:#fca5a5; margin-bottom:8px;">
+          Kurak +2°C Yaşama Oranı: %${sp.survDrought} (Önerilen ${recSp.name}: %${recSp.survDrought})
+        </div>
+        <button class="btn btn-primary btn-sm btn-block" id="btnApplyRec">
+          Tek Tıkla Doğru Yerel Türü Seç: ${recSp.name}
+        </button>
+      </div>
+    `;
+    btnPlant.disabled = true;
+    document.getElementById("btnApplyRec").onclick = () => {
+      ui.selectedSpeciesId = recSp.id;
+      renderInspector();
+      renderCrossSection();
+    };
+  } else if (!isAllowed) {
+    vetoBox.innerHTML = `
+      <div class="veto-caution">
+        <strong>⚠ Parsel-Tür Uyumsuzluğu (Veto):</strong> ${sp.name} yerli bir türdür ancak <strong>${parcel.name}</strong> (${parcel.elev} m, ${parcel.soil}) için ${parcel.org} tarafından onaylı listede değildir.
+        <div style="margin-top:7px;">
+          <button class="btn btn-secondary btn-sm" id="btnApplyRec">Onaylı Alternatifi Seç: ${recSp.name}</button>
+        </div>
+      </div>
+    `;
+    btnPlant.disabled = true;
+    document.getElementById("btnApplyRec").onclick = () => {
+      ui.selectedSpeciesId = recSp.id;
+      renderInspector();
+      renderCrossSection();
+    };
+  } else {
+    vetoBox.innerHTML = `
+      <div class="veto-ok">
+        ✓ <strong>Ekolojik Onay Verildi:</strong> ${sp.name} (<em>${sp.latin}</em>) — ${parcel.org} onaylı yerel tür. ${sp.note}
+      </div>
+    `;
+    btnPlant.disabled = parcel.planted >= parcel.quota;
+  }
+
+  // Impact preview
+  const drought = ui.climate === "drought";
+  const soil = Math.round(lerp3(sp.soilRetain, Math.max(ui.year, 5)) * (drought ? 0.78 : 1));
+  const rad = lerp3(sp.canopyRad, Math.max(ui.year, 5)) * (drought ? 0.78 : 1);
+  const surv = drought ? sp.survDrought : sp.survNormal;
+  document.getElementById("prevSoil").textContent = `${soil} kg`;
+  document.getElementById("prevShade").textContent = `${(Math.PI * rad * rad).toFixed(1)} m²`;
+  document.getElementById("prevSurv").textContent = `%${surv}`;
+  document.getElementById("prevSurv").style.color = surv >= 75 ? "#6ee7b7" : "#f87171";
+
+  renderCrossSection();
+}
+
+/* ============================================================================
+   8. VIEW 2: MY TREES & LIFE CARDS
+   ============================================================================ */
+function buildSparkSVG(points, liveVal, drought) {
+  const vals = points.concat([liveVal]);
+  const w = 260, h = 48;
+  const maxV = 0.85, minV = 0.08;
+  const sx = i => 8 + (i / (vals.length - 1)) * (w - 16);
+  const sy = v => h - 8 - ((Math.max(minV, Math.min(maxV, v)) - minV) / (maxV - minV)) * (h - 14);
+  const d = vals.map((v, i) => `${i === 0 ? "M" : "L"}${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
+  const area = `${d} L${sx(vals.length - 1).toFixed(1)},${h - 4} L${sx(0).toFixed(1)},${h - 4} Z`;
+  const stroke = drought ? "#fb923c" : "#34d399";
+  const fill = drought ? "rgba(251,146,60,0.16)" : "rgba(52,211,153,0.16)";
+  const threshY = sy(0.30).toFixed(1);
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:48px;display:block;">
+    <line x1="6" y1="${threshY}" x2="${w - 6}" y2="${threshY}" stroke="rgba(255,255,255,0.16)" stroke-dasharray="3,3" stroke-width="1"/>
+    <path d="${area}" fill="${fill}"/>
+    <path d="${d}" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${sx(vals.length - 1).toFixed(1)}" cy="${sy(liveVal).toFixed(1)}" r="3.4" fill="${stroke}" stroke="#07100c" stroke-width="1.5"/>
+  </svg>`;
+}
+
+function renderTreesView() {
+  document.getElementById("navTreeCount").textContent = store.trees.length;
+
+  const pFilter = document.getElementById("treeParcelFilter");
+  const curFilter = pFilter.value || "all";
+  pFilter.innerHTML = `<option value="all">Tüm Parseller</option>` +
+    store.parcels.filter(p => !p.isSteppeVeto).map(p => `<option value="${p.id}" ${p.id === curFilter ? "selected" : ""}>${p.id} · ${p.name}</option>`).join("");
+
+  const q = (document.getElementById("treeSearch").value || "").toLowerCase().trim();
+  const filtered = store.trees.filter(t => {
+    if (curFilter !== "all" && t.parcelId !== curFilter) return false;
+    if (q && !(t.name.toLowerCase().includes(q) || t.id.toLowerCase().includes(q) || t.donor.toLowerCase().includes(q) || (t.note || "").toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  const drought = ui.climate === "drought";
+  const totSoil = store.trees.reduce((s, t) => s + computeTreeStats(t).soilKg, 0);
+  const totShade = store.trees.reduce((s, t) => s + computeTreeStats(t).shadeM2, 0);
+  const avgSurv = Math.round(store.trees.reduce((s, t) => s + computeTreeStats(t).surv, 0) / Math.max(1, store.trees.length));
+
+  document.getElementById("treesKpiRow").innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-card-label">İsimlendirilmiş Toplam Ağaç</div>
+      <div class="kpi-card-val">${store.trees.length}</div>
+      <div class="kpi-card-delta">Tümü QR &amp; GPS doğrulamalı</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-card-label">Tutulan Toprak (${yearLabel(ui.year)})</div>
+      <div class="kpi-card-val" style="color:#6ee7b7">${totSoil.toLocaleString("tr-TR")} kg</div>
+      <div class="kpi-card-delta">Yıllık tahmini kök tutma katkısı</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-card-label">Toplam Gölge Alanı</div>
+      <div class="kpi-card-val">${totShade.toFixed(1)} m²</div>
+      <div class="kpi-card-delta">Buharlaşmayı azaltan örtü</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-card-label">Ort. Yaşama Dayanıklılığı</div>
+      <div class="kpi-card-val" style="color:${drought ? "#fdba74" : "#86efac"}">%${avgSurv}</div>
+      <div class="kpi-card-delta">${drought ? "Kurak (+2°C) stres senaryosu" : "Normal yağış rejimi"}</div>
+    </div>
+  `;
+
+  document.getElementById("treeClimateBanner").textContent =
+    drought ? "☀ Aktif hava durumu tetikleyicisi: 21 gündür yağış yok (+2°C ısı dalgası)" : "☁ Aktif hava durumu tetikleyicisi: Nem %54 · Normal büyüme";
+
+  document.getElementById("treesGrid").innerHTML = filtered.map(tr => {
+    const p = getParcel(tr.parcelId);
+    const st = computeTreeStats(tr);
+    return `
+      <article class="life-card">
+        <div class="life-head">
+          <div>
+            <div class="life-name">${tr.name}</div>
+            <div class="life-meta">${tr.id} · ${st.sp.name} · ${tr.plantedAt}</div>
+          </div>
+          <span class="status-badge ${st.badgeClass}">${st.badgeText}</span>
+        </div>
+
+        <div style="font-size:11.5px; color:var(--text-muted);">
+          <strong style="color:var(--text-soft);">${p.id} · ${p.name}</strong> (${p.coords}) · ${tr.occasion} · ${tr.donor}
+        </div>
+
+        ${tr.note ? `<div class="life-note">"${tr.note}"</div>` : ""}
+
+        <div class="life-metrics">
+          <div class="tel-box"><div class="tel-k">Toprak Tutma</div><div class="tel-v" style="color:#6ee7b7">${st.soilKg} kg</div></div>
+          <div class="tel-box"><div class="tel-k">Kök Derinliği</div><div class="tel-v">${st.rootM.toFixed(1)} m</div></div>
+          <div class="tel-box"><div class="tel-k">Gölge / Sağ kalım</div><div class="tel-v">${st.shadeM2.toFixed(1)}m² · %${st.surv}</div></div>
+        </div>
+
+        <div class="ndvi-box">
+          <div class="ndvi-head">
+            <span>NDVI Sağlık Trendi (Sentinel-2)</span>
+            <strong style="font-family:var(--mono); color:${drought ? "#fdba74" : "#6ee7b7"};">NDVI ${st.liveNdvi.toFixed(2)} (${yearLabel(ui.year)})</strong>
+          </div>
+          ${buildSparkSVG(tr.ndviHistory, st.liveNdvi, drought)}
+        </div>
+
+        <div style="font-size:10.5px; color:var(--text-muted);">Son Doğrulama: ${tr.lastVerified}</div>
+
+        <div class="life-actions">
+          <button class="btn btn-primary btn-sm" style="flex:1;" data-open-qr="${tr.id}">QR Hediye Kartı</button>
+          <button class="btn btn-secondary btn-sm" data-goto-parcel="${tr.parcelId}">Haritada Göster</button>
+        </div>
+      </article>
+    `;
+  }).join("") || `<div class="card" style="grid-column:1/-1;text-align:center;padding:30px;color:var(--text-muted);">Aramanızla eşleşen ağaç bulunamadı.</div>`;
+}
+
+/* ============================================================================
+   9. VIEW 3: INSTITUTION / AUTHORITY PANEL
+   ============================================================================ */
+function renderAdminView() {
+  const role = document.getElementById("roleFilter").value || "all";
+  const parcels = role === "all" ? store.parcels : store.parcels.filter(p => p.org === role);
+  const activeParcels = parcels.filter(p => !p.isSteppeVeto);
+  const totalQuota = activeParcels.reduce((s, p) => s + p.quota, 0);
+  const totalPlanted = activeParcels.reduce((s, p) => s + p.planted, 0);
+  const avgSurv = store.audit.length
+    ? Math.round(store.audit.reduce((s, a) => s + a.surv, 0) / store.audit.length)
+    : 89;
+  const criticalCount = activeParcels.filter(p => computeParcelMetrics(p).erosion >= 70).length;
+
+  document.getElementById("adminKpiRow").innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-card-label">Yönetilen Parsel</div>
+      <div class="kpi-card-val">${parcels.length}</div>
+      <div class="kpi-card-delta">${activeParcels.length} aktif · ${parcels.length - activeParcels.length} step koruma</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-card-label">Onaylı Dikim / Kota</div>
+      <div class="kpi-card-val">${totalPlanted.toLocaleString("tr-TR")}</div>
+      <div class="kpi-card-delta">Toplam kota: ${totalQuota.toLocaleString("tr-TR")} fidan</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-card-label">3–5 Yıl Yaşama Oranı</div>
+      <div class="kpi-card-val" style="color:#6ee7b7">%${avgSurv}</div>
+      <div class="kpi-card-delta">Ekolojik veto sonrası saha ortalaması</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-card-label">Kritik Müdahale Bekleyen</div>
+      <div class="kpi-card-val" style="color:${criticalCount ? "#fca5a5" : "#86efac"}">${criticalCount}</div>
+      <div class="kpi-card-delta">${yearLabel(ui.year)} risk ≥ 70 parsel</div>
+    </div>
+  `;
+
+  document.getElementById("adminYearHint").textContent = `${yearLabel(ui.year)} / ${ui.climate === "drought" ? "Kurak (+2°C)" : "Normal"}`;
+
+  // Allowed species checkboxes for new parcel form
+  const checksEl = document.getElementById("npSpeciesChecks");
+  if (!checksEl.dataset.ready) {
+    checksEl.innerHTML = SPECIES.filter(s => s.native).map(s => `
+      <label class="check-pill">
+        <input type="checkbox" name="npSp" value="${s.id}" ${["cedrus", "pinus_nigra", "quercus"].includes(s.id) ? "checked" : ""} />
+        <span>${s.name}</span>
+      </label>
+    `).join("");
+    checksEl.dataset.ready = "1";
+  }
+
+  // NDVI update parcel select
+  const nvSel = document.getElementById("nvParcel");
+  const prevNv = nvSel.value;
+  nvSel.innerHTML = store.parcels.map(p => `<option value="${p.id}" ${p.id === prevNv ? "selected" : ""}>${p.id} · ${p.name}</option>`).join("");
+
+  // Survival chart SVG (Native vs Exotic under Normal & +2°C Drought)
+  const chartList = SPECIES.slice(0, 6).concat([SPECIES[7]]);
+  document.getElementById("survivalChartBox").innerHTML = chartList.map(sp => `
+    <div style="margin-bottom:7px;">
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px;">
+        <span style="color:${sp.native ? "var(--text-soft)" : "#fca5a5"}">${sp.name.replace(" (Egzotik — Veto Testi)", " (Veto)")}</span>
+        <span style="font-family:var(--mono);font-size:10.5px;">Normal %${sp.survNormal} · +2°C %${sp.survDrought}</span>
+      </div>
+      <div style="display:flex;gap:3px;height:7px;">
+        <div style="width:${sp.survNormal}%;background:${sp.native ? "#34d399" : "#9ca3af"};border-radius:3px;"></div>
+      </div>
+      <div style="display:flex;gap:3px;height:6px;margin-top:2px;">
+        <div style="width:${sp.survDrought}%;background:${sp.native ? "#f59e0b" : "#ef4444"};border-radius:3px;"></div>
+      </div>
+    </div>
+  `).join("") + `<div style="font-size:10px;color:var(--text-muted);margin-top:6px;">■ Üst çubuk: Normal Yıl · ■ Alt çubuk: Kurak Yıl (+2°C)</div>`;
+
+  // Table
+  document.getElementById("adminParcelTable").innerHTML = `
+    <thead>
+      <tr>
+        <th>Kod</th><th>Parsel</th><th>Yetkili</th><th>Eğim</th><th>Bugün → ${yearLabel(ui.year)}</th><th>NDVI</th><th>Kota</th><th>Durum</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${parcels.map(p => {
+        const pm = computeParcelMetrics(p);
+        return `<tr>
+          <td style="font-family:var(--mono);font-weight:700;">${p.id}</td>
+          <td><strong>${p.name}</strong><div style="font-size:10.5px;color:var(--text-muted);">${p.category}</div></td>
+          <td>${p.org}</td>
+          <td style="font-family:var(--mono);">${p.slope}°</td>
+          <td style="font-family:var(--mono);">${p.baseRisk} → <strong style="color:${riskHex(pm.riskKey)}">${pm.erosion}</strong></td>
+          <td style="font-family:var(--mono);color:#6ee7b7;">${pm.ndvi.toFixed(2)}</td>
+          <td style="font-family:var(--mono);">${p.isSteppeVeto ? "Veto" : `${p.planted}/${p.quota}`}</td>
+          <td><span class="risk-badge risk-${pm.riskKey}">${pm.riskLabel}</span></td>
+        </tr>`;
+      }).join("")}
+    </tbody>
+  `;
+
+  // Audit log
+  document.getElementById("auditLogList").innerHTML = store.audit.slice(0, 8).map(a => {
+    const p = getParcel(a.parcelId);
+    return `
+      <div class="audit-item">
+        <span class="audit-dot"></span>
+        <div style="flex:1;">
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <strong>${a.parcelId} · ${p.name} — <span style="color:#6ee7b7;">${a.org}</span></strong>
+            <span style="font-family:var(--mono);font-size:11px;color:var(--text-muted);">${a.date} · NDVI ${Number(a.ndvi).toFixed(2)} · Yaşama %${a.surv}</span>
+          </div>
+          <div style="color:var(--text-soft);font-size:11.5px;margin-top:2px;">${a.note}</div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">Kaynak: ${a.source}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* ============================================================================
+   10. VIEW 4: BUSINESS MODEL SIMULATOR & WIDGET
+   ============================================================================ */
+function renderBizSim() {
+  const b2c = Number(document.getElementById("simB2c").value);
+  const b2b = Number(document.getElementById("simB2b").value);
+  const b2g = Number(document.getElementById("simB2g").value);
+  const stk = Number(document.getElementById("simStk").value);
+
+  document.getElementById("simB2cLbl").textContent = b2c.toLocaleString("tr-TR");
+  document.getElementById("simB2bLbl").textContent = b2b.toLocaleString("tr-TR");
+  document.getElementById("simB2gLbl").textContent = b2g;
+  document.getElementById("simStkLbl").textContent = stk;
+
+  // Revenue logic:
+  // B2C: 45 TL net service fee per gift card
+  // B2B: 18 TL net platform fee per checkout order + 150K annual SaaS base (scaled mildly)
+  // B2G: 180.000 TL annual license per municipality/campus
+  // STK: 95.000 TL annual partner parcel analytics & infrastructure
+  const rev = b2c * 45 + b2b * 18 + b2g * 180000 + stk * 95000;
+  const trees = b2c + b2b + b2g * 2200 + stk * 1800;
+  const soilTon = Math.round((trees * 185) / 1000);
+
+  document.getElementById("simRevenue").textContent = fmtTL(rev);
+  document.getElementById("simTrees").textContent = trees.toLocaleString("tr-TR");
+  document.getElementById("simSoil").textContent = `${soilTon.toLocaleString("tr-TR")} ton`;
+}
+
+/* ============================================================================
+   11. QR GIFT CARD MODAL
+   ============================================================================ */
+function buildQrPayload(tr, mode) {
+  const p = getParcel(tr.parcelId);
+  const st = computeTreeStats(tr, 20, "normal");
+  const isHosted = location.protocol === "http:" || location.protocol === "https:";
+  const activeMode = mode || ui.qrMode || (isHosted ? "web" : "maps");
+
+  if (activeMode === "maps") {
+    return {
+      mode: "maps",
+      payload: `https://maps.google.com/?q=${p.lat},${p.lng}`,
+      caption: "Google Maps uydu konumu",
+      isUrl: true
+    };
+  }
+  if (activeMode === "web") {
+    if (isHosted) {
+      const qs = new URLSearchParams({
+        t: tr.id,
+        p: tr.parcelId,
+        s: tr.speciesId,
+        n: tr.name.slice(0, 22),
+        d: (tr.donor || "").slice(0, 18)
+      }).toString();
+      const fullUrl = `${location.origin}${location.pathname}?${qs}`;
+      // Fit cleanly inside QR Version 5 (106 byte limit)
+      const shortUrl = fullUrl.length <= 104 ? fullUrl : `${location.origin}${location.pathname}?t=${tr.id}`;
+      return {
+        mode: "web",
+        payload: shortUrl,
+        caption: "Canlı Kökİz ağacını açar",
+        isUrl: true
+      };
+    }
+    return {
+      mode: "web",
+      payload: `https://maps.google.com/?q=${p.lat},${p.lng}`,
+      caption: "Site yerelde (file://) — Maps açılır",
+      isUrl: true,
+      localFallback: true
+    };
+  }
+  // Offline readable text certificate (works even in airplane mode)
+  const text = `KokIz ${tr.id} | ${tr.name} | ${st.sp.name} | ${p.id} ${p.name} | ${st.soilKg}kg toprak | ${p.lat},${p.lng}`;
+  return {
+    mode: "card",
+    payload: text.slice(0, 102),
+    caption: "Çevrimdışı ağaç künyesi",
+    isUrl: false
+  };
+}
+
+function openQrModal(treeId, mode) {
+  const tr = store.trees.find(t => t.id === treeId);
+  if (!tr) return;
+  ui.activeModalTreeId = treeId;
+  const p = getParcel(tr.parcelId);
+  const st = computeTreeStats(tr, 20, "normal");
+  const qrInfo = buildQrPayload(tr, mode);
+  ui.qrMode = qrInfo.mode;
+  ui.activeQrPayload = qrInfo.payload;
+  const qrSvg = QRGen.toSVG(qrInfo.payload, "#000000", "#ffffff");
+
+  document.getElementById("giftCardContent").innerHTML = `
+    <div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <span class="badge-skh">Kökİz · Canlı Dijital İkiz Sertifikası</span>
+        <span style="font-family:var(--mono);font-size:10.5px;color:#6ee7b7;">${tr.id}</span>
+      </div>
+      <div style="font-size:24px;font-weight:900;letter-spacing:-0.02em;color:#ecfdf5;">${tr.name}</div>
+      <div style="font-size:12.5px;color:#a7f3d0;margin:2px 0 12px;">${st.sp.name} (<em>${st.sp.latin}</em>) · ${tr.occasion}</div>
+
+      ${tr.note ? `<div style="font-style:italic;border-left:3px solid #34d399;padding:6px 10px;background:rgba(0,0,0,0.22);border-radius:0 8px 8px 0;font-size:12.5px;margin-bottom:12px;color:#e6f6ec;">"${tr.note}"</div>` : ""}
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11.5px;margin-bottom:10px;">
+        <div><span style="color:#8fa898;">Parsel &amp; Yetkili:</span><br/><strong>${p.id} · ${p.name} (${p.org})</strong></div>
+        <div><span style="color:#8fa898;">Sahiplenen:</span><br/><strong>${tr.donor}</strong></div>
+        <div><span style="color:#8fa898;">Koordinat:</span><br/><strong style="font-family:var(--mono);">${p.coords}</strong></div>
+        <div><span style="color:#8fa898;">20 Yıl Etkisi:</span><br/><strong style="color:#6ee7b7;">~${st.soilKg} kg toprak · %${st.surv} yaşama</strong></div>
+      </div>
+
+      <div style="font-size:10px;color:#8fa898;">Dikim: ${tr.plantedAt} · Son doğrulama: ${tr.lastVerified}</div>
+    </div>
+
+    <div class="gift-qr-wrap">
+      ${qrSvg}
+      <div class="gift-qr-code" style="color:#000000;">${tr.id}</div>
+      <div style="font-size:9px;color:#334155;margin-top:1px;">${qrInfo.caption}</div>
+    </div>
+  `;
+
+  document.querySelectorAll("[data-qr-mode]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.qrMode === qrInfo.mode);
+  });
+
+  const testLink = document.getElementById("btnTestQrLink");
+  if (qrInfo.isUrl) {
+    testLink.style.display = "inline-flex";
+    testLink.href = qrInfo.payload;
+  } else {
+    testLink.style.display = "none";
+  }
+
+  document.getElementById("qrPayloadPreview").innerHTML = qrInfo.localFallback
+    ? `<strong style="color:#fbbf24;">Not:</strong> Site şu an bilgisayarınızdan (<code>file://</code>) açık olduğu için telefonlar yereldeki dosyaya ulaşamaz. Bu yüzden QR kodu gerçek <strong>Google Maps</strong> uydu konumuna yönlendirir. Netlify Drop'a yüklediğinizde otomatik olarak canlı Kökİz kartını açar.<br/>Kodlanan: ${qrInfo.payload}`
+    : `<strong>Kodlanan gerçek veri:</strong> ${qrInfo.payload}`;
+
+  document.getElementById("qrModal").classList.add("open");
+}
+
+function closeQrModal() {
+  document.getElementById("qrModal").classList.remove("open");
+}
+
+/* ============================================================================
+   12. MASTER RENDER & EVENT WIRING
+   ============================================================================ */
+function renderAll() {
+  renderMapHUD();
+  renderInspector();
+  renderTreesView();
+  renderAdminView();
+  renderBizSim();
+}
+
+// Tabs
+document.querySelectorAll(".nav-tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    ui.tab = btn.dataset.tab;
+    document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${ui.tab}`));
+    renderAll();
+  });
+});
+
+// Time slider & presets
+const yearSlider = document.getElementById("yearSlider");
+function setYear(y) {
+  ui.year = Number(y);
+  yearSlider.value = ui.year;
+  document.getElementById("yearReadout").textContent = yearLabel(ui.year);
+  document.querySelectorAll(".chip-mini[data-year]").forEach(c => c.classList.toggle("active", Number(c.dataset.year) === ui.year));
+  renderAll();
+}
+yearSlider.addEventListener("input", e => setYear(e.target.value));
+document.querySelectorAll(".chip-mini[data-year]").forEach(btn => {
+  btn.addEventListener("click", () => setYear(btn.dataset.year));
+});
+
+// Climate toggle
+document.getElementById("btnClimateNormal").addEventListener("click", () => {
+  ui.climate = "normal";
+  document.getElementById("btnClimateNormal").className = "climate-btn active-normal";
+  document.getElementById("btnClimateDrought").className = "climate-btn";
+  renderAll();
+});
+document.getElementById("btnClimateDrought").addEventListener("click", () => {
+  ui.climate = "drought";
+  document.getElementById("btnClimateNormal").className = "climate-btn";
+  document.getElementById("btnClimateDrought").className = "climate-btn active-drought";
+  renderAll();
+});
+
+// Layer buttons
+document.querySelectorAll(".layer-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    ui.layer = btn.dataset.layer;
+    document.querySelectorAll(".layer-btn").forEach(b => b.classList.toggle("active", b === btn));
+    renderMapHUD();
+  });
+});
+
+// Camera actions
+document.getElementById("btnZoomIn").onclick = () => { ui.zoom = Math.min(1.65, ui.zoom + 0.14); };
+document.getElementById("btnZoomOut").onclick = () => { ui.zoom = Math.max(0.72, ui.zoom - 0.14); };
+document.getElementById("btnRotate").onclick = () => { ui.yaw += 0.45; };
+document.getElementById("btnResetCam").onclick = () => { ui.yaw = -0.64; ui.pitch = 0.72; ui.zoom = 1.0; };
+
+// Parcel chip click delegation
+document.getElementById("parcelQuickBar").addEventListener("click", e => {
+  const b = e.target.closest("[data-select-parcel]");
+  if (b) selectParcel(b.dataset.selectParcel);
+});
+
+// Species dropdown change
+document.getElementById("speciesSelect").addEventListener("change", e => {
+  ui.selectedSpeciesId = e.target.value;
+  renderInspector();
+  renderCrossSection();
+});
+
+// Plant tree & generate QR gift card
+document.getElementById("btnPlantTree").addEventListener("click", () => {
+  const parcel = getParcel(ui.selectedParcelId);
+  const sp = getSpecies(ui.selectedSpeciesId);
+  if (parcel.isSteppeVeto || !sp.native || !parcel.allowedSpecies.includes(sp.id)) return;
+
+  const rawName = document.getElementById("treeNameInput").value.trim();
+  const name = rawName || `${sp.name.split(" ")[0]} İz #${store.trees.length + 1}`;
+  const donor = document.getElementById("donorInput").value.trim() || "Doğa Gönüllüsü";
+  const occasion = document.getElementById("occasionSelect").value;
+  const note = document.getElementById("noteInput").value.trim() || `${parcel.name} yamacında köklerinle toprağı yaşat.`;
+
+  let maxNum = 100;
+  store.trees.forEach(t => {
+    const m = /^KIZ-(\d+)$/.exec(t.id);
+    if (m) maxNum = Math.max(maxNum, Number(m[1]));
+  });
+  const id = `KIZ-${maxNum + 1}`;
+  const { u0, v0, u1, v1 } = parcel.bounds;
+  const tree = {
+    id,
+    name,
+    parcelId: parcel.id,
+    speciesId: sp.id,
+    donor,
+    occasion,
+    note,
+    plantedAt: new Date().toISOString().slice(0, 10),
+    u: lerp(u0 + 0.04, u1 - 0.04, Math.random()),
+    v: lerp(v0 + 0.04, v1 - 0.04, Math.random()),
+    ndviHistory: [parcel.baseNdvi, +(parcel.baseNdvi + 0.03).toFixed(2), +(parcel.baseNdvi + 0.06).toFixed(2)],
+    lastVerified: `${new Date().toISOString().slice(0, 10)} · Dijital İkiz Kaydı (${parcel.org})`
+  };
+
+  store.trees.unshift(tree);
+  parcel.planted = Math.min(parcel.quota, parcel.planted + 1);
+  store.audit.unshift({
+    date: tree.plantedAt,
+    org: parcel.org,
+    parcelId: parcel.id,
+    source: "Kökİz Vatandaş Dikim & GPS Kayıt",
+    ndvi: parcel.baseNdvi,
+    surv: sp.survNormal,
+    note: `"${name}" (${sp.name}) onaylı parsele işlendi. Sahiplenen: ${donor}.`
+  });
+  saveState();
+
+  document.getElementById("treeNameInput").value = "";
+  document.getElementById("noteInput").value = "";
+  renderAll();
+  showToast(`"${name}" ${parcel.id} parseline dikildi ve QR yaşam kartı oluşturuldu!`);
+  openQrModal(tree.id);
+});
+
+// Life cards actions
+document.getElementById("treeSearch").addEventListener("input", renderTreesView);
+document.getElementById("treeParcelFilter").addEventListener("change", renderTreesView);
+document.getElementById("btnJumpTwin").addEventListener("click", () => {
+  document.querySelector('.nav-tab[data-tab="twin"]').click();
+});
+document.getElementById("treesGrid").addEventListener("click", e => {
+  const qrBtn = e.target.closest("[data-open-qr]");
+  if (qrBtn) return openQrModal(qrBtn.dataset.openQr);
+  const goBtn = e.target.closest("[data-goto-parcel]");
+  if (goBtn) {
+    selectParcel(goBtn.dataset.gotoParcel);
+    document.querySelector('.nav-tab[data-tab="twin"]').click();
+  }
+});
+
+// Admin actions
+document.getElementById("roleFilter").addEventListener("change", renderAdminView);
+document.getElementById("btnResetDemo").addEventListener("click", () => {
+  localStorage.removeItem(STORAGE_KEY);
+  store = {
+    parcels: structuredClone(DEFAULT_PARCELS),
+    trees: structuredClone(DEFAULT_TREES),
+    audit: structuredClone(DEFAULT_AUDIT)
+  };
+  ui.selectedParcelId = "P-101";
+  ui.selectedSpeciesId = "cedrus";
+  renderAll();
+  showToast("Demo verileri varsayılan Isparta–Burdur pilot havzasına sıfırlandı.");
+});
+
+document.getElementById("addParcelForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const category = document.getElementById("npCategory").value;
+  const isVeto = category.includes("Bozkır") || category.includes("Step");
+  const checked = Array.from(document.querySelectorAll('input[name="npSp"]:checked')).map(c => c.value);
+  const id = `P-${101 + store.parcels.length}`;
+
+  // Place cleanly inside terrain map
+  const slot = store.parcels.length % 4;
+  const boundsList = [
+    { u0: 0.42, v0: 0.14, u1: 0.56, v1: 0.31 },
+    { u0: 0.42, v0: 0.67, u1: 0.56, v1: 0.85 },
+    { u0: 0.08, v0: 0.42, u1: 0.22, v1: 0.56 },
+    { u0: 0.78, v0: 0.42, u1: 0.92, v1: 0.56 }
+  ];
+  const np = {
+    id,
+    name: document.getElementById("npName").value.trim(),
+    category,
+    org: document.getElementById("npOrg").value,
+    coords: `${(37.55 + Math.random() * 0.32).toFixed(4)}° K, ${(30.32 + Math.random() * 0.56).toFixed(4)}° D`,
+    lat: 37.7, lng: 30.6,
+    elev: Number(document.getElementById("npElev").value),
+    slope: Number(document.getElementById("npSlope").value),
+    soil: document.getElementById("npSoil").value,
+    organicPct: isVeto ? 2.5 : 1.3,
+    runoffCoeff: Math.min(0.88, +(Number(document.getElementById("npSlope").value) / 42).toFixed(2)),
+    baseRisk: isVeto ? 24 : Number(document.getElementById("npRisk").value),
+    baseNdvi: isVeto ? 0.33 : 0.17,
+    quota: isVeto ? 0 : Number(document.getElementById("npQuota").value),
+    planted: 0,
+    isSteppeVeto: isVeto,
+    allowedSpecies: isVeto ? [] : (checked.length ? checked : ["cedrus"]),
+    recommended: isVeto ? null : (checked[0] || "cedrus"),
+    bounds: boundsList[slot],
+    desc: isVeto
+      ? "DOĞAL STEP EKOSİSTEMİ — Kurum tarafından ağaçlandırma dışı koruma alanı ilan edildi."
+      : `${document.getElementById("npOrg").value} tarafından öncelikli restorasyon sahası olarak eklendi.`
+  };
+  store.parcels.push(np);
+  store.audit.unshift({
+    date: new Date().toISOString().slice(0, 10),
+    org: np.org,
+    parcelId: np.id,
+    source: "Kurum Paneli Yeni Parsel Onayı",
+    ndvi: np.baseNdvi,
+    surv: isVeto ? 100 : 90,
+    note: `${np.name} (${np.category}, eğim ${np.slope}°) dijital ikizde yayınlandı.`
+  });
+  saveState();
+  e.target.reset();
+  selectParcel(np.id);
+  showToast(`${np.id} · ${np.name} 3D Dijital İkizde yayınlandı!`);
+});
+
+document.getElementById("ndviUpdateForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const pid = document.getElementById("nvParcel").value;
+  const ndvi = Number(document.getElementById("nvValue").value);
+  const surv = Number(document.getElementById("nvSurv").value);
+  const source = document.getElementById("nvSource").value;
+  const note = document.getElementById("nvNote").value.trim();
+  const p = getParcel(pid);
+  const today = new Date().toISOString().slice(0, 10);
+
+  p.baseNdvi = ndvi;
+  store.trees.forEach(t => {
+    if (t.parcelId === pid) {
+      t.ndviHistory.push(ndvi);
+      if (t.ndviHistory.length > 7) t.ndviHistory.shift();
+      t.lastVerified = `${today} · ${source}`;
+    }
+  });
+  store.audit.unshift({ date: today, org: p.org, parcelId: pid, source, ndvi, surv, note });
+  saveState();
+  document.getElementById("nvNote").value = "";
+  renderAll();
+  showToast(`${pid} için NDVI (${ndvi.toFixed(2)}) doğrulaması tüm Yaşam Kartlarına işlendi!`);
+});
+
+// Business simulator & e-commerce widget
+["simB2c", "simB2b", "simB2g", "simStk"].forEach(id => {
+  document.getElementById(id).addEventListener("input", renderBizSim);
+});
+document.getElementById("widgetToggle").addEventListener("change", e => {
+  const on = e.target.checked;
+  document.getElementById("widgetTotal").textContent = on ? "1.915,00 TL" : "1.850,00 TL";
+  document.getElementById("widgetImpactLine").innerHTML = on
+    ? "✓ Bu sipariş Davraz Yamacı'nda 195 kg toprak kaybını önlemeye katkı sağlar."
+    : "Eklenti seçilmedi. Siparişinizde ağaçlandırma katkısı bulunmuyor.";
+  document.getElementById("widgetImpactLine").style.background = on ? "#d1fae5" : "#e5e7eb";
+  document.getElementById("widgetImpactLine").style.color = on ? "#065f46" : "#4b5563";
+});
+
+// Modal controls
+document.getElementById("btnCloseModal").addEventListener("click", closeQrModal);
+document.getElementById("qrModal").addEventListener("click", e => {
+  if (e.target.id === "qrModal") closeQrModal();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeQrModal();
+});
+document.getElementById("btnPrintCard").addEventListener("click", () => window.print());
+document.querySelectorAll("[data-qr-mode]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (ui.activeModalTreeId) openQrModal(ui.activeModalTreeId, btn.dataset.qrMode);
+  });
+});
+document.getElementById("btnCopyVerifyLink").addEventListener("click", () => {
+  const val = ui.activeQrPayload || "";
+  navigator.clipboard?.writeText(val).catch(() => {});
+  showToast(`QR içeriği kopyalandı: ${val}`);
+});
+
+// Boot
+buildTerrain();
+renderAll();
+requestAnimationFrame(renderTerrainFrame);
+
+// Deep-link: scanning a hosted QR opens that tree's live card immediately (even newly created trees!)
+const qp = new URLSearchParams(location.search);
+const qrTreeId = qp.get("t") || qp.get("tree");
+if (qrTreeId) {
+  let matched = store.trees.find(t => t.id === qrTreeId);
+  if (!matched && qp.get("p") && qp.get("s")) {
+    const p = getParcel(qp.get("p"));
+    matched = {
+      id: qrTreeId,
+      name: qp.get("n") || qrTreeId,
+      parcelId: p.id,
+      speciesId: qp.get("s"),
+      donor: qp.get("d") || "Doğa Gönüllüsü",
+      occasion: "QR Doğrulama",
+      note: `${p.name} yamacında köklerinle toprağı yaşat.`,
+      plantedAt: new Date().toISOString().slice(0, 10),
+      u: (p.bounds.u0 + p.bounds.u1) * 0.5,
+      v: (p.bounds.v0 + p.bounds.v1) * 0.5,
+      ndviHistory: [p.baseNdvi, +(p.baseNdvi + 0.04).toFixed(2), +(p.baseNdvi + 0.08).toFixed(2)],
+      lastVerified: `QR Paylaşım Kaydı (${p.org})`
+    };
+    store.trees.unshift(matched);
+    renderAll();
+  }
+  if (matched) {
+    selectParcel(matched.parcelId);
+    openQrModal(matched.id, "maps");
+  }
+}
+})();
+</script>
+</body>
+</html>

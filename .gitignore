@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/.venv/
+
+# Çalışma verisi ve imza anahtarı (seed'den yeniden oluşur)
+backend/data/
+
+# Editör / sistem
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Yerel araç ayarları
+.claude/

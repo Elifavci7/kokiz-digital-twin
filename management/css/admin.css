@@ -1,0 +1,47 @@
+/* Kökikiz kurum paneli. */
+.page-wrap[hidden] { display: none; }
+.admin-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 16px;
+}
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--text-muted); font-weight: 600; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
+tr:hover td { background: rgba(52, 211, 153, 0.04); }
+tr.benim td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+
+.species-checks { display: flex; flex-wrap: wrap; gap: 6px; }
+.check-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 9px; border-radius: 99px; font-size: 11.5px;
+  background: var(--bg-card-elev); border: 1px solid var(--border); cursor: pointer;
+}
+.check-pill input { accent-color: var(--accent); }
+
+.audit-item { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+.audit-item:last-child { border-bottom: 0; }
+.audit-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); margin-top: 5px; flex-shrink: 0; }
+
+.view-link { color: inherit; text-decoration: none; border-bottom: 1px dashed var(--border-strong); }
+.view-link:hover { color: #6ee7b7; }
+
+.giris-karti { max-width: 440px; margin: 40px auto; padding: 22px; }
+.demo-notu { font-size: 11px; margin: 12px 0 0; }
+.panel-kimlik { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font-size: 12px; }
+.kendi-filtre { display: inline-flex; gap: 6px; align-items: center; color: var(--text-soft); cursor: pointer; }
+.panel-alt { display: flex; gap: 12px; align-items: center; margin: 16px 0 30px; font-size: 11.5px; }
+.durum-sec { min-width: 120px; padding: 4px 8px; }
+
+.tur-satir { margin-bottom: 7px; }
+.tur-ust { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 2px; }
+.tur-veto { color: #fca5a5; }
+.tur-cubuk { height: 7px; background: rgba(255,255,255,0.04); border-radius: 3px; }
+.tur-cubuk.ince { height: 5px; margin-top: 2px; }
+.tur-cubuk > div { height: 100%; border-radius: 3px; }
+
+@media (max-width: 1080px) {
+  .admin-grid { grid-template-columns: 1fr; }
+  .panel-kimlik { align-items: flex-start; }
+}

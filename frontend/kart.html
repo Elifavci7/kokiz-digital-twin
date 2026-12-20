@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kökikiz · Canlı yaşam kartı</title>
+<meta name="robots" content="noindex" />
+<link rel="stylesheet" href="/shared/styles/base.css" />
+<link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="kart-sayfasi">
+<header class="kart-ust">
+  <a href="/" class="kart-marka">Kökikiz <span class="badge-skh">SKH 15.3</span></a>
+  <span class="muted">Adını sen koy, toprağı o tutsun.</span>
+</header>
+
+<main class="kart-govde">
+  <div class="kart-kontrol card">
+    <div class="kart-kontrol-satir">
+      <label for="kartYil">Büyüme yılı: <strong class="mono" id="kartYilEt">Bugün</strong></label>
+      <input type="range" id="kartYil" min="0" max="20" step="1" value="0" />
+    </div>
+    <div class="kart-kontrol-satir">
+      <button class="chip-mini" data-kart-yil="0">Bugün</button>
+      <button class="chip-mini" data-kart-yil="5">5Y</button>
+      <button class="chip-mini" data-kart-yil="20">20Y</button>
+      <span style="flex:1"></span>
+      <button class="chip-mini active" data-kart-senaryo="normal">Normal</button>
+      <button class="chip-mini" data-kart-senaryo="kurak">Kurak +2°C</button>
+    </div>
+  </div>
+
+  <div class="card" id="kartIcerik"><div class="bos-durum">Yaşam kartı yükleniyor…</div></div>
+
+  <p class="muted kart-alt">Parseller, kurum adları ve ölçümler MVP için örnek veridir. Toprak kaybı RUSLE (A = R·K·LS·C·P) ile tahmin edilir. <a href="/" style="color:#6ee7b7;">Haritayı aç</a></p>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/js/kart.js"></script>
+</body>
+</html>
