@@ -22,7 +22,8 @@ SURUM = 2
 def veri_imzasi() -> str:
     """Biçim sürümü + Türkiye taramasının üretimi: tarama yenilenince veri yeniden kurulur."""
     k = turkiye.veri()
-    return f"{SURUM}:{k['kaynak'].get('uretim', '-')}:{len(k['iller'])}"
+    alan = sum(len(i.get("alanlar") or []) for i in k["iller"])
+    return f"{SURUM}:{k['kaynak'].get('uretim', '-')}:{len(k['iller'])}:{alan}"
 
 
 def seed_durumu() -> dict:

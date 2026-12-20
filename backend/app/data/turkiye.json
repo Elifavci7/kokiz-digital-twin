@@ -3,7 +3,8 @@
   "yukseklik": "Copernicus DEM GLO-90 (Open-Meteo Elevation API)",
   "iklim": "ERA5 yeniden analizi 2023–2024 (Open-Meteo Archive API)",
   "merkez": "GeoNames (Open-Meteo Geocoding API)",
-  "uretim": "2026-12-20"
+  "uretim": "2026-12-20-alanlar",
+  "alanlar": "NASA SRTM 30 m (OpenTopoData) · il/ilçe: OpenStreetMap Nominatim"
  },
  "iller": [
   {
@@ -22,7 +23,54 @@
     "yagis_yillik_mm": 920,
     "aralik_yagis_mm": 142.2,
     "aralik_tmax": 18.9
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 37.3356,
+     "lng": 34.8879,
+     "rakim": 1384,
+     "egim": 70,
+     "uzaklik_km": 55,
+     "yon": 315,
+     "ilce": "Pozantı"
+    },
+    {
+     "lat": 37.6599,
+     "lng": 35.3253,
+     "rakim": 990,
+     "egim": 43.4,
+     "uzaklik_km": 75,
+     "yon": 0,
+     "ilce": "Aladağ"
+    },
+    {
+     "lat": 37.1132,
+     "lng": 35.1663,
+     "rakim": 154,
+     "egim": 28.9,
+     "uzaklik_km": 20,
+     "yon": 315,
+     "ilce": "Çukurova"
+    },
+    {
+     "lat": 37.3006,
+     "lng": 35.3253,
+     "rakim": 223,
+     "egim": 27.0,
+     "uzaklik_km": 35,
+     "yon": 0,
+     "ilce": "Karaisalı"
+    },
+    {
+     "lat": 36.7639,
+     "lng": 35.6036,
+     "rakim": 81,
+     "egim": 25.0,
+     "uzaklik_km": 35,
+     "yon": 135,
+     "ilce": "Yumurtalık"
+    }
+   ]
   },
   {
    "plaka": 2,
@@ -40,7 +88,54 @@
     "yagis_yillik_mm": 1014,
     "aralik_yagis_mm": 174.2,
     "aralik_tmax": 12.3
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 37.7644,
+     "lng": 37.8786,
+     "rakim": 739,
+     "egim": 55.1,
+     "uzaklik_km": 35,
+     "yon": 270,
+     "ilce": "Besni"
+    },
+    {
+     "lat": 37.9867,
+     "lng": 38.5575,
+     "rakim": 1141,
+     "egim": 49.5,
+     "uzaklik_km": 35,
+     "yon": 45,
+     "ilce": "Sincik"
+    },
+    {
+     "lat": 37.7644,
+     "lng": 38.3672,
+     "rakim": 746,
+     "egim": 33.0,
+     "uzaklik_km": 8,
+     "yon": 90,
+     "ilce": "Adıyaman Merkez"
+    },
+    {
+     "lat": 37.7644,
+     "lng": 37.6513,
+     "rakim": 1055,
+     "egim": 19.9,
+     "uzaklik_km": 55,
+     "yon": 270,
+     "ilce": "Gölbaşı"
+    },
+    {
+     "lat": 37.6374,
+     "lng": 38.437,
+     "rakim": 542,
+     "egim": 14.1,
+     "uzaklik_km": 20,
+     "yon": 135,
+     "ilce": "Samsat"
+    }
+   ]
   },
   {
    "plaka": 3,
@@ -58,7 +153,54 @@
     "yagis_yillik_mm": 544,
     "aralik_yagis_mm": 55.8,
     "aralik_tmax": 10.1
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 38.7567,
+     "lng": 30.4511,
+     "rakim": 1294,
+     "egim": 41.2,
+     "uzaklik_km": 8,
+     "yon": 270,
+     "ilce": "Afyonkarahisar Merkez"
+    },
+    {
+     "lat": 38.7567,
+     "lng": 31.1769,
+     "rakim": 1330,
+     "egim": 17.5,
+     "uzaklik_km": 55,
+     "yon": 90,
+     "ilce": "Bolvadin"
+    },
+    {
+     "lat": 38.577,
+     "lng": 30.5433,
+     "rakim": 1245,
+     "egim": 16.5,
+     "uzaklik_km": 20,
+     "yon": 180,
+     "ilce": "Şuhut"
+    },
+    {
+     "lat": 38.6297,
+     "lng": 30.3804,
+     "rakim": 1343,
+     "egim": 15.8,
+     "uzaklik_km": 20,
+     "yon": 225,
+     "ilce": "Sinanpaşa"
+    },
+    {
+     "lat": 38.979,
+     "lng": 30.8284,
+     "rakim": 1726,
+     "egim": 15.3,
+     "uzaklik_km": 35,
+     "yon": 45,
+     "ilce": "İscehisar"
+    }
+   ]
   },
   {
    "plaka": 4,
@@ -76,7 +218,54 @@
     "yagis_yillik_mm": 719,
     "aralik_yagis_mm": 42.9,
     "aralik_tmax": 7.0
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 39.4003,
+     "lng": 43.0401,
+     "rakim": 2141,
+     "egim": 30.0,
+     "uzaklik_km": 35,
+     "yon": 180,
+     "ilce": "Hamur"
+    },
+    {
+     "lat": 39.7147,
+     "lng": 43.6824,
+     "rakim": 2198,
+     "egim": 27.7,
+     "uzaklik_km": 55,
+     "yon": 90,
+     "ilce": "Doğubayazıt"
+    },
+    {
+     "lat": 39.2206,
+     "lng": 43.0401,
+     "rakim": 2034,
+     "egim": 20.1,
+     "uzaklik_km": 55,
+     "yon": 180,
+     "ilce": "Panos"
+    },
+    {
+     "lat": 39.6639,
+     "lng": 42.974,
+     "rakim": 1706,
+     "egim": 19.9,
+     "uzaklik_km": 8,
+     "yon": 225,
+     "ilce": "Ağrı Merkez"
+    },
+    {
+     "lat": 39.3653,
+     "lng": 42.5859,
+     "rakim": 1620,
+     "egim": 17.5,
+     "uzaklik_km": 55,
+     "yon": 225,
+     "ilce": "Tutak"
+    }
+   ]
   },
   {
    "plaka": 5,
@@ -94,7 +283,45 @@
     "yagis_yillik_mm": 673,
     "aralik_yagis_mm": 43.6,
     "aralik_tmax": 10.6
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.6533,
+     "lng": 36.2475,
+     "rakim": 1328,
+     "egim": 70,
+     "uzaklik_km": 35,
+     "yon": 90,
+     "ilce": "Taşova"
+    },
+    {
+     "lat": 40.5263,
+     "lng": 36.0006,
+     "rakim": 876,
+     "egim": 52.0,
+     "uzaklik_km": 20,
+     "yon": 135,
+     "ilce": "Amasya"
+    },
+    {
+     "lat": 40.833,
+     "lng": 35.8331,
+     "rakim": 1391,
+     "egim": 30.9,
+     "uzaklik_km": 20,
+     "yon": 0,
+     "ilce": "Suluova"
+    },
+    {
+     "lat": 41.0027,
+     "lng": 35.3726,
+     "rakim": 1469,
+     "egim": 29.1,
+     "uzaklik_km": 55,
+     "yon": 315,
+     "ilce": "Merzifon"
+    }
+   ]
   },
   {
    "plaka": 6,
@@ -112,7 +339,54 @@
     "yagis_yillik_mm": 488,
     "aralik_yagis_mm": 50.6,
     "aralik_tmax": 10.5
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 39.6055,
+     "lng": 32.8543,
+     "rakim": 1132,
+     "egim": 24.0,
+     "uzaklik_km": 35,
+     "yon": 180,
+     "ilce": "Gölbaşı"
+    },
+    {
+     "lat": 40.1422,
+     "lng": 33.1442,
+     "rakim": 1241,
+     "egim": 23.5,
+     "uzaklik_km": 35,
+     "yon": 45,
+     "ilce": "Akyurt"
+    },
+    {
+     "lat": 40.3963,
+     "lng": 32.2331,
+     "rakim": 1440,
+     "egim": 23.4,
+     "uzaklik_km": 75,
+     "yon": 315,
+     "ilce": "Çamlıdere"
+    },
+    {
+     "lat": 39.9199,
+     "lng": 33.2643,
+     "rakim": 1127,
+     "egim": 23.0,
+     "uzaklik_km": 35,
+     "yon": 90,
+     "ilce": "Elmadağ"
+    },
+    {
+     "lat": 39.9199,
+     "lng": 32.2101,
+     "rakim": 1224,
+     "egim": 23.0,
+     "uzaklik_km": 55,
+     "yon": 270,
+     "ilce": "Ayaş"
+    }
+   ]
   },
   {
    "plaka": 7,
@@ -130,7 +404,54 @@
     "yagis_yillik_mm": 710,
     "aralik_yagis_mm": 152.9,
     "aralik_tmax": 19.4
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 36.7811,
+     "lng": 30.5367,
+     "rakim": 1038,
+     "egim": 70,
+     "uzaklik_km": 20,
+     "yon": 225,
+     "ilce": "Konyaaltı"
+    },
+    {
+     "lat": 36.9081,
+     "lng": 31.5382,
+     "rakim": 334,
+     "egim": 70,
+     "uzaklik_km": 75,
+     "yon": 90,
+     "ilce": "Manavgat"
+    },
+    {
+     "lat": 36.9081,
+     "lng": 30.3024,
+     "rakim": 1965,
+     "egim": 40.3,
+     "uzaklik_km": 35,
+     "yon": 270,
+     "ilce": "Korkuteli"
+    },
+    {
+     "lat": 37.1304,
+     "lng": 30.4176,
+     "rakim": 1482,
+     "egim": 36.0,
+     "uzaklik_km": 35,
+     "yon": 315,
+     "ilce": "Döşemealtı"
+    },
+    {
+     "lat": 36.4317,
+     "lng": 30.0998,
+     "rakim": 785,
+     "egim": 34.4,
+     "uzaklik_km": 75,
+     "yon": 225,
+     "ilce": "Finike"
+    }
+   ]
   },
   {
    "plaka": 8,
@@ -148,7 +469,54 @@
     "yagis_yillik_mm": 1154,
     "aralik_yagis_mm": 161.7,
     "aralik_tmax": 10.7
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 41.2324,
+     "lng": 41.7542,
+     "rakim": 967,
+     "egim": 70,
+     "uzaklik_km": 8,
+     "yon": 315,
+     "ilce": "Artvin Merkez"
+    },
+    {
+     "lat": 41.1816,
+     "lng": 41.404,
+     "rakim": 1916,
+     "egim": 70,
+     "uzaklik_km": 35,
+     "yon": 270,
+     "ilce": "Arhavi"
+    },
+    {
+     "lat": 40.9593,
+     "lng": 41.5263,
+     "rakim": 1204,
+     "egim": 69.9,
+     "uzaklik_km": 35,
+     "yon": 225,
+     "ilce": "Yusufeli"
+    },
+    {
+     "lat": 41.3613,
+     "lng": 41.8217,
+     "rakim": 1115,
+     "egim": 49.9,
+     "uzaklik_km": 20,
+     "yon": 0,
+     "ilce": "Borçka"
+    },
+    {
+     "lat": 41.1816,
+     "lng": 42.0604,
+     "rakim": 1699,
+     "egim": 44.6,
+     "uzaklik_km": 20,
+     "yon": 90,
+     "ilce": "Ardanuç"
+    }
+   ]
   },
   {
    "plaka": 9,
@@ -166,7 +534,54 @@
     "yagis_yillik_mm": 712,
     "aralik_yagis_mm": 169.8,
     "aralik_tmax": 17.6
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 37.845,
+     "lng": 28.4653,
+     "rakim": 556,
+     "egim": 64.1,
+     "uzaklik_km": 55,
+     "yon": 90,
+     "ilce": "Nazilli"
+    },
+    {
+     "lat": 37.845,
+     "lng": 28.6928,
+     "rakim": 611,
+     "egim": 52.4,
+     "uzaklik_km": 75,
+     "yon": 90,
+     "ilce": "Kuyucak"
+    },
+    {
+     "lat": 37.8958,
+     "lng": 27.904,
+     "rakim": 440,
+     "egim": 51.6,
+     "uzaklik_km": 8,
+     "yon": 45,
+     "ilce": "Efeler"
+    },
+    {
+     "lat": 37.845,
+     "lng": 27.4414,
+     "rakim": 391,
+     "egim": 36.1,
+     "uzaklik_km": 35,
+     "yon": 270,
+     "ilce": "Germencik"
+    },
+    {
+     "lat": 37.718,
+     "lng": 27.6787,
+     "rakim": 795,
+     "egim": 32.2,
+     "uzaklik_km": 20,
+     "yon": 225,
+     "ilce": "Koçarlı"
+    }
+   ]
   },
   {
    "plaka": 10,
@@ -184,7 +599,54 @@
     "yagis_yillik_mm": 706,
     "aralik_yagis_mm": 127.2,
     "aralik_tmax": 16.0
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 39.6492,
+     "lng": 28.7611,
+     "rakim": 381,
+     "egim": 47.4,
+     "uzaklik_km": 75,
+     "yon": 90,
+     "ilce": "Dursunbey"
+    },
+    {
+     "lat": 39.6492,
+     "lng": 27.0111,
+     "rakim": 317,
+     "egim": 40.8,
+     "uzaklik_km": 75,
+     "yon": 270,
+     "ilce": "Edremit"
+    },
+    {
+     "lat": 39.5773,
+     "lng": 27.8861,
+     "rakim": 137,
+     "egim": 31.1,
+     "uzaklik_km": 8,
+     "yon": 180,
+     "ilce": "Altıeylül"
+    },
+    {
+     "lat": 39.7211,
+     "lng": 27.8861,
+     "rakim": 310,
+     "egim": 28.2,
+     "uzaklik_km": 8,
+     "yon": 0,
+     "ilce": "Karesi"
+    },
+    {
+     "lat": 39.6492,
+     "lng": 28.1194,
+     "rakim": 207,
+     "egim": 27.3,
+     "uzaklik_km": 20,
+     "yon": 90,
+     "ilce": "Kepsut"
+    }
+   ]
   },
   {
    "plaka": 11,
@@ -202,7 +664,54 @@
     "yagis_yillik_mm": 552,
     "aralik_yagis_mm": 56.0,
     "aralik_tmax": 13.4
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.1419,
+     "lng": 30.2143,
+     "rakim": 645,
+     "egim": 43.9,
+     "uzaklik_km": 20,
+     "yon": 90,
+     "ilce": "Söğüt"
+    },
+    {
+     "lat": 39.9622,
+     "lng": 29.9793,
+     "rakim": 836,
+     "egim": 32.3,
+     "uzaklik_km": 20,
+     "yon": 180,
+     "ilce": "Pazaryeri"
+    },
+    {
+     "lat": 40.1419,
+     "lng": 30.3906,
+     "rakim": 391,
+     "egim": 32.2,
+     "uzaklik_km": 35,
+     "yon": 90,
+     "ilce": "İnhisar"
+    },
+    {
+     "lat": 40.1419,
+     "lng": 29.7443,
+     "rakim": 792,
+     "egim": 29.6,
+     "uzaklik_km": 20,
+     "yon": 270,
+     "ilce": "Bilecik Merkez"
+    },
+    {
+     "lat": 40.3642,
+     "lng": 30.2701,
+     "rakim": 248,
+     "egim": 28.2,
+     "uzaklik_km": 35,
+     "yon": 45,
+     "ilce": "Gölpazarı"
+    }
+   ]
   },
   {
    "plaka": 12,
@@ -220,7 +729,45 @@
     "yagis_yillik_mm": 972,
     "aralik_yagis_mm": 93.3,
     "aralik_tmax": 6.8
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 38.6624,
+     "lng": 40.7795,
+     "rakim": 1609,
+     "egim": 70,
+     "uzaklik_km": 35,
+     "yon": 135,
+     "ilce": "Genç"
+    },
+    {
+     "lat": 39.3788,
+     "lng": 40.4939,
+     "rakim": 2276,
+     "egim": 70,
+     "uzaklik_km": 55,
+     "yon": 0,
+     "ilce": "Adaklı"
+    },
+    {
+     "lat": 39.0117,
+     "lng": 40.6571,
+     "rakim": 1609,
+     "egim": 50.3,
+     "uzaklik_km": 20,
+     "yon": 45,
+     "ilce": "Bingöl Merkez"
+    },
+    {
+     "lat": 39.3611,
+     "lng": 41.1059,
+     "rakim": 2239,
+     "egim": 45.3,
+     "uzaklik_km": 75,
+     "yon": 45,
+     "ilce": "Karlıova"
+    }
+   ]
   },
   {
    "plaka": 13,
@@ -238,7 +785,36 @@
     "yagis_yillik_mm": 865,
     "aralik_yagis_mm": 86.9,
     "aralik_tmax": 4.0
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 38.4012,
+     "lng": 42.509,
+     "rakim": 2011,
+     "egim": 70,
+     "uzaklik_km": 35,
+     "yon": 90,
+     "ilce": "Tatvan"
+    },
+    {
+     "lat": 38.2215,
+     "lng": 42.1078,
+     "rakim": 2126,
+     "egim": 68.9,
+     "uzaklik_km": 20,
+     "yon": 180,
+     "ilce": "Bitlis Merkez"
+    },
+    {
+     "lat": 38.4012,
+     "lng": 41.7066,
+     "rakim": 1859,
+     "egim": 43.4,
+     "uzaklik_km": 35,
+     "yon": 270,
+     "ilce": "Mutki"
+    }
+   ]
   },
   {
    "plaka": 14,
@@ -256,7 +832,54 @@
     "yagis_yillik_mm": 1006,
     "aralik_yagis_mm": 100.1,
     "aralik_tmax": 9.2
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.2594,
+     "lng": 30.9774,
+     "rakim": 1055,
+     "egim": 58.5,
+     "uzaklik_km": 75,
+     "yon": 225,
+     "ilce": "Göynük"
+    },
+    {
+     "lat": 40.685,
+     "lng": 31.6732,
+     "rakim": 1046,
+     "egim": 38.6,
+     "uzaklik_km": 8,
+     "yon": 135,
+     "ilce": "Demirciler Köyü"
+    },
+    {
+     "lat": 40.5135,
+     "lng": 31.8995,
+     "rakim": 2076,
+     "egim": 38.0,
+     "uzaklik_km": 35,
+     "yon": 135,
+     "ilce": "Kıbrıscık"
+    },
+    {
+     "lat": 40.8077,
+     "lng": 31.6061,
+     "rakim": 1314,
+     "egim": 31.9,
+     "uzaklik_km": 8,
+     "yon": 0,
+     "ilce": "Bolu Merkez"
+    },
+    {
+     "lat": 40.7358,
+     "lng": 32.4953,
+     "rakim": 1713,
+     "egim": 25.0,
+     "uzaklik_km": 75,
+     "yon": 90,
+     "ilce": "Gerede"
+    }
+   ]
   },
   {
    "plaka": 15,
@@ -274,7 +897,8 @@
     "yagis_yillik_mm": 467,
     "aralik_yagis_mm": 69.0,
     "aralik_tmax": 12.2
-   }
+   },
+   "alanlar": []
   },
   {
    "plaka": 16,
@@ -292,7 +916,54 @@
     "yagis_yillik_mm": 1278,
     "aralik_yagis_mm": 162.6,
     "aralik_tmax": 11.9
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.1448,
+     "lng": 29.1266,
+     "rakim": 1330,
+     "egim": 70,
+     "uzaklik_km": 8,
+     "yon": 135,
+     "ilce": "Osmangazi"
+    },
+    {
+     "lat": 40.51,
+     "lng": 29.0601,
+     "rakim": 380,
+     "egim": 46.5,
+     "uzaklik_km": 35,
+     "yon": 0,
+     "ilce": "Gemlik"
+    },
+    {
+     "lat": 39.9733,
+     "lng": 29.3512,
+     "rakim": 1895,
+     "egim": 42.4,
+     "uzaklik_km": 35,
+     "yon": 135,
+     "ilce": "İnegöl"
+    },
+    {
+     "lat": 40.1956,
+     "lng": 29.2953,
+     "rakim": 293,
+     "egim": 42.0,
+     "uzaklik_km": 20,
+     "yon": 90,
+     "ilce": "Kestel"
+    },
+    {
+     "lat": 39.8462,
+     "lng": 28.6027,
+     "rakim": 381,
+     "egim": 34.9,
+     "uzaklik_km": 55,
+     "yon": 225,
+     "ilce": "Mustafakemalpaşa"
+    }
+   ]
   },
   {
    "plaka": 17,
@@ -310,7 +981,54 @@
     "yagis_yillik_mm": 701,
     "aralik_yagis_mm": 146.0,
     "aralik_tmax": 15.3
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.1555,
+     "lng": 26.6478,
+     "rakim": 376,
+     "egim": 30.6,
+     "uzaklik_km": 20,
+     "yon": 90,
+     "ilce": "Lapseki"
+    },
+    {
+     "lat": 40.1555,
+     "lng": 25.7663,
+     "rakim": 221,
+     "egim": 26.3,
+     "uzaklik_km": 55,
+     "yon": 270,
+     "ilce": "Merkez"
+    },
+    {
+     "lat": 39.9332,
+     "lng": 26.7036,
+     "rakim": 312,
+     "egim": 25.9,
+     "uzaklik_km": 35,
+     "yon": 135,
+     "ilce": "Bayramiç"
+    },
+    {
+     "lat": 40.1555,
+     "lng": 27.0591,
+     "rakim": 160,
+     "egim": 21.5,
+     "uzaklik_km": 55,
+     "yon": 90,
+     "ilce": "Çan"
+    },
+    {
+     "lat": 40.1555,
+     "lng": 27.2942,
+     "rakim": 318,
+     "egim": 19.0,
+     "uzaklik_km": 75,
+     "yon": 90,
+     "ilce": "Biga"
+    }
+   ]
   },
   {
    "plaka": 18,
@@ -328,7 +1046,54 @@
     "yagis_yillik_mm": 523,
     "aralik_yagis_mm": 42.2,
     "aralik_tmax": 10.1
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.5999,
+     "lng": 34.0294,
+     "rakim": 998,
+     "egim": 42.1,
+     "uzaklik_km": 35,
+     "yon": 90,
+     "ilce": "Çankırı Merkez"
+    },
+    {
+     "lat": 40.8222,
+     "lng": 33.9081,
+     "rakim": 1356,
+     "egim": 35.5,
+     "uzaklik_km": 35,
+     "yon": 45,
+     "ilce": "Yapraklı"
+    },
+    {
+     "lat": 40.5999,
+     "lng": 32.9646,
+     "rakim": 1611,
+     "egim": 30.1,
+     "uzaklik_km": 55,
+     "yon": 270,
+     "ilce": "Orta"
+    },
+    {
+     "lat": 40.9493,
+     "lng": 33.1552,
+     "rakim": 904,
+     "egim": 29.5,
+     "uzaklik_km": 55,
+     "yon": 315,
+     "ilce": "Bayramören"
+    },
+    {
+     "lat": 40.4729,
+     "lng": 33.448,
+     "rakim": 1689,
+     "egim": 27.5,
+     "uzaklik_km": 20,
+     "yon": 225,
+     "ilce": "Eldivan"
+    }
+   ]
   },
   {
    "plaka": 19,
@@ -346,7 +1111,54 @@
     "yagis_yillik_mm": 608,
     "aralik_yagis_mm": 35.6,
     "aralik_tmax": 9.5
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.0725,
+     "lng": 34.3263,
+     "rakim": 1057,
+     "egim": 42.5,
+     "uzaklik_km": 75,
+     "yon": 225,
+     "ilce": "Sungurlu"
+    },
+    {
+     "lat": 40.4219,
+     "lng": 35.1205,
+     "rakim": 1437,
+     "egim": 39.8,
+     "uzaklik_km": 20,
+     "yon": 135,
+     "ilce": "Çorum Merkez"
+    },
+    {
+     "lat": 41.043,
+     "lng": 34.9533,
+     "rakim": 988,
+     "egim": 37.2,
+     "uzaklik_km": 55,
+     "yon": 0,
+     "ilce": "Osmancık"
+    },
+    {
+     "lat": 40.8983,
+     "lng": 34.4935,
+     "rakim": 1122,
+     "egim": 29.4,
+     "uzaklik_km": 55,
+     "yon": 315,
+     "ilce": "İskilip"
+    },
+    {
+     "lat": 40.7712,
+     "lng": 34.6607,
+     "rakim": 1415,
+     "egim": 23.3,
+     "uzaklik_km": 35,
+     "yon": 315,
+     "ilce": "Oğuzlar"
+    }
+   ]
   },
   {
    "plaka": 20,
@@ -364,7 +1176,54 @@
     "yagis_yillik_mm": 877,
     "aralik_yagis_mm": 127.7,
     "aralik_tmax": 11.8
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 37.7742,
+     "lng": 28.8602,
+     "rakim": 1192,
+     "egim": 70,
+     "uzaklik_km": 20,
+     "yon": 270,
+     "ilce": "Babadağ"
+    },
+    {
+     "lat": 37.9965,
+     "lng": 28.8062,
+     "rakim": 791,
+     "egim": 70,
+     "uzaklik_km": 35,
+     "yon": 315,
+     "ilce": "Buldan"
+    },
+    {
+     "lat": 37.1005,
+     "lng": 29.0875,
+     "rakim": 793,
+     "egim": 62.9,
+     "uzaklik_km": 75,
+     "yon": 180,
+     "ilce": "Acıpayam"
+    },
+    {
+     "lat": 37.7234,
+     "lng": 29.0232,
+     "rakim": 1137,
+     "egim": 59.0,
+     "uzaklik_km": 8,
+     "yon": 225,
+     "ilce": "Merkezefendi"
+    },
+    {
+     "lat": 37.6472,
+     "lng": 28.9268,
+     "rakim": 1005,
+     "egim": 30.9,
+     "uzaklik_km": 20,
+     "yon": 225,
+     "ilce": "Tavas"
+    }
+   ]
   },
   {
    "plaka": 21,
@@ -382,7 +1241,54 @@
     "yagis_yillik_mm": 616,
     "aralik_yagis_mm": 47.4,
     "aralik_tmax": 14.5
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 37.6913,
+     "lng": 39.9354,
+     "rakim": 1325,
+     "egim": 18.8,
+     "uzaklik_km": 35,
+     "yon": 225,
+     "ilce": "Çınar"
+    },
+    {
+     "lat": 37.9136,
+     "lng": 39.591,
+     "rakim": 1109,
+     "egim": 16.2,
+     "uzaklik_km": 55,
+     "yon": 270,
+     "ilce": "Ergani"
+    },
+    {
+     "lat": 38.1359,
+     "lng": 40.499,
+     "rakim": 747,
+     "egim": 16.0,
+     "uzaklik_km": 35,
+     "yon": 45,
+     "ilce": "Sur"
+    },
+    {
+     "lat": 37.8628,
+     "lng": 40.1528,
+     "rakim": 680,
+     "egim": 13.6,
+     "uzaklik_km": 8,
+     "yon": 225,
+     "ilce": "Bağlar"
+    },
+    {
+     "lat": 38.0406,
+     "lng": 40.3782,
+     "rakim": 658,
+     "egim": 14.3,
+     "uzaklik_km": 20,
+     "yon": 45,
+     "ilce": "Sur"
+    }
+   ]
   },
   {
    "plaka": 22,
@@ -400,7 +1306,8 @@
     "yagis_yillik_mm": 641,
     "aralik_yagis_mm": 85.8,
     "aralik_tmax": 14.6
-   }
+   },
+   "alanlar": []
   },
   {
    "plaka": 23,
@@ -418,7 +1325,54 @@
     "yagis_yillik_mm": 528,
     "aralik_yagis_mm": 52.2,
     "aralik_tmax": 9.3
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 38.6743,
+     "lng": 39.6259,
+     "rakim": 886,
+     "egim": 41.0,
+     "uzaklik_km": 35,
+     "yon": 90,
+     "ilce": "Kovancılar"
+    },
+    {
+     "lat": 38.452,
+     "lng": 38.9384,
+     "rakim": 1573,
+     "egim": 40.2,
+     "uzaklik_km": 35,
+     "yon": 225,
+     "ilce": "Baskil"
+    },
+    {
+     "lat": 38.3599,
+     "lng": 39.2232,
+     "rakim": 2106,
+     "egim": 32.2,
+     "uzaklik_km": 35,
+     "yon": 180,
+     "ilce": "Sivrice"
+    },
+    {
+     "lat": 38.6743,
+     "lng": 40.0862,
+     "rakim": 1502,
+     "egim": 26.0,
+     "uzaklik_km": 75,
+     "yon": 90,
+     "ilce": "Palu"
+    },
+    {
+     "lat": 38.5473,
+     "lng": 39.3859,
+     "rakim": 1017,
+     "egim": 23.6,
+     "uzaklik_km": 20,
+     "yon": 135,
+     "ilce": "Elâzığ Merkez"
+    }
+   ]
   },
   {
    "plaka": 24,
@@ -436,7 +1390,54 @@
     "yagis_yillik_mm": 742,
     "aralik_yagis_mm": 69.3,
     "aralik_tmax": 8.4
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 39.7392,
+     "lng": 39.7237,
+     "rakim": 1984,
+     "egim": 63.3,
+     "uzaklik_km": 20,
+     "yon": 90,
+     "ilce": "Üzümlü"
+    },
+    {
+     "lat": 39.5169,
+     "lng": 39.201,
+     "rakim": 2166,
+     "egim": 48.2,
+     "uzaklik_km": 35,
+     "yon": 225,
+     "ilce": "Kemah"
+    },
+    {
+     "lat": 39.8662,
+     "lng": 39.3249,
+     "rakim": 1713,
+     "egim": 46.2,
+     "uzaklik_km": 20,
+     "yon": 315,
+     "ilce": "Erzincan Merkez"
+    },
+    {
+     "lat": 39.7392,
+     "lng": 40.3663,
+     "rakim": 1713,
+     "egim": 31.2,
+     "uzaklik_km": 75,
+     "yon": 90,
+     "ilce": "Tercan"
+    },
+    {
+     "lat": 39.7392,
+     "lng": 38.6139,
+     "rakim": 1555,
+     "egim": 22.0,
+     "uzaklik_km": 75,
+     "yon": 270,
+     "ilce": "İliç"
+    }
+   ]
   },
   {
    "plaka": 25,
@@ -454,7 +1455,54 @@
     "yagis_yillik_mm": 734,
     "aralik_yagis_mm": 33.2,
     "aralik_tmax": 4.7
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.5823,
+     "lng": 41.2769,
+     "rakim": 1836,
+     "egim": 52.0,
+     "uzaklik_km": 75,
+     "yon": 0,
+     "ilce": "İspir"
+    },
+    {
+     "lat": 39.4322,
+     "lng": 40.6558,
+     "rakim": 2121,
+     "egim": 42.2,
+     "uzaklik_km": 75,
+     "yon": 225,
+     "ilce": "Çat"
+    },
+    {
+     "lat": 40.0883,
+     "lng": 41.2769,
+     "rakim": 2212,
+     "egim": 39.8,
+     "uzaklik_km": 20,
+     "yon": 0,
+     "ilce": "Yakutiye"
+    },
+    {
+     "lat": 40.385,
+     "lng": 41.898,
+     "rakim": 1749,
+     "egim": 34.8,
+     "uzaklik_km": 75,
+     "yon": 45,
+     "ilce": "Narman"
+    },
+    {
+     "lat": 40.0356,
+     "lng": 41.4425,
+     "rakim": 2108,
+     "egim": 32.6,
+     "uzaklik_km": 20,
+     "yon": 45,
+     "ilce": "Pasinler"
+    }
+   ]
   },
   {
    "plaka": 26,
@@ -472,7 +1520,54 @@
     "yagis_yillik_mm": 414,
     "aralik_yagis_mm": 55.0,
     "aralik_tmax": 11.7
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 39.9564,
+     "lng": 30.5206,
+     "rakim": 1105,
+     "egim": 35.2,
+     "uzaklik_km": 20,
+     "yon": 0,
+     "ilce": "Tepebaşı"
+    },
+    {
+     "lat": 39.7767,
+     "lng": 31.3972,
+     "rakim": 1007,
+     "egim": 30.8,
+     "uzaklik_km": 75,
+     "yon": 90,
+     "ilce": "Mihalıççık"
+    },
+    {
+     "lat": 39.7767,
+     "lng": 30.7544,
+     "rakim": 930,
+     "egim": 16.1,
+     "uzaklik_km": 20,
+     "yon": 90,
+     "ilce": "Odunpazarı"
+    },
+    {
+     "lat": 39.9037,
+     "lng": 30.6859,
+     "rakim": 1358,
+     "egim": 21.4,
+     "uzaklik_km": 20,
+     "yon": 45,
+     "ilce": "Tepebaşı"
+    },
+    {
+     "lat": 39.999,
+     "lng": 30.8099,
+     "rakim": 1293,
+     "egim": 19.1,
+     "uzaklik_km": 35,
+     "yon": 45,
+     "ilce": "Tepebaşı"
+    }
+   ]
   },
   {
    "plaka": 27,
@@ -490,7 +1585,54 @@
     "yagis_yillik_mm": 515,
     "aralik_yagis_mm": 70.2,
     "aralik_tmax": 14.6
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 37.0594,
+     "lng": 36.9885,
+     "rakim": 843,
+     "egim": 36.9,
+     "uzaklik_km": 35,
+     "yon": 270,
+     "ilce": "Nurdağı"
+    },
+    {
+     "lat": 37.1102,
+     "lng": 37.4462,
+     "rakim": 987,
+     "egim": 21.6,
+     "uzaklik_km": 8,
+     "yon": 45,
+     "ilce": "Şehitkamil"
+    },
+    {
+     "lat": 36.9875,
+     "lng": 37.3825,
+     "rakim": 823,
+     "egim": 17.2,
+     "uzaklik_km": 8,
+     "yon": 180,
+     "ilce": "Şahinbey"
+    },
+    {
+     "lat": 37.1864,
+     "lng": 37.2233,
+     "rakim": 1029,
+     "egim": 19.2,
+     "uzaklik_km": 20,
+     "yon": 315,
+     "ilce": "Şehitkamil"
+    },
+    {
+     "lat": 37.0594,
+     "lng": 37.2924,
+     "rakim": 922,
+     "egim": 12.6,
+     "uzaklik_km": 8,
+     "yon": 270,
+     "ilce": "Şahinbey"
+    }
+   ]
   },
   {
    "plaka": 28,
@@ -508,7 +1650,54 @@
     "yagis_yillik_mm": 1257,
     "aralik_yagis_mm": 98.1,
     "aralik_tmax": 14.4
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.7373,
+     "lng": 38.3874,
+     "rakim": 1160,
+     "egim": 70,
+     "uzaklik_km": 20,
+     "yon": 180,
+     "ilce": "Dereli"
+    },
+    {
+     "lat": 40.6947,
+     "lng": 38.0932,
+     "rakim": 989,
+     "egim": 67.1,
+     "uzaklik_km": 35,
+     "yon": 225,
+     "ilce": "Bulancak"
+    },
+    {
+     "lat": 40.6947,
+     "lng": 38.6816,
+     "rakim": 1541,
+     "egim": 63.5,
+     "uzaklik_km": 35,
+     "yon": 135,
+     "ilce": "Yağlıdere"
+    },
+    {
+     "lat": 40.917,
+     "lng": 39.0412,
+     "rakim": 445,
+     "egim": 62.8,
+     "uzaklik_km": 55,
+     "yon": 90,
+     "ilce": "Çanakçı"
+    },
+    {
+     "lat": 40.8662,
+     "lng": 38.3202,
+     "rakim": 169,
+     "egim": 53.6,
+     "uzaklik_km": 8,
+     "yon": 225,
+     "ilce": "Giresun Merkez"
+    }
+   ]
   },
   {
    "plaka": 29,
@@ -526,7 +1715,54 @@
     "yagis_yillik_mm": 547,
     "aralik_yagis_mm": 41.8,
     "aralik_tmax": 8.4
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.4092,
+     "lng": 39.5386,
+     "rakim": 1355,
+     "egim": 70,
+     "uzaklik_km": 8,
+     "yon": 135,
+     "ilce": "Gümüşhane Merkez"
+    },
+    {
+     "lat": 40.6823,
+     "lng": 39.1796,
+     "rakim": 1566,
+     "egim": 51.4,
+     "uzaklik_km": 35,
+     "yon": 315,
+     "ilce": "Kürtün"
+    },
+    {
+     "lat": 40.587,
+     "lng": 39.3048,
+     "rakim": 1007,
+     "egim": 40.9,
+     "uzaklik_km": 20,
+     "yon": 315,
+     "ilce": "Torul"
+    },
+    {
+     "lat": 40.333,
+     "lng": 39.3048,
+     "rakim": 1562,
+     "egim": 35.7,
+     "uzaklik_km": 20,
+     "yon": 225,
+     "ilce": "Karamustafa Mahallesi"
+    },
+    {
+     "lat": 40.4092,
+     "lng": 39.405,
+     "rakim": 2091,
+     "egim": 31.8,
+     "uzaklik_km": 8,
+     "yon": 225,
+     "ilce": "Dörtkonak Mahallesi"
+    }
+   ]
   },
   {
    "plaka": 30,
@@ -544,7 +1780,54 @@
     "yagis_yillik_mm": 800,
     "aralik_yagis_mm": 103.1,
     "aralik_tmax": 7.4
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 37.4474,
+     "lng": 43.9011,
+     "rakim": 2247,
+     "egim": 70,
+     "uzaklik_km": 20,
+     "yon": 135,
+     "ilce": "Hakkari Merkez"
+    },
+    {
+     "lat": 37.3521,
+     "lng": 44.0213,
+     "rakim": 1506,
+     "egim": 69.9,
+     "uzaklik_km": 35,
+     "yon": 135,
+     "ilce": "Yüksekova"
+    },
+    {
+     "lat": 37.26,
+     "lng": 43.7408,
+     "rakim": 2050,
+     "egim": 56.9,
+     "uzaklik_km": 35,
+     "yon": 180,
+     "ilce": "Çukurca"
+    },
+    {
+     "lat": 37.098,
+     "lng": 44.3419,
+     "rakim": 1466,
+     "egim": 22.0,
+     "uzaklik_km": 75,
+     "yon": 135,
+     "ilce": "Derecik"
+    },
+    {
+     "lat": 37.7014,
+     "lng": 43.9011,
+     "rakim": 1834,
+     "egim": 61.7,
+     "uzaklik_km": 20,
+     "yon": 45,
+     "ilce": "Hakkari Merkez"
+    }
+   ]
   },
   {
    "plaka": 31,
@@ -562,7 +1845,54 @@
     "yagis_yillik_mm": 593,
     "aralik_yagis_mm": 91.0,
     "aralik_tmax": 18.1
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 36.3863,
+     "lng": 36.1572,
+     "rakim": 312,
+     "egim": 48.2,
+     "uzaklik_km": 20,
+     "yon": 0,
+     "ilce": "Antakya"
+    },
+    {
+     "lat": 36.2066,
+     "lng": 35.9345,
+     "rakim": 578,
+     "egim": 41.1,
+     "uzaklik_km": 20,
+     "yon": 270,
+     "ilce": "Samandağ"
+    },
+    {
+     "lat": 36.0269,
+     "lng": 36.1572,
+     "rakim": 683,
+     "egim": 26.8,
+     "uzaklik_km": 20,
+     "yon": 180,
+     "ilce": "Yayladağı"
+    },
+    {
+     "lat": 36.1558,
+     "lng": 36.2202,
+     "rakim": 374,
+     "egim": 25.1,
+     "uzaklik_km": 8,
+     "yon": 135,
+     "ilce": "Altınözü"
+    },
+    {
+     "lat": 36.521,
+     "lng": 36.1572,
+     "rakim": 262,
+     "egim": 21.0,
+     "uzaklik_km": 35,
+     "yon": 0,
+     "ilce": "Belen"
+    }
+   ]
   },
   {
    "plaka": 32,
@@ -580,7 +1910,8 @@
     "yagis_yillik_mm": 738,
     "aralik_yagis_mm": 117.8,
     "aralik_tmax": 11.3
-   }
+   },
+   "alanlar": []
   },
   {
    "plaka": 33,
@@ -598,7 +1929,54 @@
     "yagis_yillik_mm": 642,
     "aralik_yagis_mm": 114.7,
     "aralik_tmax": 17.5
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 37.3061,
+     "lng": 34.6389,
+     "rakim": 1598,
+     "egim": 70,
+     "uzaklik_km": 55,
+     "yon": 0,
+     "ilce": "Tarsus"
+    },
+    {
+     "lat": 36.812,
+     "lng": 34.2462,
+     "rakim": 1272,
+     "egim": 50.3,
+     "uzaklik_km": 35,
+     "yon": 270,
+     "ilce": "Erdemli"
+    },
+    {
+     "lat": 36.939,
+     "lng": 34.4802,
+     "rakim": 611,
+     "egim": 42.8,
+     "uzaklik_km": 20,
+     "yon": 315,
+     "ilce": "Toroslar"
+    },
+    {
+     "lat": 37.1264,
+     "lng": 34.6389,
+     "rakim": 735,
+     "egim": 22.8,
+     "uzaklik_km": 35,
+     "yon": 0,
+     "ilce": "Çamlıyayla"
+    },
+    {
+     "lat": 36.812,
+     "lng": 34.4145,
+     "rakim": 634,
+     "egim": 17.0,
+     "uzaklik_km": 20,
+     "yon": 270,
+     "ilce": "Mezitli"
+    }
+   ]
   },
   {
    "plaka": 34,
@@ -616,7 +1994,45 @@
     "yagis_yillik_mm": 825,
     "aralik_yagis_mm": 130.2,
     "aralik_tmax": 15.2
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 41.0138,
+     "lng": 29.6045,
+     "rakim": 297,
+     "egim": 22.8,
+     "uzaklik_km": 55,
+     "yon": 90,
+     "ilce": "Şile"
+    },
+    {
+     "lat": 41.2361,
+     "lng": 28.6551,
+     "rakim": 63,
+     "egim": 20.0,
+     "uzaklik_km": 35,
+     "yon": 315,
+     "ilce": "Arnavutköy"
+    },
+    {
+     "lat": 41.0138,
+     "lng": 29.0449,
+     "rakim": 81,
+     "egim": 16.8,
+     "uzaklik_km": 8,
+     "yon": 90,
+     "ilce": "Üsküdar"
+    },
+    {
+     "lat": 41.1408,
+     "lng": 29.1181,
+     "rakim": 134,
+     "egim": 15.6,
+     "uzaklik_km": 20,
+     "yon": 45,
+     "ilce": "Beykoz"
+    }
+   ]
   },
   {
    "plaka": 35,
@@ -634,7 +2050,54 @@
     "yagis_yillik_mm": 712,
     "aralik_yagis_mm": 113.7,
     "aralik_tmax": 16.2
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 38.0633,
+     "lng": 27.5843,
+     "rakim": 199,
+     "egim": 41.7,
+     "uzaklik_km": 55,
+     "yon": 135,
+     "ilce": "Tire"
+    },
+    {
+     "lat": 38.4127,
+     "lng": 27.2301,
+     "rakim": 161,
+     "egim": 38.3,
+     "uzaklik_km": 8,
+     "yon": 90,
+     "ilce": "Bornova"
+    },
+    {
+     "lat": 38.0983,
+     "lng": 27.1384,
+     "rakim": 488,
+     "egim": 35.0,
+     "uzaklik_km": 35,
+     "yon": 180,
+     "ilce": "Menderes"
+    },
+    {
+     "lat": 38.4127,
+     "lng": 26.5078,
+     "rakim": 54,
+     "egim": 32.2,
+     "uzaklik_km": 55,
+     "yon": 270,
+     "ilce": "Çeşme"
+    },
+    {
+     "lat": 38.4846,
+     "lng": 27.1384,
+     "rakim": 102,
+     "egim": 31.8,
+     "uzaklik_km": 8,
+     "yon": 0,
+     "ilce": "Bayraklı"
+    }
+   ]
   },
   {
    "plaka": 36,
@@ -652,7 +2115,54 @@
     "yagis_yillik_mm": 676,
     "aralik_yagis_mm": 17.5,
     "aralik_tmax": 5.1
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.1042,
+     "lng": 43.0855,
+     "rakim": 1725,
+     "egim": 70,
+     "uzaklik_km": 55,
+     "yon": 180,
+     "ilce": "Kağızman"
+    },
+    {
+     "lat": 40.5983,
+     "lng": 42.6714,
+     "rakim": 2255,
+     "egim": 50.1,
+     "uzaklik_km": 35,
+     "yon": 270,
+     "ilce": "Selim"
+    },
+    {
+     "lat": 40.1219,
+     "lng": 42.4581,
+     "rakim": 1584,
+     "egim": 37.6,
+     "uzaklik_km": 75,
+     "yon": 225,
+     "ilce": "Sarıkamış"
+    },
+    {
+     "lat": 40.5983,
+     "lng": 43.3221,
+     "rakim": 2098,
+     "egim": 21.3,
+     "uzaklik_km": 20,
+     "yon": 90,
+     "ilce": "Kars Merkez"
+    },
+    {
+     "lat": 40.5983,
+     "lng": 42.8489,
+     "rakim": 2126,
+     "egim": 29.3,
+     "uzaklik_km": 20,
+     "yon": 270,
+     "ilce": "Selim"
+    }
+   ]
   },
   {
    "plaka": 37,
@@ -670,7 +2180,54 @@
     "yagis_yillik_mm": 824,
     "aralik_yagis_mm": 59.1,
     "aralik_tmax": 9.3
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 41.7275,
+     "lng": 34.2409,
+     "rakim": 1285,
+     "egim": 70,
+     "uzaklik_km": 55,
+     "yon": 45,
+     "ilce": "Taşköprü"
+    },
+    {
+     "lat": 41.0287,
+     "lng": 33.3097,
+     "rakim": 727,
+     "egim": 51.5,
+     "uzaklik_km": 55,
+     "yon": 225,
+     "ilce": "Araç"
+    },
+    {
+     "lat": 41.1984,
+     "lng": 33.7753,
+     "rakim": 1196,
+     "egim": 38.0,
+     "uzaklik_km": 20,
+     "yon": 180,
+     "ilce": "Kastamonu Merkez"
+    },
+    {
+     "lat": 41.6004,
+     "lng": 33.479,
+     "rakim": 1121,
+     "egim": 32.0,
+     "uzaklik_km": 35,
+     "yon": 315,
+     "ilce": "Daday"
+    },
+    {
+     "lat": 41.1558,
+     "lng": 33.479,
+     "rakim": 1371,
+     "egim": 27.8,
+     "uzaklik_km": 35,
+     "yon": 225,
+     "ilce": "İhsangazi"
+    }
+   ]
   },
   {
    "plaka": 38,
@@ -688,7 +2245,45 @@
     "yagis_yillik_mm": 724,
     "aralik_yagis_mm": 75.7,
     "aralik_tmax": 10.5
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 38.6814,
+     "lng": 35.4202,
+     "rakim": 1327,
+     "egim": 41.6,
+     "uzaklik_km": 8,
+     "yon": 225,
+     "ilce": "Melikgazi"
+    },
+    {
+     "lat": 38.9545,
+     "lng": 35.7703,
+     "rakim": 1345,
+     "egim": 13.4,
+     "uzaklik_km": 35,
+     "yon": 45,
+     "ilce": "Bünyan"
+    },
+    {
+     "lat": 38.8041,
+     "lng": 35.4853,
+     "rakim": 1124,
+     "egim": 12.6,
+     "uzaklik_km": 8,
+     "yon": 0,
+     "ilce": "Kocasinan"
+    },
+    {
+     "lat": 38.7322,
+     "lng": 35.7156,
+     "rakim": 1594,
+     "egim": 18.4,
+     "uzaklik_km": 20,
+     "yon": 90,
+     "ilce": "Melikgazi"
+    }
+   ]
   },
   {
    "plaka": 39,
@@ -706,7 +2301,54 @@
     "yagis_yillik_mm": 711,
     "aralik_yagis_mm": 134.2,
     "aralik_tmax": 13.2
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 41.7351,
+     "lng": 27.8873,
+     "rakim": 246,
+     "egim": 33.0,
+     "uzaklik_km": 55,
+     "yon": 90,
+     "ilce": "Vize"
+    },
+    {
+     "lat": 41.8621,
+     "lng": 27.055,
+     "rakim": 270,
+     "egim": 19.4,
+     "uzaklik_km": 20,
+     "yon": 315,
+     "ilce": "Kırklareli Merkez"
+    },
+    {
+     "lat": 42.0495,
+     "lng": 27.2252,
+     "rakim": 620,
+     "egim": 18.4,
+     "uzaklik_km": 35,
+     "yon": 0,
+     "ilce": "Kofçaz"
+    },
+    {
+     "lat": 41.807,
+     "lng": 27.2252,
+     "rakim": 401,
+     "egim": 18.1,
+     "uzaklik_km": 8,
+     "yon": 0,
+     "ilce": "Kırklareli Merkez"
+    },
+    {
+     "lat": 41.8621,
+     "lng": 27.3954,
+     "rakim": 417,
+     "egim": 13.4,
+     "uzaklik_km": 20,
+     "yon": 45,
+     "ilce": "Kırklareli Merkez"
+    }
+   ]
   },
   {
    "plaka": 40,
@@ -724,7 +2366,54 @@
     "yagis_yillik_mm": 480,
     "aralik_yagis_mm": 41.8,
     "aralik_tmax": 10.0
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 39.0188,
+     "lng": 34.0001,
+     "rakim": 906,
+     "egim": 24.7,
+     "uzaklik_km": 20,
+     "yon": 225,
+     "ilce": "Kırşehir Merkez"
+    },
+    {
+     "lat": 39.1458,
+     "lng": 34.2566,
+     "rakim": 1338,
+     "egim": 20.1,
+     "uzaklik_km": 8,
+     "yon": 90,
+     "ilce": "Mucur"
+    },
+    {
+     "lat": 39.3681,
+     "lng": 33.8772,
+     "rakim": 1302,
+     "egim": 14.9,
+     "uzaklik_km": 35,
+     "yon": 315,
+     "ilce": "Kaman"
+    },
+    {
+     "lat": 39.0188,
+     "lng": 34.3277,
+     "rakim": 1006,
+     "egim": 14.9,
+     "uzaklik_km": 20,
+     "yon": 135,
+     "ilce": "Mucur"
+    },
+    {
+     "lat": 39.2177,
+     "lng": 34.1639,
+     "rakim": 1209,
+     "egim": 13.0,
+     "uzaklik_km": 8,
+     "yon": 0,
+     "ilce": "Kırşehir Merkez"
+    }
+   ]
   },
   {
    "plaka": 41,
@@ -742,7 +2431,54 @@
     "yagis_yillik_mm": 930,
     "aralik_yagis_mm": 99.4,
     "aralik_tmax": 14.0
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.5853,
+     "lng": 29.9293,
+     "rakim": 898,
+     "egim": 70,
+     "uzaklik_km": 20,
+     "yon": 180,
+     "ilce": "Başiskele"
+    },
+    {
+     "lat": 40.8158,
+     "lng": 29.8622,
+     "rakim": 295,
+     "egim": 36.0,
+     "uzaklik_km": 8,
+     "yon": 315,
+     "ilce": "Derince"
+    },
+    {
+     "lat": 40.765,
+     "lng": 30.1665,
+     "rakim": 314,
+     "egim": 31.8,
+     "uzaklik_km": 20,
+     "yon": 90,
+     "ilce": "Kartepe"
+    },
+    {
+     "lat": 41.0794,
+     "lng": 29.9293,
+     "rakim": 149,
+     "egim": 31.1,
+     "uzaklik_km": 35,
+     "yon": 0,
+     "ilce": "Kandıra"
+    },
+    {
+     "lat": 40.8158,
+     "lng": 29.9964,
+     "rakim": 113,
+     "egim": 26.1,
+     "uzaklik_km": 8,
+     "yon": 45,
+     "ilce": "İzmit"
+    }
+   ]
   },
   {
    "plaka": 42,
@@ -760,7 +2496,54 @@
     "yagis_yillik_mm": 407,
     "aralik_yagis_mm": 42.6,
     "aralik_tmax": 11.3
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 37.8713,
+     "lng": 32.257,
+     "rakim": 1419,
+     "egim": 48.3,
+     "uzaklik_km": 20,
+     "yon": 270,
+     "ilce": "Meram"
+    },
+    {
+     "lat": 38.0936,
+     "lng": 32.203,
+     "rakim": 1786,
+     "egim": 28.3,
+     "uzaklik_km": 35,
+     "yon": 315,
+     "ilce": "Selçuklu"
+    },
+    {
+     "lat": 37.3772,
+     "lng": 32.4846,
+     "rakim": 1071,
+     "egim": 15.5,
+     "uzaklik_km": 55,
+     "yon": 180,
+     "ilce": "Çumra"
+    },
+    {
+     "lat": 37.8713,
+     "lng": 31.8587,
+     "rakim": 1207,
+     "egim": 15.1,
+     "uzaklik_km": 55,
+     "yon": 270,
+     "ilce": "Beyşehir"
+    },
+    {
+     "lat": 37.1976,
+     "lng": 32.4846,
+     "rakim": 1492,
+     "egim": 14.0,
+     "uzaklik_km": 75,
+     "yon": 180,
+     "ilce": "Bozkır"
+    }
+   ]
   },
   {
    "plaka": 43,
@@ -778,7 +2561,54 @@
     "yagis_yillik_mm": 474,
     "aralik_yagis_mm": 59.5,
     "aralik_tmax": 10.9
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 39.4242,
+     "lng": 29.8903,
+     "rakim": 1519,
+     "egim": 63.1,
+     "uzaklik_km": 8,
+     "yon": 270,
+     "ilce": "Kütahya Merkez"
+    },
+    {
+     "lat": 39.6465,
+     "lng": 29.6955,
+     "rakim": 1054,
+     "egim": 43.0,
+     "uzaklik_km": 35,
+     "yon": 315,
+     "ilce": "Tavşanlı"
+    },
+    {
+     "lat": 39.4242,
+     "lng": 29.1111,
+     "rakim": 1225,
+     "egim": 32.4,
+     "uzaklik_km": 75,
+     "yon": 270,
+     "ilce": "Emet"
+    },
+    {
+     "lat": 39.0748,
+     "lng": 29.531,
+     "rakim": 1264,
+     "egim": 16.1,
+     "uzaklik_km": 55,
+     "yon": 225,
+     "ilce": "Gediz"
+    },
+    {
+     "lat": 39.4242,
+     "lng": 29.5763,
+     "rakim": 1227,
+     "egim": 31.3,
+     "uzaklik_km": 35,
+     "yon": 270,
+     "ilce": "Tavşanlı"
+    }
+   ]
   },
   {
    "plaka": 44,
@@ -796,7 +2626,54 @@
     "yagis_yillik_mm": 942,
     "aralik_yagis_mm": 104.8,
     "aralik_tmax": 6.7
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 38.1705,
+     "lng": 38.3167,
+     "rakim": 1577,
+     "egim": 51.4,
+     "uzaklik_km": 20,
+     "yon": 180,
+     "ilce": "Yeşilyurt"
+    },
+    {
+     "lat": 38.0008,
+     "lng": 38.7622,
+     "rakim": 1797,
+     "egim": 50.8,
+     "uzaklik_km": 55,
+     "yon": 135,
+     "ilce": "Pütürge"
+    },
+    {
+     "lat": 38.0008,
+     "lng": 37.8712,
+     "rakim": 1754,
+     "egim": 50.6,
+     "uzaklik_km": 55,
+     "yon": 225,
+     "ilce": "Doğanşehir"
+    },
+    {
+     "lat": 38.3502,
+     "lng": 38.7176,
+     "rakim": 1142,
+     "egim": 46.1,
+     "uzaklik_km": 35,
+     "yon": 90,
+     "ilce": "Kale"
+    },
+    {
+     "lat": 38.8266,
+     "lng": 37.7092,
+     "rakim": 1581,
+     "egim": 44.7,
+     "uzaklik_km": 75,
+     "yon": 315,
+     "ilce": "Kuluncak"
+    }
+   ]
   },
   {
    "plaka": 45,
@@ -814,7 +2691,54 @@
     "yagis_yillik_mm": 850,
     "aralik_yagis_mm": 161.1,
     "aralik_tmax": 10.9
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 38.5612,
+     "lng": 27.4915,
+     "rakim": 693,
+     "egim": 49.3,
+     "uzaklik_km": 8,
+     "yon": 135,
+     "ilce": "Şehzadeler"
+    },
+    {
+     "lat": 38.5612,
+     "lng": 27.3615,
+     "rakim": 537,
+     "egim": 25.9,
+     "uzaklik_km": 8,
+     "yon": 225,
+     "ilce": "Yunus Emre"
+    },
+    {
+     "lat": 38.612,
+     "lng": 28.2887,
+     "rakim": 282,
+     "egim": 22.8,
+     "uzaklik_km": 75,
+     "yon": 90,
+     "ilce": "Adala"
+    },
+    {
+     "lat": 38.612,
+     "lng": 27.8289,
+     "rakim": 430,
+     "egim": 20.4,
+     "uzaklik_km": 35,
+     "yon": 90,
+     "ilce": "Saruhanlı"
+    },
+    {
+     "lat": 38.739,
+     "lng": 27.2639,
+     "rakim": 195,
+     "egim": 13.5,
+     "uzaklik_km": 20,
+     "yon": 315,
+     "ilce": "Yunus Emre"
+    }
+   ]
   },
   {
    "plaka": 46,
@@ -832,7 +2756,54 @@
     "yagis_yillik_mm": 881,
     "aralik_yagis_mm": 124.4,
     "aralik_tmax": 11.1
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 37.6355,
+     "lng": 36.8623,
+     "rakim": 1620,
+     "egim": 59.3,
+     "uzaklik_km": 8,
+     "yon": 315,
+     "ilce": "Onikişubat"
+    },
+    {
+     "lat": 37.5847,
+     "lng": 36.3029,
+     "rakim": 1020,
+     "egim": 39.1,
+     "uzaklik_km": 55,
+     "yon": 270,
+     "ilce": "Andırın"
+    },
+    {
+     "lat": 37.6355,
+     "lng": 36.9905,
+     "rakim": 1650,
+     "egim": 35.5,
+     "uzaklik_km": 8,
+     "yon": 45,
+     "ilce": "Dulkadiroğlu"
+    },
+    {
+     "lat": 38.0788,
+     "lng": 36.9264,
+     "rakim": 1457,
+     "egim": 34.2,
+     "uzaklik_km": 55,
+     "yon": 0,
+     "ilce": "Göksun"
+    },
+    {
+     "lat": 37.4577,
+     "lng": 36.7661,
+     "rakim": 762,
+     "egim": 24.6,
+     "uzaklik_km": 20,
+     "yon": 225,
+     "ilce": "Türkoğlu"
+    }
+   ]
   },
   {
    "plaka": 47,
@@ -850,7 +2821,54 @@
     "yagis_yillik_mm": 629,
     "aralik_yagis_mm": 61.0,
     "aralik_tmax": 14.5
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 37.3131,
+     "lng": 40.6532,
+     "rakim": 831,
+     "egim": 37.7,
+     "uzaklik_km": 8,
+     "yon": 270,
+     "ilce": "Kızıltepe"
+    },
+    {
+     "lat": 37.4401,
+     "lng": 40.9033,
+     "rakim": 1077,
+     "egim": 34.1,
+     "uzaklik_km": 20,
+     "yon": 45,
+     "ilce": "Ömerli"
+    },
+    {
+     "lat": 37.3639,
+     "lng": 40.8075,
+     "rakim": 1121,
+     "egim": 32.6,
+     "uzaklik_km": 8,
+     "yon": 45,
+     "ilce": "Artuklu"
+    },
+    {
+     "lat": 37.6275,
+     "lng": 40.7436,
+     "rakim": 903,
+     "egim": 30.4,
+     "uzaklik_km": 35,
+     "yon": 0,
+     "ilce": "Savur"
+    },
+    {
+     "lat": 37.5354,
+     "lng": 40.4641,
+     "rakim": 956,
+     "egim": 25.6,
+     "uzaklik_km": 35,
+     "yon": 315,
+     "ilce": "Mazıdağı"
+    }
+   ]
   },
   {
    "plaka": 48,
@@ -868,7 +2886,54 @@
     "yagis_yillik_mm": 1057,
     "aralik_yagis_mm": 202.0,
     "aralik_tmax": 12.3
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 37.2181,
+     "lng": 28.7613,
+     "rakim": 598,
+     "egim": 70,
+     "uzaklik_km": 35,
+     "yon": 90,
+     "ilce": "Menteşe"
+    },
+    {
+     "lat": 36.8687,
+     "lng": 28.8052,
+     "rakim": 207,
+     "egim": 51.4,
+     "uzaklik_km": 55,
+     "yon": 135,
+     "ilce": "Ortaca"
+    },
+    {
+     "lat": 37.0911,
+     "lng": 28.526,
+     "rakim": 316,
+     "egim": 32.2,
+     "uzaklik_km": 20,
+     "yon": 135,
+     "ilce": "Ula"
+    },
+    {
+     "lat": 37.3978,
+     "lng": 28.3665,
+     "rakim": 1174,
+     "egim": 30.5,
+     "uzaklik_km": 20,
+     "yon": 0,
+     "ilce": "Kavaklıdere"
+    },
+    {
+     "lat": 37.2181,
+     "lng": 27.7461,
+     "rakim": 83,
+     "egim": 25.8,
+     "uzaklik_km": 55,
+     "yon": 270,
+     "ilce": "Milas"
+    }
+   ]
   },
   {
    "plaka": 49,
@@ -886,7 +2951,54 @@
     "yagis_yillik_mm": 848,
     "aralik_yagis_mm": 90.9,
     "aralik_tmax": 7.7
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 38.5519,
+     "lng": 41.4848,
+     "rakim": 2276,
+     "egim": 58.3,
+     "uzaklik_km": 20,
+     "yon": 180,
+     "ilce": "Muş Merkez"
+    },
+    {
+     "lat": 38.7316,
+     "lng": 41.8878,
+     "rakim": 1578,
+     "egim": 34.7,
+     "uzaklik_km": 35,
+     "yon": 90,
+     "ilce": "Korkut"
+    },
+    {
+     "lat": 39.208,
+     "lng": 42.0955,
+     "rakim": 1514,
+     "egim": 13.0,
+     "uzaklik_km": 75,
+     "yon": 45,
+     "ilce": "Bulanık"
+    },
+    {
+     "lat": 39.2257,
+     "lng": 41.4848,
+     "rakim": 2196,
+     "egim": 12.8,
+     "uzaklik_km": 55,
+     "yon": 0,
+     "ilce": "Varto"
+    },
+    {
+     "lat": 38.6808,
+     "lng": 41.5499,
+     "rakim": 1531,
+     "egim": 42.0,
+     "uzaklik_km": 8,
+     "yon": 135,
+     "ilce": "Muş Merkez"
+    }
+   ]
   },
   {
    "plaka": 50,
@@ -904,7 +3016,54 @@
     "yagis_yillik_mm": 400,
     "aralik_yagis_mm": 36.6,
     "aralik_tmax": 10.4
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 38.625,
+     "lng": 34.9422,
+     "rakim": 1145,
+     "egim": 38.6,
+     "uzaklik_km": 20,
+     "yon": 90,
+     "ilce": "Ürgüp İlçe Merkezi"
+    },
+    {
+     "lat": 38.625,
+     "lng": 34.8042,
+     "rakim": 1337,
+     "egim": 35.1,
+     "uzaklik_km": 8,
+     "yon": 90,
+     "ilce": "Nevşehir Merkez"
+    },
+    {
+     "lat": 38.752,
+     "lng": 34.8748,
+     "rakim": 1196,
+     "egim": 21.8,
+     "uzaklik_km": 20,
+     "yon": 45,
+     "ilce": "Avanos İlçe Merkezi"
+    },
+    {
+     "lat": 38.498,
+     "lng": 34.5496,
+     "rakim": 1466,
+     "egim": 15.5,
+     "uzaklik_km": 20,
+     "yon": 225,
+     "ilce": "Acıgöl"
+    },
+    {
+     "lat": 38.8473,
+     "lng": 34.4276,
+     "rakim": 949,
+     "egim": 12.2,
+     "uzaklik_km": 35,
+     "yon": 315,
+     "ilce": "Gülşehir"
+    }
+   ]
   },
   {
    "plaka": 51,
@@ -922,7 +3081,54 @@
     "yagis_yillik_mm": 513,
     "aralik_yagis_mm": 42.0,
     "aralik_tmax": 9.7
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 37.9658,
+     "lng": 34.4514,
+     "rakim": 1431,
+     "egim": 48.8,
+     "uzaklik_km": 20,
+     "yon": 270,
+     "ilce": "Bor"
+    },
+    {
+     "lat": 37.7435,
+     "lng": 34.9613,
+     "rakim": 1848,
+     "egim": 42.1,
+     "uzaklik_km": 35,
+     "yon": 135,
+     "ilce": "Çamardı"
+    },
+    {
+     "lat": 37.4717,
+     "lng": 34.6793,
+     "rakim": 1504,
+     "egim": 37.2,
+     "uzaklik_km": 55,
+     "yon": 180,
+     "ilce": "Ulukışla"
+    },
+    {
+     "lat": 38.0166,
+     "lng": 34.6148,
+     "rakim": 1664,
+     "egim": 32.1,
+     "uzaklik_km": 8,
+     "yon": 315,
+     "ilce": "Niğde Merkez"
+    },
+    {
+     "lat": 38.1881,
+     "lng": 34.3973,
+     "rakim": 1620,
+     "egim": 30.1,
+     "uzaklik_km": 35,
+     "yon": 315,
+     "ilce": "Çiftlik"
+    }
+   ]
   },
   {
    "plaka": 52,
@@ -940,7 +3146,54 @@
     "yagis_yillik_mm": 1158,
     "aralik_yagis_mm": 96.2,
     "aralik_tmax": 15.1
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.7981,
+     "lng": 37.8905,
+     "rakim": 781,
+     "egim": 68.8,
+     "uzaklik_km": 20,
+     "yon": 180,
+     "ilce": "Kabadüz"
+    },
+    {
+     "lat": 41.1048,
+     "lng": 37.7222,
+     "rakim": 144,
+     "egim": 67.8,
+     "uzaklik_km": 20,
+     "yon": 315,
+     "ilce": "Perşembe"
+    },
+    {
+     "lat": 40.9778,
+     "lng": 36.9981,
+     "rakim": 588,
+     "egim": 58.8,
+     "uzaklik_km": 75,
+     "yon": 270,
+     "ilce": "İkizce"
+    },
+    {
+     "lat": 40.9778,
+     "lng": 37.2361,
+     "rakim": 584,
+     "egim": 31.1,
+     "uzaklik_km": 55,
+     "yon": 270,
+     "ilce": "Ünye"
+    },
+    {
+     "lat": 40.927,
+     "lng": 37.9578,
+     "rakim": 298,
+     "egim": 30.5,
+     "uzaklik_km": 8,
+     "yon": 135,
+     "ilce": "Altınordu"
+    }
+   ]
   },
   {
    "plaka": 53,
@@ -958,7 +3211,54 @@
     "yagis_yillik_mm": 1874,
     "aralik_yagis_mm": 151.7,
     "aralik_tmax": 13.7
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.8411,
+     "lng": 40.5219,
+     "rakim": 1034,
+     "egim": 70,
+     "uzaklik_km": 20,
+     "yon": 180,
+     "ilce": "Kalkandere"
+    },
+    {
+     "lat": 41.0208,
+     "lng": 40.9386,
+     "rakim": 1203,
+     "egim": 66.6,
+     "uzaklik_km": 35,
+     "yon": 90,
+     "ilce": "Hemşin"
+    },
+    {
+     "lat": 40.97,
+     "lng": 40.5893,
+     "rakim": 810,
+     "egim": 62.6,
+     "uzaklik_km": 8,
+     "yon": 135,
+     "ilce": "Güneysu"
+    },
+    {
+     "lat": 40.97,
+     "lng": 40.4545,
+     "rakim": 393,
+     "egim": 60.7,
+     "uzaklik_km": 8,
+     "yon": 225,
+     "ilce": "Rize Merkez"
+    },
+    {
+     "lat": 41.0208,
+     "lng": 40.76,
+     "rakim": 599,
+     "egim": 60.3,
+     "uzaklik_km": 20,
+     "yon": 90,
+     "ilce": "Çayeli"
+    }
+   ]
   },
   {
    "plaka": 54,
@@ -976,7 +3276,54 @@
     "yagis_yillik_mm": 1266,
     "aralik_yagis_mm": 166.4,
     "aralik_tmax": 15.2
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.6536,
+     "lng": 30.2355,
+     "rakim": 305,
+     "egim": 52.2,
+     "uzaklik_km": 20,
+     "yon": 225,
+     "ilce": "Sapanca"
+    },
+    {
+     "lat": 40.9603,
+     "lng": 30.4033,
+     "rakim": 184,
+     "egim": 36.8,
+     "uzaklik_km": 20,
+     "yon": 0,
+     "ilce": "Söğütlü"
+    },
+    {
+     "lat": 40.5583,
+     "lng": 30.1097,
+     "rakim": 943,
+     "egim": 32.8,
+     "uzaklik_km": 35,
+     "yon": 225,
+     "ilce": "Pamukova"
+    },
+    {
+     "lat": 40.5583,
+     "lng": 30.6969,
+     "rakim": 536,
+     "egim": 25.8,
+     "uzaklik_km": 35,
+     "yon": 135,
+     "ilce": "Akyazı"
+    },
+    {
+     "lat": 40.6009,
+     "lng": 30.4033,
+     "rakim": 987,
+     "egim": 25.6,
+     "uzaklik_km": 20,
+     "yon": 180,
+     "ilce": "Erenler"
+    }
+   ]
   },
   {
    "plaka": 55,
@@ -994,7 +3341,54 @@
     "yagis_yillik_mm": 1043,
     "aralik_yagis_mm": 66.5,
     "aralik_tmax": 14.6
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 41.0575,
+     "lng": 36.6319,
+     "rakim": 395,
+     "egim": 62.1,
+     "uzaklik_km": 35,
+     "yon": 135,
+     "ilce": "Ayvacık"
+    },
+    {
+     "lat": 41.229,
+     "lng": 36.4037,
+     "rakim": 115,
+     "egim": 60.2,
+     "uzaklik_km": 8,
+     "yon": 135,
+     "ilce": "Tekkeköy"
+    },
+    {
+     "lat": 40.9304,
+     "lng": 36.801,
+     "rakim": 925,
+     "egim": 59.9,
+     "uzaklik_km": 55,
+     "yon": 135,
+     "ilce": "Salıpazarı"
+    },
+    {
+     "lat": 41.2798,
+     "lng": 36.097,
+     "rakim": 797,
+     "egim": 45.9,
+     "uzaklik_km": 20,
+     "yon": 270,
+     "ilce": "Atakum"
+    },
+    {
+     "lat": 41.1528,
+     "lng": 36.1671,
+     "rakim": 763,
+     "egim": 43.8,
+     "uzaklik_km": 20,
+     "yon": 225,
+     "ilce": "İlkadım"
+    }
+   ]
   },
   {
    "plaka": 56,
@@ -1012,7 +3406,54 @@
     "yagis_yillik_mm": 850,
     "aralik_yagis_mm": 81.3,
     "aralik_tmax": 12.2
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 37.707,
+     "lng": 42.2232,
+     "rakim": 2016,
+     "egim": 50.4,
+     "uzaklik_km": 35,
+     "yon": 135,
+     "ilce": "Eruh"
+    },
+    {
+     "lat": 38.1516,
+     "lng": 42.2232,
+     "rakim": 1749,
+     "egim": 42.0,
+     "uzaklik_km": 35,
+     "yon": 45,
+     "ilce": "Şirvan"
+    },
+    {
+     "lat": 38.0012,
+     "lng": 41.9413,
+     "rakim": 830,
+     "egim": 41.1,
+     "uzaklik_km": 8,
+     "yon": 0,
+     "ilce": "Siirt"
+    },
+    {
+     "lat": 37.9293,
+     "lng": 42.1691,
+     "rakim": 1217,
+     "egim": 40.4,
+     "uzaklik_km": 20,
+     "yon": 90,
+     "ilce": "Pervari"
+    },
+    {
+     "lat": 38.1516,
+     "lng": 41.6594,
+     "rakim": 932,
+     "egim": 39.1,
+     "uzaklik_km": 35,
+     "yon": 315,
+     "ilce": "Baykan"
+    }
+   ]
   },
   {
    "plaka": 57,
@@ -1030,7 +3471,54 @@
     "yagis_yillik_mm": 904,
     "aralik_yagis_mm": 83.0,
     "aralik_tmax": 14.8
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 41.3531,
+     "lng": 35.1625,
+     "rakim": 937,
+     "egim": 70,
+     "uzaklik_km": 75,
+     "yon": 180,
+     "ilce": "Durağan"
+    },
+    {
+     "lat": 41.5327,
+     "lng": 35.1625,
+     "rakim": 1071,
+     "egim": 51.1,
+     "uzaklik_km": 55,
+     "yon": 180,
+     "ilce": "Dikmen"
+    },
+    {
+     "lat": 41.7124,
+     "lng": 35.1625,
+     "rakim": 811,
+     "egim": 39.0,
+     "uzaklik_km": 35,
+     "yon": 180,
+     "ilce": "Gerze"
+    },
+    {
+     "lat": 41.8045,
+     "lng": 34.8632,
+     "rakim": 1109,
+     "egim": 39.0,
+     "uzaklik_km": 35,
+     "yon": 225,
+     "ilce": "Erfelek"
+    },
+    {
+     "lat": 41.6774,
+     "lng": 34.6922,
+     "rakim": 1515,
+     "egim": 17.1,
+     "uzaklik_km": 55,
+     "yon": 225,
+     "ilce": "Boyabat"
+    }
+   ]
   },
   {
    "plaka": 58,
@@ -1048,7 +3536,54 @@
     "yagis_yillik_mm": 682,
     "aralik_yagis_mm": 46.8,
     "aralik_tmax": 8.2
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.0977,
+     "lng": 37.4705,
+     "rakim": 2190,
+     "egim": 60.4,
+     "uzaklik_km": 55,
+     "yon": 45,
+     "ilce": "Doğanşar"
+    },
+    {
+     "lat": 39.7483,
+     "lng": 36.3735,
+     "rakim": 1495,
+     "egim": 46.3,
+     "uzaklik_km": 55,
+     "yon": 270,
+     "ilce": "Yıldızeli"
+    },
+    {
+     "lat": 39.6975,
+     "lng": 37.0822,
+     "rakim": 1415,
+     "egim": 42.5,
+     "uzaklik_km": 8,
+     "yon": 135,
+     "ilce": "Sivas Merkez"
+    },
+    {
+     "lat": 39.9706,
+     "lng": 37.3053,
+     "rakim": 1675,
+     "egim": 41.3,
+     "uzaklik_km": 35,
+     "yon": 45,
+     "ilce": "Hafik"
+    },
+    {
+     "lat": 39.4339,
+     "lng": 37.0161,
+     "rakim": 1466,
+     "egim": 15.8,
+     "uzaklik_km": 35,
+     "yon": 180,
+     "ilce": "Ulaş"
+    }
+   ]
   },
   {
    "plaka": 59,
@@ -1066,7 +3601,54 @@
     "yagis_yillik_mm": 669,
     "aralik_yagis_mm": 105.1,
     "aralik_tmax": 15.3
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.7558,
+     "lng": 27.2165,
+     "rakim": 539,
+     "egim": 47.8,
+     "uzaklik_km": 35,
+     "yon": 225,
+     "ilce": "Şarköy"
+    },
+    {
+     "lat": 41.05,
+     "lng": 27.511,
+     "rakim": 195,
+     "egim": 25.0,
+     "uzaklik_km": 8,
+     "yon": 0,
+     "ilce": "Süleymanpaşa"
+    },
+    {
+     "lat": 41.1578,
+     "lng": 27.511,
+     "rakim": 99,
+     "egim": 15.7,
+     "uzaklik_km": 20,
+     "yon": 0,
+     "ilce": "Muratlı"
+    },
+    {
+     "lat": 40.8511,
+     "lng": 27.3427,
+     "rakim": 277,
+     "egim": 23.8,
+     "uzaklik_km": 20,
+     "yon": 225,
+     "ilce": "Süleymanpaşa"
+    },
+    {
+     "lat": 40.6287,
+     "lng": 27.0482,
+     "rakim": 137,
+     "egim": 19.9,
+     "uzaklik_km": 55,
+     "yon": 225,
+     "ilce": "Şarköy"
+    }
+   ]
   },
   {
    "plaka": 60,
@@ -1084,7 +3666,54 @@
     "yagis_yillik_mm": 832,
     "aralik_yagis_mm": 53.4,
     "aralik_tmax": 9.4
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.808,
+     "lng": 36.5544,
+     "rakim": 585,
+     "egim": 61.0,
+     "uzaklik_km": 55,
+     "yon": 0,
+     "ilce": "Erbaa"
+    },
+    {
+     "lat": 40.4936,
+     "lng": 36.5544,
+     "rakim": 1315,
+     "egim": 54.2,
+     "uzaklik_km": 20,
+     "yon": 0,
+     "ilce": "Tokat"
+    },
+    {
+     "lat": 40.3139,
+     "lng": 35.6708,
+     "rakim": 1195,
+     "egim": 48.3,
+     "uzaklik_km": 75,
+     "yon": 270,
+     "ilce": "Zile"
+    },
+    {
+     "lat": 40.3139,
+     "lng": 36.79,
+     "rakim": 1121,
+     "egim": 42.4,
+     "uzaklik_km": 20,
+     "yon": 90,
+     "ilce": "Almus"
+    },
+    {
+     "lat": 40.3139,
+     "lng": 37.438,
+     "rakim": 1593,
+     "egim": 28.6,
+     "uzaklik_km": 75,
+     "yon": 90,
+     "ilce": "Reşadiye"
+    }
+   ]
   },
   {
    "plaka": 61,
@@ -1102,7 +3731,54 @@
     "yagis_yillik_mm": 1258,
     "aralik_yagis_mm": 72.0,
     "aralik_tmax": 14.7
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.7827,
+     "lng": 40.0215,
+     "rakim": 1109,
+     "egim": 66.5,
+     "uzaklik_km": 35,
+     "yon": 135,
+     "ilce": "Araklı"
+    },
+    {
+     "lat": 40.8253,
+     "lng": 39.7269,
+     "rakim": 1052,
+     "egim": 66.3,
+     "uzaklik_km": 20,
+     "yon": 180,
+     "ilce": "Maçka"
+    },
+    {
+     "lat": 41.005,
+     "lng": 39.4888,
+     "rakim": 430,
+     "egim": 53.9,
+     "uzaklik_km": 20,
+     "yon": 270,
+     "ilce": "Akçaabat"
+    },
+    {
+     "lat": 40.6556,
+     "lng": 40.1898,
+     "rakim": 1500,
+     "egim": 51.6,
+     "uzaklik_km": 55,
+     "yon": 135,
+     "ilce": "Çaykara"
+    },
+    {
+     "lat": 40.9331,
+     "lng": 39.7269,
+     "rakim": 120,
+     "egim": 35.5,
+     "uzaklik_km": 8,
+     "yon": 180,
+     "ilce": "Ortahisar"
+    }
+   ]
   },
   {
    "plaka": 62,
@@ -1120,7 +3796,54 @@
     "yagis_yillik_mm": 843,
     "aralik_yagis_mm": 104.2,
     "aralik_tmax": 10.0
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 39.0992,
+     "lng": 39.4509,
+     "rakim": 1404,
+     "egim": 70,
+     "uzaklik_km": 8,
+     "yon": 270,
+     "ilce": "Tunceli Merkez"
+    },
+    {
+     "lat": 39.3215,
+     "lng": 39.83,
+     "rakim": 2300,
+     "egim": 69.4,
+     "uzaklik_km": 35,
+     "yon": 45,
+     "ilce": "Nazmiye"
+    },
+    {
+     "lat": 39.4136,
+     "lng": 39.5435,
+     "rakim": 2029,
+     "egim": 52.8,
+     "uzaklik_km": 35,
+     "yon": 0,
+     "ilce": "Ovacık"
+    },
+    {
+     "lat": 39.4486,
+     "lng": 39.9937,
+     "rakim": 1778,
+     "egim": 43.0,
+     "uzaklik_km": 55,
+     "yon": 45,
+     "ilce": "Pülümür"
+    },
+    {
+     "lat": 38.9195,
+     "lng": 39.5435,
+     "rakim": 1007,
+     "egim": 35.4,
+     "uzaklik_km": 20,
+     "yon": 180,
+     "ilce": "Pertek"
+    }
+   ]
   },
   {
    "plaka": 63,
@@ -1138,7 +3861,36 @@
     "yagis_yillik_mm": 490,
     "aralik_yagis_mm": 49.6,
     "aralik_tmax": 14.9
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 37.2179,
+     "lng": 38.8577,
+     "rakim": 728,
+     "egim": 40.8,
+     "uzaklik_km": 8,
+     "yon": 45,
+     "ilce": "Haliliye"
+    },
+    {
+     "lat": 37.1163,
+     "lng": 38.7301,
+     "rakim": 694,
+     "egim": 23.3,
+     "uzaklik_km": 8,
+     "yon": 225,
+     "ilce": "Eyyübiye"
+    },
+    {
+     "lat": 37.1671,
+     "lng": 37.9484,
+     "rakim": 577,
+     "egim": 14.0,
+     "uzaklik_km": 75,
+     "yon": 270,
+     "ilce": "Birecik"
+    }
+   ]
   },
   {
    "plaka": 64,
@@ -1156,7 +3908,54 @@
     "yagis_yillik_mm": 763,
     "aralik_yagis_mm": 94.8,
     "aralik_tmax": 10.7
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 38.8958,
+     "lng": 29.6906,
+     "rakim": 1547,
+     "egim": 53.8,
+     "uzaklik_km": 35,
+     "yon": 45,
+     "ilce": "Banaz"
+    },
+    {
+     "lat": 38.6735,
+     "lng": 29.0031,
+     "rakim": 684,
+     "egim": 27.5,
+     "uzaklik_km": 35,
+     "yon": 270,
+     "ilce": "Uşak"
+    },
+    {
+     "lat": 38.8005,
+     "lng": 29.2431,
+     "rakim": 668,
+     "egim": 25.0,
+     "uzaklik_km": 20,
+     "yon": 315,
+     "ilce": "Uşak"
+    },
+    {
+     "lat": 38.8532,
+     "lng": 29.4058,
+     "rakim": 976,
+     "egim": 19.2,
+     "uzaklik_km": 20,
+     "yon": 0,
+     "ilce": "Uşak"
+    },
+    {
+     "lat": 38.8005,
+     "lng": 29.5685,
+     "rakim": 1103,
+     "egim": 15.3,
+     "uzaklik_km": 20,
+     "yon": 45,
+     "ilce": "Uşak"
+    }
+   ]
   },
   {
    "plaka": 65,
@@ -1174,7 +3973,54 @@
     "yagis_yillik_mm": 524,
     "aralik_yagis_mm": 33.1,
     "aralik_tmax": 6.0
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 38.0005,
+     "lng": 43.3832,
+     "rakim": 1939,
+     "egim": 54.2,
+     "uzaklik_km": 55,
+     "yon": 180,
+     "ilce": "Gürpınar"
+    },
+    {
+     "lat": 38.844,
+     "lng": 43.8296,
+     "rakim": 2265,
+     "egim": 45.7,
+     "uzaklik_km": 55,
+     "yon": 45,
+     "ilce": "Muradiye"
+    },
+    {
+     "lat": 38.0182,
+     "lng": 42.7745,
+     "rakim": 2064,
+     "egim": 44.7,
+     "uzaklik_km": 75,
+     "yon": 225,
+     "ilce": "Bahçesaray"
+    },
+    {
+     "lat": 38.4946,
+     "lng": 43.475,
+     "rakim": 2149,
+     "egim": 37.7,
+     "uzaklik_km": 8,
+     "yon": 90,
+     "ilce": "İpekyolu"
+    },
+    {
+     "lat": 38.4227,
+     "lng": 43.3832,
+     "rakim": 2098,
+     "egim": 25.6,
+     "uzaklik_km": 8,
+     "yon": 180,
+     "ilce": "Edremit"
+    }
+   ]
   },
   {
    "plaka": 66,
@@ -1192,7 +4038,54 @@
     "yagis_yillik_mm": 570,
     "aralik_yagis_mm": 35.0,
     "aralik_tmax": 8.7
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 39.5977,
+     "lng": 34.5149,
+     "rakim": 1019,
+     "egim": 32.9,
+     "uzaklik_km": 35,
+     "yon": 225,
+     "ilce": "Yerköy"
+    },
+    {
+     "lat": 39.5056,
+     "lng": 34.8044,
+     "rakim": 927,
+     "egim": 20.6,
+     "uzaklik_km": 35,
+     "yon": 180,
+     "ilce": "Şefaatli"
+    },
+    {
+     "lat": 39.693,
+     "lng": 34.9698,
+     "rakim": 1132,
+     "egim": 17.7,
+     "uzaklik_km": 20,
+     "yon": 135,
+     "ilce": "Yozgat Merkez"
+    },
+    {
+     "lat": 39.82,
+     "lng": 34.395,
+     "rakim": 997,
+     "egim": 28.4,
+     "uzaklik_km": 35,
+     "yon": 270,
+     "ilce": "Yerköy"
+    },
+    {
+     "lat": 39.947,
+     "lng": 34.9698,
+     "rakim": 1181,
+     "egim": 14.9,
+     "uzaklik_km": 20,
+     "yon": 45,
+     "ilce": "Yozgat Merkez"
+    }
+   ]
   },
   {
    "plaka": 67,
@@ -1210,7 +4103,54 @@
     "yagis_yillik_mm": 1330,
     "aralik_yagis_mm": 139.8,
     "aralik_tmax": 11.8
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 41.4006,
+     "lng": 31.7253,
+     "rakim": 263,
+     "egim": 60.3,
+     "uzaklik_km": 8,
+     "yon": 225,
+     "ilce": "Kozlu"
+    },
+    {
+     "lat": 41.2291,
+     "lng": 32.0897,
+     "rakim": 879,
+     "egim": 57.6,
+     "uzaklik_km": 35,
+     "yon": 135,
+     "ilce": "Devrek"
+    },
+    {
+     "lat": 41.5022,
+     "lng": 31.8609,
+     "rakim": 146,
+     "egim": 42.5,
+     "uzaklik_km": 8,
+     "yon": 45,
+     "ilce": "Kilimli"
+    },
+    {
+     "lat": 41.4006,
+     "lng": 31.8609,
+     "rakim": 418,
+     "egim": 39.8,
+     "uzaklik_km": 8,
+     "yon": 135,
+     "ilce": "Zonguldak Merkez"
+    },
+    {
+     "lat": 41.4514,
+     "lng": 32.0328,
+     "rakim": 503,
+     "egim": 32.0,
+     "uzaklik_km": 20,
+     "yon": 90,
+     "ilce": "Çaycuma"
+    }
+   ]
   },
   {
    "plaka": 68,
@@ -1228,7 +4168,36 @@
     "yagis_yillik_mm": 408,
     "aralik_yagis_mm": 56.5,
     "aralik_tmax": 11.5
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 38.3217,
+     "lng": 34.0902,
+     "rakim": 1136,
+     "egim": 20.4,
+     "uzaklik_km": 8,
+     "yon": 135,
+     "ilce": "Aksaray Merkez"
+    },
+    {
+     "lat": 38.6869,
+     "lng": 34.0254,
+     "rakim": 1392,
+     "egim": 12.8,
+     "uzaklik_km": 35,
+     "yon": 0,
+     "ilce": "Ortaköy"
+    },
+    {
+     "lat": 38.4995,
+     "lng": 34.1874,
+     "rakim": 1323,
+     "egim": 14.1,
+     "uzaklik_km": 20,
+     "yon": 45,
+     "ilce": "Aksaray Merkez"
+    }
+   ]
   },
   {
    "plaka": 69,
@@ -1246,7 +4215,36 @@
     "yagis_yillik_mm": 732,
     "aralik_yagis_mm": 46.0,
     "aralik_tmax": 5.6
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.034,
+     "lng": 39.9316,
+     "rakim": 2252,
+     "egim": 54.6,
+     "uzaklik_km": 35,
+     "yon": 225,
+     "ilce": "Demirözü"
+    },
+    {
+     "lat": 40.3071,
+     "lng": 40.2895,
+     "rakim": 1939,
+     "egim": 52.6,
+     "uzaklik_km": 8,
+     "yon": 45,
+     "ilce": "Bayburt Merkez"
+    },
+    {
+     "lat": 40.3833,
+     "lng": 40.0564,
+     "rakim": 1881,
+     "egim": 44.9,
+     "uzaklik_km": 20,
+     "yon": 315,
+     "ilce": "Aydıntepe"
+    }
+   ]
   },
   {
    "plaka": 70,
@@ -1264,7 +4262,54 @@
     "yagis_yillik_mm": 308,
     "aralik_yagis_mm": 56.9,
     "aralik_tmax": 11.9
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 36.9588,
+     "lng": 32.936,
+     "rakim": 1063,
+     "egim": 33.6,
+     "uzaklik_km": 35,
+     "yon": 225,
+     "ilce": "Karaman Merkez"
+    },
+    {
+     "lat": 36.7047,
+     "lng": 32.6171,
+     "rakim": 1732,
+     "egim": 24.3,
+     "uzaklik_km": 75,
+     "yon": 225,
+     "ilce": "Sarıveliler"
+    },
+    {
+     "lat": 37.1811,
+     "lng": 32.9895,
+     "rakim": 1129,
+     "egim": 16.6,
+     "uzaklik_km": 20,
+     "yon": 270,
+     "ilce": "Karaman Merkez"
+    },
+    {
+     "lat": 37.1811,
+     "lng": 32.8204,
+     "rakim": 1379,
+     "egim": 13.6,
+     "uzaklik_km": 35,
+     "yon": 270,
+     "ilce": "Karaman Merkez"
+    },
+    {
+     "lat": 37.0541,
+     "lng": 33.3745,
+     "rakim": 1239,
+     "egim": 12.8,
+     "uzaklik_km": 20,
+     "yon": 135,
+     "ilce": "Karaman Merkez"
+    }
+   ]
   },
   {
    "plaka": 71,
@@ -1282,7 +4327,54 @@
     "yagis_yillik_mm": 373,
     "aralik_yagis_mm": 39.2,
     "aralik_tmax": 12.4
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 39.8961,
+     "lng": 33.5726,
+     "rakim": 963,
+     "egim": 40.4,
+     "uzaklik_km": 8,
+     "yon": 45,
+     "ilce": "Kırıkkale Merkez"
+    },
+    {
+     "lat": 39.8453,
+     "lng": 33.4128,
+     "rakim": 790,
+     "egim": 26.5,
+     "uzaklik_km": 8,
+     "yon": 270,
+     "ilce": "Yahşihan"
+    },
+    {
+     "lat": 39.7183,
+     "lng": 33.3409,
+     "rakim": 1184,
+     "egim": 26.4,
+     "uzaklik_km": 20,
+     "yon": 225,
+     "ilce": "Bahşılı"
+    },
+    {
+     "lat": 39.7183,
+     "lng": 33.6719,
+     "rakim": 1442,
+     "egim": 26.0,
+     "uzaklik_km": 20,
+     "yon": 135,
+     "ilce": "Keskin"
+    },
+    {
+     "lat": 40.1947,
+     "lng": 33.9614,
+     "rakim": 994,
+     "egim": 17.5,
+     "uzaklik_km": 55,
+     "yon": 45,
+     "ilce": "Sulakyurt"
+    }
+   ]
   },
   {
    "plaka": 72,
@@ -1300,7 +4392,54 @@
     "yagis_yillik_mm": 589,
     "aralik_yagis_mm": 69.2,
     "aralik_tmax": 13.6
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 37.7077,
+     "lng": 41.1322,
+     "rakim": 765,
+     "egim": 46.0,
+     "uzaklik_km": 20,
+     "yon": 180,
+     "ilce": "Gercüş"
+    },
+    {
+     "lat": 38.2368,
+     "lng": 41.5749,
+     "rakim": 1200,
+     "egim": 43.2,
+     "uzaklik_km": 55,
+     "yon": 45,
+     "ilce": "Kozluk"
+    },
+    {
+     "lat": 37.6651,
+     "lng": 41.4139,
+     "rakim": 1251,
+     "egim": 30.7,
+     "uzaklik_km": 35,
+     "yon": 135,
+     "ilce": "Hasankeyf"
+    },
+    {
+     "lat": 37.7604,
+     "lng": 41.2932,
+     "rakim": 1091,
+     "egim": 21.0,
+     "uzaklik_km": 20,
+     "yon": 135,
+     "ilce": "Batman Merkez"
+    },
+    {
+     "lat": 38.1097,
+     "lng": 41.4139,
+     "rakim": 688,
+     "egim": 16.6,
+     "uzaklik_km": 35,
+     "yon": 45,
+     "ilce": "Kozluk"
+    }
+   ]
   },
   {
    "plaka": 73,
@@ -1318,7 +4457,54 @@
     "yagis_yillik_mm": 1333,
     "aralik_yagis_mm": 116.8,
     "aralik_tmax": 9.4
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 37.3869,
+     "lng": 42.6145,
+     "rakim": 1644,
+     "egim": 60.7,
+     "uzaklik_km": 20,
+     "yon": 135,
+     "ilce": "Şırnak Merkez"
+    },
+    {
+     "lat": 37.3342,
+     "lng": 42.4543,
+     "rakim": 983,
+     "egim": 56.6,
+     "uzaklik_km": 20,
+     "yon": 180,
+     "ilce": "Silopi"
+    },
+    {
+     "lat": 37.5139,
+     "lng": 42.6808,
+     "rakim": 1211,
+     "egim": 42.1,
+     "uzaklik_km": 20,
+     "yon": 90,
+     "ilce": "Uludere"
+    },
+    {
+     "lat": 37.5139,
+     "lng": 43.0772,
+     "rakim": 2063,
+     "egim": 38.6,
+     "uzaklik_km": 55,
+     "yon": 90,
+     "ilce": "Beytüşşebap"
+    },
+    {
+     "lat": 37.3869,
+     "lng": 42.2941,
+     "rakim": 807,
+     "egim": 34.0,
+     "uzaklik_km": 20,
+     "yon": 225,
+     "ilce": "Cizre"
+    }
+   ]
   },
   {
    "plaka": 74,
@@ -1336,7 +4522,54 @@
     "yagis_yillik_mm": 1273,
     "aralik_yagis_mm": 111.2,
     "aralik_tmax": 13.7
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 41.5088,
+     "lng": 32.5075,
+     "rakim": 280,
+     "egim": 56.0,
+     "uzaklik_km": 20,
+     "yon": 135,
+     "ilce": "Ulus"
+    },
+    {
+     "lat": 41.6358,
+     "lng": 32.4337,
+     "rakim": 127,
+     "egim": 50.3,
+     "uzaklik_km": 8,
+     "yon": 90,
+     "ilce": "Bartın Merkez"
+    },
+    {
+     "lat": 41.7628,
+     "lng": 32.5075,
+     "rakim": 62,
+     "egim": 21.2,
+     "uzaklik_km": 20,
+     "yon": 45,
+     "ilce": "Amasra"
+    },
+    {
+     "lat": 41.4135,
+     "lng": 32.635,
+     "rakim": 919,
+     "egim": 53.2,
+     "uzaklik_km": 35,
+     "yon": 135,
+     "ilce": "Ulus"
+    },
+    {
+     "lat": 41.6358,
+     "lng": 32.7582,
+     "rakim": 702,
+     "egim": 51.3,
+     "uzaklik_km": 35,
+     "yon": 90,
+     "ilce": "Ulus"
+    }
+   ]
   },
   {
    "plaka": 75,
@@ -1354,7 +4587,45 @@
     "yagis_yillik_mm": 1039,
     "aralik_yagis_mm": 83.7,
     "aralik_tmax": 3.9
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 41.1806,
+     "lng": 42.7022,
+     "rakim": 2286,
+     "egim": 47.0,
+     "uzaklik_km": 8,
+     "yon": 0,
+     "ilce": "Ardahan Merkez"
+    },
+    {
+     "lat": 41.1087,
+     "lng": 42.9406,
+     "rakim": 2053,
+     "egim": 21.5,
+     "uzaklik_km": 20,
+     "yon": 90,
+     "ilce": "Çıldır"
+    },
+    {
+     "lat": 41.2884,
+     "lng": 42.7022,
+     "rakim": 2228,
+     "egim": 20.6,
+     "uzaklik_km": 20,
+     "yon": 0,
+     "ilce": "Hanak"
+    },
+    {
+     "lat": 40.929,
+     "lng": 42.7022,
+     "rakim": 2191,
+     "egim": 19.7,
+     "uzaklik_km": 20,
+     "yon": 180,
+     "ilce": "Göle"
+    }
+   ]
   },
   {
    "plaka": 76,
@@ -1372,7 +4643,27 @@
     "yagis_yillik_mm": 421,
     "aralik_yagis_mm": 28.8,
     "aralik_tmax": 11.0
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 39.744,
+     "lng": 44.045,
+     "rakim": 2121,
+     "egim": 45.5,
+     "uzaklik_km": 20,
+     "yon": 180,
+     "ilce": "Iğdır"
+    },
+    {
+     "lat": 39.9237,
+     "lng": 43.635,
+     "rakim": 1767,
+     "egim": 19.0,
+     "uzaklik_km": 35,
+     "yon": 270,
+     "ilce": "Tuzluca"
+    }
+   ]
   },
   {
    "plaka": 77,
@@ -1390,7 +4681,27 @@
     "yagis_yillik_mm": 1119,
     "aralik_yagis_mm": 139.2,
     "aralik_tmax": 14.4
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.5831,
+     "lng": 29.2769,
+     "rakim": 327,
+     "egim": 34.1,
+     "uzaklik_km": 8,
+     "yon": 180,
+     "ilce": "Yalova Merkez"
+    },
+    {
+     "lat": 40.655,
+     "lng": 29.3716,
+     "rakim": 149,
+     "egim": 15.7,
+     "uzaklik_km": 8,
+     "yon": 90,
+     "ilce": "Çiftlikköy"
+    }
+   ]
   },
   {
    "plaka": 78,
@@ -1408,7 +4719,54 @@
     "yagis_yillik_mm": 927,
     "aralik_yagis_mm": 110.0,
     "aralik_tmax": 10.5
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.9826,
+     "lng": 32.3322,
+     "rakim": 1534,
+     "egim": 55.0,
+     "uzaklik_km": 35,
+     "yon": 225,
+     "ilce": "Eskipazar"
+    },
+    {
+     "lat": 41.2049,
+     "lng": 32.5322,
+     "rakim": 1484,
+     "egim": 53.5,
+     "uzaklik_km": 8,
+     "yon": 270,
+     "ilce": "Karabük Merkez"
+    },
+    {
+     "lat": 41.3319,
+     "lng": 32.7966,
+     "rakim": 835,
+     "egim": 43.0,
+     "uzaklik_km": 20,
+     "yon": 45,
+     "ilce": "Safranbolu"
+    },
+    {
+     "lat": 41.2049,
+     "lng": 32.2098,
+     "rakim": 373,
+     "egim": 31.0,
+     "uzaklik_km": 35,
+     "yon": 270,
+     "ilce": "Yenice"
+    },
+    {
+     "lat": 41.4272,
+     "lng": 32.9232,
+     "rakim": 976,
+     "egim": 19.2,
+     "uzaklik_km": 35,
+     "yon": 45,
+     "ilce": "Eflani"
+    }
+   ]
   },
   {
    "plaka": 79,
@@ -1426,7 +4784,45 @@
     "yagis_yillik_mm": 518,
     "aralik_yagis_mm": 75.5,
     "aralik_tmax": 14.8
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 36.7669,
+     "lng": 37.1784,
+     "rakim": 882,
+     "egim": 36.2,
+     "uzaklik_km": 8,
+     "yon": 45,
+     "ilce": "Kilis Merkez"
+    },
+    {
+     "lat": 36.8431,
+     "lng": 36.9565,
+     "rakim": 551,
+     "egim": 25.9,
+     "uzaklik_km": 20,
+     "yon": 315,
+     "ilce": "Musabeyli"
+    },
+    {
+     "lat": 36.8958,
+     "lng": 37.115,
+     "rakim": 878,
+     "egim": 12.2,
+     "uzaklik_km": 20,
+     "yon": 0,
+     "ilce": "Polateli"
+    },
+    {
+     "lat": 36.8431,
+     "lng": 37.2735,
+     "rakim": 676,
+     "egim": 15.5,
+     "uzaklik_km": 20,
+     "yon": 45,
+     "ilce": "Kilis Merkez"
+    }
+   ]
   },
   {
    "plaka": 80,
@@ -1444,7 +4840,54 @@
     "yagis_yillik_mm": 919,
     "aralik_yagis_mm": 100.3,
     "aralik_tmax": 14.7
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 37.5683,
+     "lng": 36.2478,
+     "rakim": 587,
+     "egim": 56.7,
+     "uzaklik_km": 55,
+     "yon": 0,
+     "ilce": "Kadirli"
+    },
+    {
+     "lat": 37.2965,
+     "lng": 36.5264,
+     "rakim": 578,
+     "egim": 52.3,
+     "uzaklik_km": 35,
+     "yon": 45,
+     "ilce": "Düziçi"
+    },
+    {
+     "lat": 37.0742,
+     "lng": 36.473,
+     "rakim": 1162,
+     "egim": 35.0,
+     "uzaklik_km": 20,
+     "yon": 90,
+     "ilce": "Hasanbeyli"
+    },
+    {
+     "lat": 37.0742,
+     "lng": 36.3379,
+     "rakim": 859,
+     "egim": 26.4,
+     "uzaklik_km": 8,
+     "yon": 90,
+     "ilce": "Osmaniye Merkez"
+    },
+    {
+     "lat": 36.9472,
+     "lng": 36.407,
+     "rakim": 1454,
+     "egim": 23.0,
+     "uzaklik_km": 20,
+     "yon": 135,
+     "ilce": "Osmaniye Merkez"
+    }
+   ]
   },
   {
    "plaka": 81,
@@ -1462,7 +4905,45 @@
     "yagis_yillik_mm": 1312,
     "aralik_yagis_mm": 139.0,
     "aralik_tmax": 13.5
-   }
+   },
+   "alanlar": [
+    {
+     "lat": 40.7119,
+     "lng": 30.996,
+     "rakim": 1029,
+     "egim": 45.8,
+     "uzaklik_km": 20,
+     "yon": 225,
+     "ilce": "Gölyaka"
+    },
+    {
+     "lat": 40.8389,
+     "lng": 31.4014,
+     "rakim": 875,
+     "egim": 41.4,
+     "uzaklik_km": 20,
+     "yon": 90,
+     "ilce": "Yığılca"
+    },
+    {
+     "lat": 40.9659,
+     "lng": 30.996,
+     "rakim": 488,
+     "egim": 29.2,
+     "uzaklik_km": 20,
+     "yon": 315,
+     "ilce": "Akçakoca"
+    },
+    {
+     "lat": 40.9108,
+     "lng": 31.1639,
+     "rakim": 215,
+     "egim": 27.3,
+     "uzaklik_km": 8,
+     "yon": 0,
+     "ilce": "Düzce Merkez"
+    }
+   ]
   }
  ]
 }

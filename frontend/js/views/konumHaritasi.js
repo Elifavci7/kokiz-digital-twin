@@ -10,6 +10,8 @@ let harita = null;
 let yukleniyor = null;
 let etiketler = [];
 let sonSecili = null;
+let sonHavza = null;
+let hazir = false; // katmanlar eklendi mi (isStyleLoaded karo yüklenirken false döner, ona güvenilmez)
 
 function kaynakYukle() {
   if (window.maplibregl) return Promise.resolve();
@@ -52,6 +54,17 @@ function parselGeoJSON() {
   };
 }
 
+function parselMerkezGeoJSON() {
+  return {
+    type: "FeatureCollection",
+    features: store.parseller.map(p => ({
+      type: "Feature",
+      properties: { id: p.id, renk: p.step ? "#60a5fa" : sinifRengi(parselRiski(p).sinif), secili: p.id === ui.seciliParselId ? 1 : 0 },
+      geometry: { type: "Point", coordinates: [p.lng, p.lat] }
+    }))
+  };
+}
+
 function ilGeoJSON() {
   return {
     type: "FeatureCollection",
@@ -91,15 +104,25 @@ function etiketleriCiz() {
 }
 
 function guncelle() {
-  if (!harita || !harita.isStyleLoaded() || !harita.getSource("parseller")) return;
+  if (!harita || !hazir) return;
   harita.getSource("parseller").setData(parselGeoJSON());
   harita.getSource("agaclar").setData(agacGeoJSON());
   harita.getSource("iller").setData(ilGeoJSON());
+  harita.getSource("parsel-merkez").setData(parselMerkezGeoJSON());
   etiketleriCiz();
   if (sonSecili !== ui.seciliParselId) {
     sonSecili = ui.seciliParselId;
     const p = store.parseller.find(x => x.id === sonSecili);
-    if (p) harita.flyTo({ center: [p.lng, p.lat], zoom: 13.4, duration: 1600 });
+    const havza = p?.havza || "pilot";
+    if (p && havza !== sonHavza) {
+      // Yeni il: ildeki tüm alanları birlikte göster
+      sonHavza = havza;
+      const sinir = new window.maplibregl.LngLatBounds();
+      sahneParselleri().forEach(x => sinir.extend([x.lng, x.lat]));
+      harita.fitBounds(sinir, { padding: { top: 190, bottom: 60, left: 60, right: 60 }, maxZoom: 11.5, duration: 1600 });
+    } else if (p) {
+      harita.flyTo({ center: [p.lng, p.lat], zoom: Math.max(harita.getZoom(), 12.5), duration: 1200 });
+    }
   }
 }
 
@@ -140,7 +163,7 @@ async function kur() {
   harita.addControl(new window.maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
 
   // Türkiye ölçeğinde parsel etiketleri gizlenir; il daireleri öne çıkar
-  const yakinlikSinifi = () => kap.classList.toggle("uzak", harita.getZoom() < 9);
+  const yakinlikSinifi = () => kap.classList.toggle("uzak", harita.getZoom() < 7.5);
   harita.on("zoom", yakinlikSinifi);
 
   harita.on("load", () => {
@@ -148,25 +171,32 @@ async function kur() {
     harita.addSource("parseller", { type: "geojson", data: parselGeoJSON() });
     harita.addSource("agaclar", { type: "geojson", data: agacGeoJSON() });
     harita.addSource("iller", { type: "geojson", data: ilGeoJSON() });
+    harita.addSource("parsel-merkez", { type: "geojson", data: parselMerkezGeoJSON() });
     // Türkiye görünümü: il başına öncelik dairesi (risk rengi, öncelik büyüklüğü); yakınlaşınca söner
-    harita.addLayer({ id: "il-daire", type: "circle", source: "iller", maxzoom: 11,
+    harita.addLayer({ id: "il-daire", type: "circle", source: "iller", maxzoom: 8,
       paint: {
         "circle-color": ["get", "renk"],
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, ["interpolate", ["linear"], ["get", "oncelik"], 1, 13, 81, 5],
                           8, ["interpolate", ["linear"], ["get", "oncelik"], 1, 22, 81, 9]],
-        "circle-opacity": ["interpolate", ["linear"], ["zoom"], 8, 0.85, 10.5, 0],
+        "circle-opacity": ["interpolate", ["linear"], ["zoom"], 6.5, 0.85, 7.8, 0],
         "circle-stroke-color": "#04110b", "circle-stroke-width": 1.5,
-        "circle-stroke-opacity": ["interpolate", ["linear"], ["zoom"], 8, 1, 10.5, 0]
+        "circle-stroke-opacity": ["interpolate", ["linear"], ["zoom"], 6.5, 1, 7.8, 0]
       } });
     harita.addLayer({ id: "parsel-dolgu", type: "fill", source: "parseller",
       paint: { "fill-color": ["get", "renk"], "fill-opacity": ["case", ["==", ["get", "secili"], 1], 0.6, 0.38] } });
     harita.addLayer({ id: "parsel-cizgi", type: "line", source: "parseller",
       paint: { "line-color": ["case", ["==", ["get", "secili"], 1], "#ffffff", ["get", "renk"]],
                "line-width": ["case", ["==", ["get", "secili"], 1], 3, 1.5] } });
+    harita.addLayer({ id: "parsel-nokta", type: "circle", source: "parsel-merkez", minzoom: 6.5,
+      paint: { "circle-color": ["get", "renk"], "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 5, 11, 9, 13, 4],
+               "circle-stroke-color": ["case", ["==", ["get", "secili"], 1], "#ffffff", "#04110b"],
+               "circle-stroke-width": ["case", ["==", ["get", "secili"], 1], 3, 1.5],
+               "circle-opacity": ["interpolate", ["linear"], ["zoom"], 12, 1, 13.5, 0] } });
     harita.addLayer({ id: "agac-nokta", type: "circle", source: "agaclar",
       paint: { "circle-radius": 6, "circle-color": "#34d399", "circle-stroke-color": "#052e1c", "circle-stroke-width": 2 } });
 
     harita.on("click", "parsel-dolgu", e => parselSec(e.features[0].properties.id));
+    harita.on("click", "parsel-nokta", e => parselSec(e.features[0].properties.id));
     harita.on("click", "il-daire", e => ilSec(e.features[0].properties.ad));
     const ipucu = new window.maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12 });
     harita.on("mousemove", "il-daire", e => {
@@ -180,7 +210,7 @@ async function kur() {
         .setHTML(`<strong>${esc(f.properties.isim)}</strong><br><a href="/a/${encodeURIComponent(f.properties.kod)}" target="_blank" rel="noopener">${esc(f.properties.kod)} kartı ↗</a>`)
         .addTo(harita);
     });
-    ["parsel-dolgu", "agac-nokta", "il-daire"].forEach(k => {
+    ["parsel-dolgu", "parsel-nokta", "agac-nokta", "il-daire"].forEach(k => {
       harita.on("mouseenter", k, () => { harita.getCanvas().style.cursor = "pointer"; });
       harita.on("mouseleave", k, () => { harita.getCanvas().style.cursor = ""; });
     });
@@ -189,6 +219,8 @@ async function kur() {
     harita.fitBounds([[25.7, 35.8], [44.8, 42.1]], { padding: { top: 150, bottom: 30, left: 20, right: 20 }, duration: 0 });
     // Bağlantıyla belirli bir parsel istendiyse oraya uç; yoksa Türkiye görünümünde kal
     sonSecili = ui.acilisParseli ? null : ui.seciliParselId;
+    sonHavza = ui.acilisParseli ? null : (store.parseller.find(x => x.id === ui.seciliParselId)?.havza || "pilot");
+    hazir = true;
     guncelle();
     etiketleriCiz();
   });

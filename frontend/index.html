@@ -348,7 +348,7 @@ GET  /api/rapor/esg/{firma_id}?donem=2026           → yaşama oranı + önlene
       <div class="table-wrap"><table>
         <thead><tr><th>Adım</th><th>Yöntem</th><th>Kaynak</th></tr></thead>
         <tbody>
-          <tr><td><strong>Aday yamaç</strong></td><td>İl merkezinin 5 ve 9 km çevresinde 16 nokta; ağaç sınırı altındaki (50–2.300 m) en dik nokta</td><td>Copernicus DEM GLO-90, Open-Meteo Elevation API</td></tr>
+          <tr><td><strong>Aday alanlar</strong></td><td>İl başına en çok 5 alan: il merkezinin 8–75 km çevresinde 40 nokta taranır; ağaç sınırı altındaki (50–2.300 m), eğimi en az %12 olan en dik noktalar, mümkünse farklı ilçelerde ve birbirine ≥10 km uzak seçilir. Nokta ancak ters kodlamada aynı ile düşüyorsa kabul edilir</td><td>NASA SRTM 30 m (OpenTopoData) · il/ilçe: OpenStreetMap Nominatim</td></tr>
           <tr><td><strong>R</strong></td><td>2023–2024 yıllık yağıştan Renard &amp; Freimund (1994) ilişkisi; Isparta pilot R değerine (621) kalibre, 250–4.500 aralığında sınırlı</td><td>ERA5 yeniden analizi, Open-Meteo Archive API</td></tr>
           <tr><td><strong>NDVI ve C</strong></td><td>Yağıştan kaba NDVI tahmini (0,12–0,50) → van der Knijff C</td><td>Varsayım; Sentinel-2 serisi gelince değişir</td></tr>
           <tr><td><strong>K, P, LS</strong></td><td>K 0,030 · P 0,30 (planlanan teras) · LS taranan eğim ve 60 m uzunluk; Wischmeier–Smith denklemi çok dik yamaçta kaybı abarttığı için model eğimi %55 ile sınırlı</td><td>Varsayım; kurum toprak analizi ve saha ölçümüyle değişir</td></tr>

@@ -20,16 +20,16 @@ yaşam kartı herkese açık. Kurumların girdiği her saha ve uydu ölçümü,
 değiştirilemeyen bir doğrulama zincirine yazılıyor.
 
 > **Türkiye geneli:** 79 ilin aday yamacı açık veriden üretilmiş bir ön taramadır
-> (Copernicus DEM eğimi, ERA5 yağışı). **Pilot havza Isparta–Burdur** elle
+> (SRTM 30 m eğimi, ERA5 yağışı; il başına ilçelere yayılmış 5'e kadar alan). **Pilot havza Isparta–Burdur** elle
 > kalibre edilmiş ayrıntılı parsellerle gelir. Kurum adları ve sahiplenme
 > sayıları **örnek veridir**; konumlar gerçek haritada, hava durumu canlıdır.
 > Uygulama ödeme almaz.
 
 ![Açılış: 81 il erozyon riskine göre haritada ve öncelik listesinde](docs/gorseller/turkiye.png)
 
-| 3B dijital ikiz: Isparta–Burdur pilot havzası | Seçilen ilin havzası (Adıyaman) |
+| 3B dijital ikiz: Isparta–Burdur pilot havzası | Seçilen ilin havzası: Antalya, 5 ilçede aday alan |
 |---|---|
-| ![Pilot havza, 5. yıl projeksiyonu](docs/gorseller/ikiz.png) | ![Adıyaman aday yamacı, 3B havza](docs/gorseller/il.png) |
+| ![Pilot havza, 5. yıl projeksiyonu](docs/gorseller/ikiz.png) | ![Antalya: Konyaaltı, Manavgat, Korkuteli, Döşemealtı, Finike alanları](docs/gorseller/il.png) |
 | **QR'ın açtığı yaşam kartı** | **Kurum paneli** |
 | ![Umut adlı karaçamın 5. yıl yaşam kartı](docs/gorseller/kart.png) | ![Kurum paneli girişi, kuruma özel demo kodu](docs/gorseller/kurum.png) |
 | **Jüri dosyası** | |
@@ -39,8 +39,9 @@ değiştirilemeyen bir doğrulama zincirine yazılıyor.
 
 - **Türkiye geneli, risk öncelikli:** açılışta Türkiye haritası; 81 il
   bugünkü toprak kaybına göre renkli dairelerle ve sıralı listede. Şehir
-  arama, bölge süzgeci; bir ile tıklayınca o ilin en riskli yamacı ve 3B
-  havzası açılır. Bölgenin doğal türleri (ör. Karadeniz'de doğu kayını ve
+  arama, bölge süzgeci; bir ile tıklayınca harita ilin tamamına yaklaşır,
+  ilçelere yayılmış aday alanlar riske göre sıralı açılır ve 3B ikiz o ilin
+  havzasını çizer. Bölgenin doğal türleri (ör. Karadeniz'de doğu kayını ve
   sarıçam, Güneydoğu'da palamut meşesi) rakıma göre süzülür.
 - **Bilimsel çekirdek:** RUSLE toprak kaybı modeli (A = R·K·LS·C·P). Bitki
   örtüsü katsayısı C, uydudan ölçülen NDVI'dan hesaplanıyor. Her parsel için
@@ -194,12 +195,15 @@ Kurum belirteçlerini imzalayan anahtar ilk çalıştırmada
   - Tür, parselin rakım kuşağına uymalıdır.
   - Veto durumunda alternatif tür ya da parsel önerilir.
 - **Doğrulama günlüğü:** yalnız eklenebilir. Her kayıt bir önceki kaydın SHA-256 özetini taşır; `/api/dogrulama/zincir` zinciri baştan denetler.
-- **Türkiye ön taraması:** her il merkezinin 5 ve 9 km çevresinde 16 nokta
-  Copernicus DEM ile taranır, ağaç sınırı altındaki en dik nokta aday yamaç
-  olur. R, ERA5 2023–2024 yağışından Renard & Freimund ilişkisiyle hesaplanıp
+- **Türkiye ön taraması:** her ilde il geneline yayılmış en çok 5 aday alan.
+  İl merkezinin 8–75 km çevresinde 40 nokta NASA SRTM 30 m ile taranır;
+  ağaç sınırı altındaki en dik yamaçlar, mümkünse farklı ilçelerde seçilir ve
+  OpenStreetMap ters kodlamasıyla ilçe adı alınır (komşu ile düşen nokta
+  elenir). R, ERA5 2023–2024 yağışından Renard & Freimund ilişkisiyle hesaplanıp
   Isparta pilotuna kalibre edilir; K ve NDVI varsayılan/tahminidir. Model
   eğimi %55 ile sınırlıdır. Yeniden üretmek için
-  `backend\.venv\Scripts\python backend\tools\turkiye_taramasi.py`.
+  `backend\.venv\Scripts\python backend\tools\turkiye_taramasi.py` (il
+  merkezleri, yağış) ve ardından `backend\tools\turkiye_alanlari.py` (ilçe alanları).
 - **Varsayımlar ve kaynaklar:** her parametrenin dayanağı ve sınırı uygulamadaki *Jüri dosyası → Varsayımlar* bölümündedir.
 - **QR yaşam kartı:** adres `/a/{kod}#k=<kayıt>` biçimindedir. Ağaç kaydı adresin `#` kısmında durur ve sunucuya gönderilmez. Veritabanına erişilemezse kart bu kayıttan gösterilir.
 

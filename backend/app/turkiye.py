@@ -1,12 +1,13 @@
 """Türkiye geneli: 81 il ön taraması, bölge kurumları ve aday parseller.
 
 `app/data/turkiye.json` dosyası `tools/turkiye_taramasi.py` ile gerçek açık
-veriden üretilir (Copernicus DEM eğimi, ERA5 yağışı). Bu modül her il için
+veriden üretilir (SRTM 30 m eğimi, ERA5 yağışı, OSM ilçe adları). Bu modül her il için
 bir aday ağaçlandırma yamacını RUSLE parametrelerine çevirir:
 
 * R: Renard & Freimund (1994) yıllık yağış ilişkisi, Isparta pilot
   parselinin R değerine (621) kalibre edilir.
-* LS: taranan yamacın eğimi (%55 tavanlı), 60 m eğim uzunluğu.
+* LS: her aday alanın eğimi (%55 tavanlı), 60 m eğim uzunluğu.
+* Alanlar: il geneline yayılmış en çok 5 yamaç (`tools/turkiye_alanlari.py`).
 * K: 0,030 (Avrupa LUCAS ortalaması civarı; kurum toprak analiziyle değişir).
 * NDVI: yıllık yağıştan kaba tahmin (Sentinel-2 ölçümü gelince değişir).
 * P: 0,30 (ağaçlandırma tekniği gereği planlanan teras).
@@ -52,13 +53,30 @@ PALAMUT_DISI = {"Erzurum", "Kars", "Ardahan", "Ağrı", "Iğdır", "Erzincan"}
 YON_ADI = {0: "kuzeyinde", 45: "kuzeydoğusunda", 90: "doğusunda", 135: "güneydoğusunda", 180: "güneyinde",
            225: "güneybatısında", 270: "batısında", 315: "kuzeybatısında"}
 
-# Tek parselli il havzasında aday yamaç ortada; kurumun ekleyeceği yeni parseller köşelere
-IL_HAVZA_ADAY = {"u0": 0.32, "v0": 0.30, "u1": 0.66, "v1": 0.68}
+YON_KISA = {0: "kuzey", 45: "kuzeydoğu", 90: "doğu", 135: "güneydoğu", 180: "güney",
+            225: "güneybatı", 270: "batı", 315: "kuzeybatı"}
+
+
+def ilce_adi(ham: str) -> str:
+    """OSM ilçe adını sadeleştirir: "Ürgüp İlçe Merkezi" → "Ürgüp"."""
+    for ek in (" İlçe Merkezi", " ilçe merkezi", " İlçesi", " ilçesi"):
+        ham = ham.removesuffix(ek)
+    return ham.strip() or "Merkez"
+
+
+# İl havzasında aday alanlar: en riskli ortada, diğerleri dört yanında; kurumun eklediği parseller köşelere
+IL_ALAN_YUVALARI = [
+    {"u0": 0.37, "v0": 0.36, "u1": 0.63, "v1": 0.64},
+    {"u0": 0.39, "v0": 0.05, "u1": 0.61, "v1": 0.27},
+    {"u0": 0.72, "v0": 0.39, "u1": 0.95, "v1": 0.61},
+    {"u0": 0.39, "v0": 0.73, "u1": 0.61, "v1": 0.95},
+    {"u0": 0.05, "v0": 0.39, "u1": 0.28, "v1": 0.61},
+]
 IL_HAVZA_BOS_ALANLAR = [
-    {"u0": 0.06, "v0": 0.08, "u1": 0.26, "v1": 0.28},
-    {"u0": 0.72, "v0": 0.70, "u1": 0.92, "v1": 0.90},
-    {"u0": 0.72, "v0": 0.08, "u1": 0.92, "v1": 0.28},
-    {"u0": 0.06, "v0": 0.70, "u1": 0.26, "v1": 0.90},
+    {"u0": 0.05, "v0": 0.05, "u1": 0.28, "v1": 0.28},
+    {"u0": 0.72, "v0": 0.72, "u1": 0.95, "v1": 0.95},
+    {"u0": 0.72, "v0": 0.05, "u1": 0.95, "v1": 0.28},
+    {"u0": 0.05, "v0": 0.72, "u1": 0.28, "v1": 0.95},
 ]
 
 
@@ -125,39 +143,57 @@ def kurum_id(bolge: str) -> str:
 
 
 def aday_parseller(baslangic_no: int, turler: list[dict]) -> list[dict]:
+    """Her il için ile yayılmış en çok 5 aday alan (en riskli olan havzanın ortasında)."""
     out = []
     no = baslangic_no
     for il in iller():
         if il["ad"] in PILOT_ILLER:
             continue
-        y = il["yamac"]
+        iklim = il["yamac"]  # yağış il düzeyinde (ERA5), alanlar arasında ortak
+        alanlar = il.get("alanlar") or [{**il["yamac"], "ilce": "Merkez çevresi", "dem": "Copernicus DEM"}]
         plaka = il["plaka"]
-        alan = 6 + (plaka * 13) % 10
-        kota = int(round(alan * 700, -2))
-        sahiplenilen = int(kota * ((plaka * 37) % 30 + 5) / 100)
-        ndvi = ndvi_tahmini(y["yagis_yillik_mm"])
-        egim = min(y["egim"], MODEL_EGIM_TAVANI)
-        egim_notu = (f"ölçülen eğim %{y['egim']:g}, model %{egim:g} ile sınırlı" if y["egim"] > egim
-                     else f"%{y['egim']:g} eğimli yamaç")
-        out.append({
-            "id": f"P{no}", "ad": f"{il['ad']} öncelikli erozyon yamacı", "il": il["ad"],
-            "ilce": "Merkez çevresi", "kurum_id": kurum_id(il["bolge"]), "tip": "Erozyon önleme sahası (aday)",
-            "egim": egim, "egim_uzunlugu_m": 60.0, "K": 0.030, "toprak": "Belirtilmedi (varsayılan K)",
-            "R": r_faktoru(y["yagis_yillik_mm"]), "P": 0.30, "koruma": "Planlanan teras", "c_sabit": None,
-            "rakim": y["rakim"], "lat": y["lat"], "lng": y["lng"], "alan_ha": float(alan),
-            "kota": kota, "kalan": kota - sahiplenilen,
-            "ndvi": ndvi, "ndvi_hedef": round(min(0.75, ndvi + 0.35), 2),
-            "akis": round(min(0.80, 0.40 + egim / 200), 2), "step": False,
-            "izinli_turler": izinli_turler(il["bolge"], y["rakim"], turler, il["ad"]),
-            "aciklama": (f"{il['ad']} merkezinin {y['uzaklik_km']} km {YON_ADI[y['yon']]}, Copernicus DEM'e göre "
-                         f"{egim_notu}; yıllık yağış {y['yagis_yillik_mm']} mm (ERA5 2023–2024). "
-                         f"Ön tarama adayıdır, sınırları kurum saha çalışmasıyla kesinleşir."),
-            "havza": f"il-{plaka:02d}", "bounds": dict(IL_HAVZA_ADAY),
-            "ndvi_seri": [],
-            "hava_ornek": {"yagis_30g_mm": y["aralik_yagis_mm"], "tmax_7g": y["aralik_tmax"]},
-            "veri_kaynagi": "on_tarama",
-        })
-        no += 1
+        ndvi = ndvi_tahmini(iklim["yagis_yillik_mm"])
+        r = r_faktoru(iklim["yagis_yillik_mm"])
+        alanlar = [{**a, "ilce": ilce_adi(a["ilce"])} for a in alanlar]
+        sayac, yon_sayac = {}, {}
+        for a in alanlar:
+            sayac[a["ilce"]] = sayac.get(a["ilce"], 0) + 1
+            yon_sayac[(a["ilce"], a["yon"])] = yon_sayac.get((a["ilce"], a["yon"]), 0) + 1
+        # En dik alan havzanın ortasına, diğerleri çevresine
+        for sira, y in enumerate(alanlar):
+            # Aynı ilçede birden çok alan varsa yönle ayırt et
+            ad = (f"{y['ilce']} {YON_KISA[y['yon']]} yamacı" if sayac[y["ilce"]] > 1
+                  else f"{y['ilce']} erozyon yamacı")
+            if yon_sayac[(y["ilce"], y["yon"])] > 1:  # aynı ilçe ve yönde: merkeze uzaklıkla ayır
+                ad += f" ({y['uzaklik_km']} km)"
+            tohum = plaka * 7 + sira * 13
+            alan = 4 + tohum % 9
+            kota = int(round(alan * 700, -2))
+            sahiplenilen = int(kota * ((tohum * 37) % 30 + 5) / 100)
+            egim = min(y["egim"], MODEL_EGIM_TAVANI)
+            egim_notu = (f"ölçülen eğim %{y['egim']:g}, model %{egim:g} ile sınırlı" if y["egim"] > egim
+                         else f"%{y['egim']:g} eğimli yamaç")
+            dem = y.get("dem", "SRTM 30 m")
+            out.append({
+                "id": f"P{no}", "ad": ad, "il": il["ad"], "ilce": y["ilce"],
+                "kurum_id": kurum_id(il["bolge"]), "tip": "Erozyon önleme sahası (aday)",
+                "egim": egim, "egim_uzunlugu_m": 60.0, "K": 0.030, "toprak": "Belirtilmedi (varsayılan K)",
+                "R": r, "P": 0.30, "koruma": "Planlanan teras", "c_sabit": None,
+                "rakim": y["rakim"], "lat": y["lat"], "lng": y["lng"], "alan_ha": float(alan),
+                "kota": kota, "kalan": kota - sahiplenilen,
+                "ndvi": ndvi, "ndvi_hedef": round(min(0.75, ndvi + 0.35), 2),
+                "akis": round(min(0.80, 0.40 + egim / 200), 2), "step": False,
+                "izinli_turler": izinli_turler(il["bolge"], y["rakim"], turler, il["ad"]),
+                "aciklama": (f"{il['ad']} · {y['ilce']}: il merkezinin {y['uzaklik_km']} km {YON_ADI[y['yon']]}, "
+                             f"{dem} verisine göre {egim_notu}, {y['rakim']} m; il yıllık yağışı "
+                             f"{iklim['yagis_yillik_mm']} mm (ERA5 2023–2024). Ön tarama adayıdır; sınırları "
+                             f"kurum saha çalışmasıyla kesinleşir."),
+                "havza": f"il-{plaka:02d}", "bounds": dict(IL_ALAN_YUVALARI[sira % len(IL_ALAN_YUVALARI)]),
+                "ndvi_seri": [],
+                "hava_ornek": {"yagis_30g_mm": iklim["aralik_yagis_mm"], "tmax_7g": iklim["aralik_tmax"]},
+                "veri_kaynagi": "on_tarama",
+            })
+            no += 1
     return out
 
 

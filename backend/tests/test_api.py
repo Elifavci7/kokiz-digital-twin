@@ -9,7 +9,7 @@ def test_saglik_ve_durum(istemci):
     pilot = [p for p in d["parseller"] if p["havza"] == "pilot"]
     assert sum(p["sahiplenilen"] for p in pilot) == 18451
     assert len(pilot) == 6
-    assert len(d["iller"]) == 81 and len(d["parseller"]) == 6 + 79
+    assert len(d["iller"]) == 81 and len(d["parseller"]) >= 6 + 79
     p1 = next(p for p in d["parseller"] if p["id"] == "P1")
     assert p1["bugun"]["A"] == 64.6
     assert {a["kod"] for a in d["agaclar"]} == {"ISP-P1-05881", "ISP-P6-00790"}
@@ -17,12 +17,12 @@ def test_saglik_ve_durum(istemci):
 
 def test_parsel_geojson_ve_risk(istemci):
     fc = istemci.get("/api/parseller").json()
-    assert fc["type"] == "FeatureCollection" and len(fc["features"]) == 85
+    assert fc["type"] == "FeatureCollection" and len(fc["features"]) >= 85  # 6 pilot + il başına ≥1
     kutu = istemci.get("/api/parseller", params={"bbox": "30.1,37.5,31.0,38.0"}).json()
     assert {f["id"] for f in kutu["features"]} >= {"P1", "P2", "P3"}
     r = istemci.get("/api/parseller/P1/risk", params={"yil": 5, "senaryo": "kurak"}).json()
     assert r["senaryo"] == "kurak" and r["A"] > 19.7
-    assert istemci.get("/api/parseller/P99").status_code == 404
+    assert istemci.get("/api/parseller/P9999").status_code == 404
 
 
 def test_veto_ucu(istemci):
@@ -82,7 +82,7 @@ def test_kurum_parsel_ekler(istemci, kurum_basligi):
     r = istemci.post("/api/kurum/parseller", json=govde, headers=h)
     assert r.status_code == 201, r.text
     p = r.json()
-    assert p["id"] == "P86" and p["havza"] == "pilot"  # 85 hazır parselden sonra
+    assert p["havza"] == "pilot" and int(p["id"][1:]) > 85  # hazır parsellerden sonra numaralanır
     assert "okaliptus" not in p["izinli_turler"], "veto edilen tür kurum listesine giremez"
     zincir = istemci.get("/api/dogrulama/zincir").json()
     assert zincir["gecerli"] is True

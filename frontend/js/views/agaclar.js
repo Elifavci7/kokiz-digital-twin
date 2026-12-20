@@ -10,8 +10,14 @@ export function renderAgaclar() {
 
   const filtreEl = document.getElementById("agacParselFiltresi");
   const secili = filtreEl.value || "hepsi";
-  filtreEl.innerHTML = `<option value="hepsi">Tüm parseller</option>` + store.parseller.filter(p => !p.step)
-    .map(p => `<option value="${p.id}" ${p.id === secili ? "selected" : ""}>${p.id} · ${esc(p.ad)}</option>`).join("");
+  // Yalnız ağaç dikilmiş parseller, il başlıkları altında
+  const dolu = new Set(store.agaclar.map(a => a.parsel_id));
+  const gruplar = {};
+  store.parseller.filter(p => dolu.has(p.id) || p.id === secili)
+    .forEach(p => (gruplar[p.il] ||= []).push(p));
+  filtreEl.innerHTML = `<option value="hepsi">Tüm parseller</option>` + Object.keys(gruplar)
+    .sort((a, b) => a.localeCompare(b, "tr")).map(il => `<optgroup label="${esc(il)}">${gruplar[il]
+      .map(p => `<option value="${p.id}" ${p.id === secili ? "selected" : ""}>${p.id} · ${esc(p.ad)}</option>`).join("")}</optgroup>`).join("");
 
   const q = document.getElementById("agacArama").value.trim().toLocaleLowerCase("tr-TR");
   const liste = store.agaclar.filter(a => {

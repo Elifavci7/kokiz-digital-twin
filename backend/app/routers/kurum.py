@@ -73,7 +73,8 @@ def parsel_ekle(istek: ParselIstegi, kurum_id: str = Depends(aktif_kurum)):
             ek_sira = max(0, ayni_havza - len(seed.PARSELLER))
         else:
             bos = turkiye.IL_HAVZA_BOS_ALANLAR
-            ek_sira = max(0, ayni_havza - 1)
+            hazir = sum(1 for x in db["parseller"] if x.get("havza") == havza and x.get("veri_kaynagi") == "on_tarama")
+            ek_sira = max(0, ayni_havza - hazir)
         il_verisi = turkiye.il_bilgisi(istek.il.strip())
         r_degeri = seed.IL_R_DEGERI.get(istek.il) or (
             turkiye.r_faktoru(il_verisi["yamac"]["yagis_yillik_mm"]) if il_verisi else 600)

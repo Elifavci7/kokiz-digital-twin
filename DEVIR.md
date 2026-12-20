@@ -48,6 +48,7 @@ Tek dosyalık MVP'yi (`legacy/index.html`) şartnameye uygun olarak üç parçay
 ## Türkiye geneli turu (2026-12-20)
 - Platform 81 ile açıldı: açılış Türkiye haritası (il risk daireleri), sağda risk sırasına göre il listesi, şehir arama, bölge süzgeci.
 - `backend/tools/turkiye_taramasi.py`: Open-Meteo üzerinden Copernicus DEM (eğim) + ERA5 2023–2024 (yağış) ile her il için aday yamaç → `backend/app/data/turkiye.json`. Ücretsiz sınır (dakika 600 / saat 5.000 / gün 10.000 çağrı) yüzünden önbellekli (`backend/tools/.tarama_onbellek.json`, depoya girmez) ve bekleyerek çalışır.
+- `backend/tools/turkiye_alanlari.py`: il başına ilçelere yayılmış ≤5 alan (SRTM 30 m / OpenTopoData + Nominatim ilçe adı, saniyede 1 istek, önbellek `.alan_onbellek.json`). İl seçilince harita ile yaklaşır, il seçicide alan listesi açılır.
 - `backend/app/turkiye.py`: R (Renard–Freimund, Isparta'ya kalibre), NDVI tahmini, model eğimi %55 tavan, bölge türleri, 7 bölge kurumu (K5–K11), il havzaları (`havza: il-NN`).
 - 5 yeni yerli tür: sarıçam, doğu kayını, ahlat, alıç, palamut meşesi.
 - 3B ikiz seçili parselin havzasını çizer (pilot ya da il); veto alternatifleri en yakın 3 parsel.

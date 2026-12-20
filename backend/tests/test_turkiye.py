@@ -18,7 +18,10 @@ def test_81_il_tam_ve_turkiye_icinde():
 def test_aday_parseller_gecerli(db):
     turler = {t["id"]: t for t in db["turler"]}
     adaylar = [p for p in db["parseller"] if p.get("veri_kaynagi") == "on_tarama"]
-    assert len(adaylar) == 79
+    assert len({p["il"] for p in adaylar}) == 79  # Isparta ve Burdur dışındaki her ilde en az bir aday
+    assert all(sum(p["il"] == il for p in adaylar) <= 5 for il in {p["il"] for p in adaylar})
+    adlar = [(p["il"], p["ad"]) for p in adaylar]
+    assert len(adlar) == len(set(adlar)), "aynı ilde iki alan aynı adı taşımamalı"
     for p in adaylar:
         assert 250 <= p["R"] <= 4500
         assert len(p["izinli_turler"]) >= 2, p["il"]

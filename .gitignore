@@ -18,3 +18,4 @@ Thumbs.db
 
 # Türkiye taraması önbelleği
 backend/tools/.tarama_onbellek.json
+backend/tools/.alan_onbellek.json

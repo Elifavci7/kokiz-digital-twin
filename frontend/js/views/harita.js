@@ -69,7 +69,7 @@ export function renderMapHUD() {
   const il = ilBul(p.il);
   document.getElementById("lejantNot").innerHTML = (p.havza || "pilot") === "pilot"
     ? `<strong>Pilot havza: Isparta–Burdur.</strong> Şematik havza görünümü, ölçeksiz; parseller elle kalibre edilmiş örnek veridir. Toprak kaybı RUSLE (A = R·K·LS·C·P) ile tahmin edilir. Davraz bozkırını ya da okaliptüsü dene.`
-    : `<strong>${esc(p.il)} havzası${il ? ` · Türkiye öncelik sırası ${il.oncelik}/${store.iller.length}` : ""}.</strong> Şematik görünüm, ölçeksiz. Eğim Copernicus DEM'den, yağış ERA5'ten; K ve NDVI varsayılan/tahmini. Gerçek yeri “Gerçek konum” görünümünde.`;
+    : `<strong>${esc(p.il)} havzası${il ? ` · Türkiye öncelik sırası ${il.oncelik}/${store.iller.length}` : ""}.</strong> Şematik görünüm, ölçeksiz. Eğim SRTM 30 m'den, yağış ERA5'ten; K ve NDVI varsayılan/tahmini. Gerçek yeri “Gerçek konum” görünümünde.`;
 
   // Havza KPI'ları (seçili yıl)
   const agaclandirma = store.parseller.filter(x => !x.step);
@@ -131,7 +131,7 @@ export function renderInspector() {
       <div class="progress"><div class="progress-bar" style="width:${doluluk}%"></div></div>
     </div>`}
     <p class="parsel-aciklama">${esc(p.aciklama)}</p>
-    ${p.veri_kaynagi === "on_tarama" ? `<div class="parsel-veri">Ön tarama verisi · eğim: Copernicus DEM GLO-90 · yağış: ERA5 2023–2024 · K: varsayılan 0,030 · NDVI: yağıştan tahmin. Kurum saha ölçümü ve Sentinel-2 serisi geldikçe güncellenir.</div>` : ""}
+    ${p.veri_kaynagi === "on_tarama" ? `<div class="parsel-veri">Ön tarama verisi · eğim: SRTM 30 m · yağış: ERA5 2023–2024 · K: varsayılan 0,030 · NDVI: yağıştan tahmin. Kurum saha ölçümü ve Sentinel-2 serisi geldikçe güncellenir.</div>` : ""}
   `;
 
   // Tür listesi

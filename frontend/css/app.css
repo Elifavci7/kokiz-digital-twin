@@ -609,3 +609,15 @@ body.kart-sayfasi { max-width: 760px; margin: 0 auto; padding: 0 14px 30px; }
 .il-not { font-size: 11px; margin-top: 8px; }
 .parsel-veri { font-size: 11px; margin-top: 6px; padding: 6px 9px; border-radius: 8px; border: 1px dashed var(--border); color: var(--text-muted); }
 #konumHaritasi.uzak .konum-etiket { display: none; }
+#konumHaritasi.uzak .konum-etiket.secili { display: block; }
+.il-alanlar { margin: 4px 0 6px 30px; padding: 8px; border-left: 2px solid #34d399; display: grid; gap: 4px; }
+.il-alanlar-baslik { font-size: 11px; color: var(--text-muted); margin-bottom: 2px; }
+.il-alan {
+  display: grid; grid-template-columns: 10px 1fr auto; gap: 8px; align-items: center; text-align: left; width: 100%;
+  padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.il-alan:hover { border-color: var(--border-strong); }
+.il-alan.secili { border-color: #34d399; background: rgba(52, 211, 153, 0.10); }
+.il-alan-ad { font-size: 12.5px; font-weight: 600; display: grid; }
+.il-alan-ad small, .il-alan-a small { font-size: 10.5px; font-weight: 400; color: var(--text-muted); }
+.il-alan-a { font-family: var(--mono); font-size: 12px; display: grid; justify-items: end; }
